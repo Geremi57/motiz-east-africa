@@ -11,11 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ManualsRouteImport } from './routes/manuals'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as BrowseRouteImport } from './routes/browse'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
 import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
+import { Route as DashboardUploadRouteImport } from './routes/dashboard.upload'
+import { Route as DashboardReviewsRouteImport } from './routes/dashboard.reviews'
+import { Route as DashboardLibraryRouteImport } from './routes/dashboard.library'
+import { Route as DashboardEarningsRouteImport } from './routes/dashboard.earnings'
+import { Route as DashboardContentRouteImport } from './routes/dashboard.content'
+import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
 
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
@@ -25,6 +34,11 @@ const PricingRoute = PricingRouteImport.update({
 const ManualsRoute = ManualsRouteImport.update({
   id: '/manuals',
   path: '/manuals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityRoute = CommunityRouteImport.update({
@@ -37,10 +51,20 @@ const BrowseRoute = BrowseRouteImport.update({
   path: '/browse',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
 } as any)
 const TutorialsIdRoute = TutorialsIdRouteImport.update({
   id: '/tutorials/$id',
@@ -52,69 +76,153 @@ const ManualsIdRoute = ManualsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ManualsRoute,
 } as any)
+const DashboardUploadRoute = DashboardUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardReviewsRoute = DashboardReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardLibraryRoute = DashboardLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardEarningsRoute = DashboardEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardContentRoute = DashboardContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardAdminRoute = DashboardAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/manuals': typeof ManualsRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/content': typeof DashboardContentRoute
+  '/dashboard/earnings': typeof DashboardEarningsRoute
+  '/dashboard/library': typeof DashboardLibraryRoute
+  '/dashboard/reviews': typeof DashboardReviewsRoute
+  '/dashboard/upload': typeof DashboardUploadRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/tutorials/$id': typeof TutorialsIdRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/community': typeof CommunityRoute
   '/manuals': typeof ManualsRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/content': typeof DashboardContentRoute
+  '/dashboard/earnings': typeof DashboardEarningsRoute
+  '/dashboard/library': typeof DashboardLibraryRoute
+  '/dashboard/reviews': typeof DashboardReviewsRoute
+  '/dashboard/upload': typeof DashboardUploadRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/tutorials/$id': typeof TutorialsIdRoute
+  '/dashboard': typeof DashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/browse': typeof BrowseRoute
   '/community': typeof CommunityRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/manuals': typeof ManualsRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/content': typeof DashboardContentRoute
+  '/dashboard/earnings': typeof DashboardEarningsRoute
+  '/dashboard/library': typeof DashboardLibraryRoute
+  '/dashboard/reviews': typeof DashboardReviewsRoute
+  '/dashboard/upload': typeof DashboardUploadRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/tutorials/$id': typeof TutorialsIdRoute
+  '/dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/browse'
     | '/community'
+    | '/dashboard'
     | '/manuals'
     | '/pricing'
+    | '/dashboard/admin'
+    | '/dashboard/content'
+    | '/dashboard/earnings'
+    | '/dashboard/library'
+    | '/dashboard/reviews'
+    | '/dashboard/upload'
     | '/manuals/$id'
     | '/tutorials/$id'
+    | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/browse'
     | '/community'
     | '/manuals'
     | '/pricing'
+    | '/dashboard/admin'
+    | '/dashboard/content'
+    | '/dashboard/earnings'
+    | '/dashboard/library'
+    | '/dashboard/reviews'
+    | '/dashboard/upload'
     | '/manuals/$id'
     | '/tutorials/$id'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/browse'
     | '/community'
+    | '/dashboard'
     | '/manuals'
     | '/pricing'
+    | '/dashboard/admin'
+    | '/dashboard/content'
+    | '/dashboard/earnings'
+    | '/dashboard/library'
+    | '/dashboard/reviews'
+    | '/dashboard/upload'
     | '/manuals/$id'
     | '/tutorials/$id'
+    | '/dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   BrowseRoute: typeof BrowseRoute
   CommunityRoute: typeof CommunityRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   ManualsRoute: typeof ManualsRouteWithChildren
   PricingRoute: typeof PricingRoute
   TutorialsIdRoute: typeof TutorialsIdRoute
@@ -136,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManualsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/community': {
       id: '/community'
       path: '/community'
@@ -150,12 +265,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/tutorials/$id': {
       id: '/tutorials/$id'
@@ -171,8 +300,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManualsIdRouteImport
       parentRoute: typeof ManualsRoute
     }
+    '/dashboard/upload': {
+      id: '/dashboard/upload'
+      path: '/upload'
+      fullPath: '/dashboard/upload'
+      preLoaderRoute: typeof DashboardUploadRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/reviews': {
+      id: '/dashboard/reviews'
+      path: '/reviews'
+      fullPath: '/dashboard/reviews'
+      preLoaderRoute: typeof DashboardReviewsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/library': {
+      id: '/dashboard/library'
+      path: '/library'
+      fullPath: '/dashboard/library'
+      preLoaderRoute: typeof DashboardLibraryRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/earnings': {
+      id: '/dashboard/earnings'
+      path: '/earnings'
+      fullPath: '/dashboard/earnings'
+      preLoaderRoute: typeof DashboardEarningsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/content': {
+      id: '/dashboard/content'
+      path: '/content'
+      fullPath: '/dashboard/content'
+      preLoaderRoute: typeof DashboardContentRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/admin': {
+      id: '/dashboard/admin'
+      path: '/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof DashboardAdminRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
+
+interface DashboardRouteChildren {
+  DashboardAdminRoute: typeof DashboardAdminRoute
+  DashboardContentRoute: typeof DashboardContentRoute
+  DashboardEarningsRoute: typeof DashboardEarningsRoute
+  DashboardLibraryRoute: typeof DashboardLibraryRoute
+  DashboardReviewsRoute: typeof DashboardReviewsRoute
+  DashboardUploadRoute: typeof DashboardUploadRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardAdminRoute: DashboardAdminRoute,
+  DashboardContentRoute: DashboardContentRoute,
+  DashboardEarningsRoute: DashboardEarningsRoute,
+  DashboardLibraryRoute: DashboardLibraryRoute,
+  DashboardReviewsRoute: DashboardReviewsRoute,
+  DashboardUploadRoute: DashboardUploadRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
 
 interface ManualsRouteChildren {
   ManualsIdRoute: typeof ManualsIdRoute
@@ -187,8 +382,10 @@ const ManualsRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   BrowseRoute: BrowseRoute,
   CommunityRoute: CommunityRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   ManualsRoute: ManualsRouteWithChildren,
   PricingRoute: PricingRoute,
   TutorialsIdRoute: TutorialsIdRoute,

@@ -9,7 +9,6 @@ import {
   Star,
   DollarSign,
   Library,
-  Users,
   Wrench,
   LogOut,
   ShieldCheck,
