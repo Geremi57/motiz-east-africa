@@ -9,38 +9,147 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ManualsRouteImport } from './routes/manuals'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
+import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
 
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManualsRoute = ManualsRouteImport.update({
+  id: '/manuals',
+  path: '/manuals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrowseRoute = BrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TutorialsIdRoute = TutorialsIdRouteImport.update({
+  id: '/tutorials/$id',
+  path: '/tutorials/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManualsIdRoute = ManualsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ManualsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/browse': typeof BrowseRoute
+  '/community': typeof CommunityRoute
+  '/manuals': typeof ManualsRouteWithChildren
+  '/pricing': typeof PricingRoute
+  '/manuals/$id': typeof ManualsIdRoute
+  '/tutorials/$id': typeof TutorialsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/browse': typeof BrowseRoute
+  '/community': typeof CommunityRoute
+  '/manuals': typeof ManualsRouteWithChildren
+  '/pricing': typeof PricingRoute
+  '/manuals/$id': typeof ManualsIdRoute
+  '/tutorials/$id': typeof TutorialsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/browse': typeof BrowseRoute
+  '/community': typeof CommunityRoute
+  '/manuals': typeof ManualsRouteWithChildren
+  '/pricing': typeof PricingRoute
+  '/manuals/$id': typeof ManualsIdRoute
+  '/tutorials/$id': typeof TutorialsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/browse'
+    | '/community'
+    | '/manuals'
+    | '/pricing'
+    | '/manuals/$id'
+    | '/tutorials/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/browse'
+    | '/community'
+    | '/manuals'
+    | '/pricing'
+    | '/manuals/$id'
+    | '/tutorials/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/browse'
+    | '/community'
+    | '/manuals'
+    | '/pricing'
+    | '/manuals/$id'
+    | '/tutorials/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BrowseRoute: typeof BrowseRoute
+  CommunityRoute: typeof CommunityRoute
+  ManualsRoute: typeof ManualsRouteWithChildren
+  PricingRoute: typeof PricingRoute
+  TutorialsIdRoute: typeof TutorialsIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuals': {
+      id: '/manuals'
+      path: '/manuals'
+      fullPath: '/manuals'
+      preLoaderRoute: typeof ManualsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/browse': {
+      id: '/browse'
+      path: '/browse'
+      fullPath: '/browse'
+      preLoaderRoute: typeof BrowseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +157,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tutorials/$id': {
+      id: '/tutorials/$id'
+      path: '/tutorials/$id'
+      fullPath: '/tutorials/$id'
+      preLoaderRoute: typeof TutorialsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuals/$id': {
+      id: '/manuals/$id'
+      path: '/$id'
+      fullPath: '/manuals/$id'
+      preLoaderRoute: typeof ManualsIdRouteImport
+      parentRoute: typeof ManualsRoute
+    }
   }
 }
 
+interface ManualsRouteChildren {
+  ManualsIdRoute: typeof ManualsIdRoute
+}
+
+const ManualsRouteChildren: ManualsRouteChildren = {
+  ManualsIdRoute: ManualsIdRoute,
+}
+
+const ManualsRouteWithChildren =
+  ManualsRoute._addFileChildren(ManualsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BrowseRoute: BrowseRoute,
+  CommunityRoute: CommunityRoute,
+  ManualsRoute: ManualsRouteWithChildren,
+  PricingRoute: PricingRoute,
+  TutorialsIdRoute: TutorialsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
