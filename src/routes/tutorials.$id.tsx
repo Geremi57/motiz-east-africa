@@ -72,7 +72,7 @@ function TutorialPage() {
             <Badge>{t.vehicle}</Badge>
             <Badge variant="outline">{t.difficulty}</Badge>
             {t.premium && <Badge className="bg-primary text-primary-foreground">PRO</Badge>}
-            {t.tags.map((tag) => (
+            {t.tags.map((tag: string) => (
               <Badge key={tag} variant="secondary">
                 {tag}
               </Badge>
