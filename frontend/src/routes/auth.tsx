@@ -34,18 +34,60 @@ const roles: { id: Role; label: string; desc: string; icon: typeof User }[] = [
 function AuthPage() {
   const { mode } = Route.useSearch();
   const isSignup = mode === "signup";
+  const [error, setError] = useState("");
   const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const [role, setRole] = useState<Role>("customer");
-  const [form, setForm] = useState({ name: "", email: "", password: "", shopName: "" });
+  const [form, setForm] = useState({ 
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    aboutMe: "",
+    shopName: "" });
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.email) return;
-    signIn(form.email, role, form.name, form.shopName);
-    navigate({ to: "/dashboard" });
-  };
+  const submit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  setError("")
+
+   if (!form.firstName || !form.lastName || !form.email || !form.password) {
+    setError("All fields are required");
+    return;
+  }
+
+  const response = await fetch(
+    "http://localhost:8080/register",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        firstName: form.firstName,
+        lastName: form.lastName,
+        shopName: form.shopName,
+        email: form.email,
+        password: form.password,
+        aboutMe: form.aboutMe,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+
+ if (!response.ok) {
+  setError(data.error || "Registration failed");
+  return;
+}
+
+navigate({ to: "/dashboard" });
+      // setIsLoading(false);
+  
+};
 
   return (
     <div className="min-h-screen">
@@ -122,8 +164,12 @@ function AuthPage() {
           <div className="mt-6 space-y-4">
             {isSignup && (
               <div className="space-y-1.5">
-                <Label htmlFor="name">Full name</Label>
-                <Input id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Jane Doe" />
+                <Label htmlFor="name">First name</Label>
+                <Input id="name" required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Jane" />
+                <Label htmlFor="name">Last name</Label>
+
+                <Input id="name" required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Doe" />
+
               </div>
             )}
             <div className="space-y-1.5">
@@ -141,6 +187,10 @@ function AuthPage() {
               </div>
             )}
           </div>
+
+           {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
 
           <Button type="submit" size="lg" className="mt-6 w-full">
             {isSignup ? "Create account" : "Sign in"}
