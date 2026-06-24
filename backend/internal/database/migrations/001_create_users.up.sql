@@ -1,0 +1,19 @@
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    firstname TEXT NOT NULL,
+
+    lastname TEXT NOT NULL,
+
+    email TEXT NOT NULL UNIQUE,
+
+    passwordhash TEXT NOT NULL,
+
+    aboutme TEXT,
+
+    shopName TEXT,
+
+    role TEXT NOT NULL DEFAULT 'customer',
+
+    createdat DATETIME DEFAULT CURRENT_TIMESTAMP
+);
