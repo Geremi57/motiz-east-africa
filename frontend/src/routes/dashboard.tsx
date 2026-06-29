@@ -1,8 +1,7 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Upload,
@@ -21,36 +20,47 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function DashboardLayout() {
-  const { user, signOut } = useAuth();
+  const [user, setUser] = useState<any>(null);
+const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    if (!user) navigate({ to: "/auth", search: { mode: "signin" } });
-  }, [user, navigate]);
+  const getUser = async () => {
+    const response = await fetch("http://localhost:8080/me", {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      navigate({
+        to: "/auth",
+        search: { mode: "signin" },
+      });
+
+      return;
+    }
+
+    const data = await response.json();
+
+    setUser(data);
+    setLoading(false);
+  };
+
+  getUser();
+}, []);
+
+if (loading) {
+  return <div>Loading...</div>;
+}
 
   if (!user) return null;
-
-  const links =
-    user.role === "mechanic"
-      ? [
-          { to: "/dashboard", icon: LayoutDashboard, label: "Overview" },
-          { to: "/dashboard/upload", icon: Upload, label: "Upload" },
-          { to: "/dashboard/content", icon: Library, label: "My Content" },
-          { to: "/dashboard/reviews", icon: Star, label: "Reviews" },
-          { to: "/dashboard/earnings", icon: DollarSign, label: "Earnings" },
-        ]
-      : user.role === "customer"
-        ? [
-            { to: "/dashboard", icon: LayoutDashboard, label: "Overview" },
-            { to: "/dashboard/library", icon: Library, label: "My Library" },
-            { to: "/dashboard/reviews", icon: Star, label: "My Reviews" },
-          ]
-        : [
-            { to: "/dashboard", icon: LayoutDashboard, label: "Overview" },
-            { to: "/dashboard/admin", icon: ShieldCheck, label: "Moderation" },
-            { to: "/dashboard/content", icon: Library, label: "All Content" },
-          ];
+const links = [
+  {
+    to: "/dashboard",
+    icon: LayoutDashboard,
+    label: "Overview",
+  },
+];
 
   return (
     <div className="flex min-h-screen w-full">
@@ -70,10 +80,10 @@ function DashboardLayout() {
         <div className="border-b border-sidebar-border p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
-              {user.name[0]?.toUpperCase()}
+              {user.firstname[0]?.toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold">{user.name}</div>
+              <div className="truncate text-sm font-semibold">{user.firstname}</div>
               <div className="truncate text-xs text-muted-foreground">{user.shopName || user.email}</div>
             </div>
           </div>
@@ -111,7 +121,7 @@ function DashboardLayout() {
             <Settings className="h-4 w-4" /> Back to site
           </Link>
           <button
-            onClick={signOut}
+            // onClick={}
             className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
           >
             <LogOut className="h-4 w-4" /> Sign out
@@ -127,7 +137,7 @@ function DashboardLayout() {
             </div>
             <span className="font-display text-lg tracking-wider">WRENCHHUB</span>
           </Link>
-          <Button size="sm" variant="ghost" onClick={signOut}>
+          <Button size="sm" variant="ghost">
             <LogOut className="h-4 w-4" />
           </Button>
         </header>
