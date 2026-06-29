@@ -1,8 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Wrench, Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth";
+import { useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+
+// import { useAuth } from "@/lib/auth";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,9 +22,35 @@ const nav = [
 ];
 
 export function SiteHeader() {
+  const [user, setUser] = useState<any>(null);
+const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
-  const { user, signOut } = useAuth();
+  // const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+
+  useEffect(() => {
+  const getUser = async () => {
+    const response = await fetch("http://localhost:8080/me", {
+      credentials: "include",
+    });
+
+   if (!response.ok) {
+  setUser(null);
+  setLoading(false);
+  return;
+}
+
+    const data = await response.json();
+
+    setUser(data);
+    setLoading(false);
+  };
+
+  getUser();
+}, []);
+
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
@@ -64,15 +92,15 @@ export function SiteHeader() {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2">
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                    {user.name[0]?.toUpperCase()}
+                    {user.firstname[0]?.toUpperCase()}
                   </div>
-                  <span className="hidden sm:inline">{user.name}</span>
+                  <span className="hidden sm:inline">{user.firstname}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <div className="flex flex-col">
-                    <span>{user.name}</span>
+                    <span>{user.firstname}</span>
                     <span className="text-xs font-normal uppercase tracking-wider text-primary">
                       {user.role}
                     </span>
@@ -84,7 +112,7 @@ export function SiteHeader() {
                     <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={signOut} className="cursor-pointer">
+                <DropdownMenuItem  className="cursor-pointer">
                   <LogOut className="mr-2 h-4 w-4" /> Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
