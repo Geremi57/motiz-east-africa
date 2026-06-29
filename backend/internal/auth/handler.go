@@ -20,6 +20,12 @@ type RegisterRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 	AboutMe  string `json:"aboutMe"`
+	Role string  `json:"role"`
+}
+
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 func Register(w http.ResponseWriter, r *http.Request) {
@@ -55,8 +61,8 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_, err = database.DB.Exec(
-		"INSERT INTO users (firstname, lastname, passwordhash, email, aboutme, shopName) VALUES (?,?, ?, ?, ?, ?)",
-		req.FirstName, req.LastName, string(hash), req.Email, req.AboutMe, req.ShopName,
+		"INSERT INTO users (firstname, lastname, passwordhash, email, aboutme, shopName, role) VALUES (?,?, ?, ?, ?, ?, ?)",
+		req.FirstName, req.LastName, string(hash), req.Email, req.AboutMe, req.ShopName, req.Role,
 	)
 	if err != nil {
 		w.WriteHeader(http.StatusConflict)
@@ -71,11 +77,11 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	// json.NewEncoder(w).Encode(map[string]string{"message": "registration successful"})
 
 	var id int
-	var username string
+	var username, role string
 
 	err = database.DB.QueryRow(
-		"SELECT id, firstname FROM users WHERE email = ?",
-		req.Email).Scan(&id, &username)
+		"SELECT id, firstname, role FROM users WHERE email = ?",
+		req.Email).Scan(&id, &username, &role)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		json.NewEncoder(w).Encode(map[string]string{"error": "invalid email or password"})
@@ -117,10 +123,122 @@ func Register(w http.ResponseWriter, r *http.Request) {
 			"id":       id,
 			"username": username,
 			"email":    req.Email,
+			"role": role,
 		},
 	})
 
 	// http.Redirect(w, r, "/", http.StatusSeeOther)
 
 	// fmt.Println(hashedPassword)
+}
+
+
+func Login(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	var logReq LoginRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&logReq); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "invalid request body"})
+		return
+	}
+
+	var id int
+	var username, passwordHash, role string
+
+	err := database.DB.QueryRow(
+		"SELECT id, firstname, passwordhash, role FROM users WHERE email = ?",
+		logReq.Email).Scan(&id, &username, &passwordHash, &role)
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "invalid email or password"})
+		return
+	}
+
+
+	if err := bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(logReq.Password)); err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "invalid email or password"})
+		return
+
+	}
+
+		addUid, err := uuid.NewV4()
+
+		if err != nil {
+    http.Error(w, "internal error", http.StatusInternalServerError)
+    return
+}
+
+	database.DB.Exec("DELETE FROM sessions WHERE user_id = ?", id)
+
+
+	sessionID := addUid.String()
+	expiry := time.Now().Add(24 * time.Hour)
+
+	_, err = database.DB.Exec("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)",
+		sessionID, id, expiry)
+	if err != nil {
+		log.Println("session insert error:", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(w).Encode(map[string]string{"error": "something went wrong"})
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    sessionID,
+		Expires:  expiry,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		Path:     "/",
+	})
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"message": "login successfull",
+		"user": map[string]interface{}{
+			"id":       id,
+			"username": username,
+			"email":    logReq.Email,
+			"role": role,
+		},
+	})
+
+}
+
+
+
+func Me(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "not logged in"})
+		return
+	}
+
+	var userID int
+	var username, email, role string
+	err = database.DB.QueryRow(`
+        SELECT u.id, u.firstname, u.email, u.role
+        FROM users u 
+        JOIN sessions s ON s.user_id = u.id 
+        WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
+    `, cookie.Value).Scan(&userID, &username, &email, &role)
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "session expired"})
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"id":       userID,
+		"firstname": username,
+		"email":    email,
+		"role": role,
+	})
 }
