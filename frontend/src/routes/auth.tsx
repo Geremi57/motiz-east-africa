@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Wrench, User, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
 import type { Role } from "@/lib/mock-data";
 import { z } from "zod";
+import { useAuth } from "../lib/auth";
 
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup"]).catch("signin"),
@@ -28,14 +28,13 @@ export const Route = createFileRoute("/auth")({
 const roles: { id: Role; label: string; desc: string; icon: typeof User }[] = [
   { id: "customer", label: "I drive a car", desc: "Find fixes, buy manuals, leave reviews.", icon: User },
   { id: "mechanic", label: "I fix cars", desc: "Upload tutorials, sell manuals, build reputation.", icon: Wrench },
-  { id: "admin", label: "Platform admin", desc: "Approve mechanics & moderate content.", icon: ShieldCheck },
 ];
 
 function AuthPage() {
   const { mode } = Route.useSearch();
   const isSignup = mode === "signup";
+const { refreshUser } = useAuth();
   const [error, setError] = useState("");
-  const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const [role, setRole] = useState<Role>("customer");
@@ -47,8 +46,7 @@ function AuthPage() {
     aboutMe: "",
     shopName: "" });
 
-  const submit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const register = async () => {
 
   setError("")
 
@@ -67,6 +65,7 @@ function AuthPage() {
       credentials: "include",
       body: JSON.stringify({
         firstName: form.firstName,
+        role: role,
         lastName: form.lastName,
         shopName: form.shopName,
         email: form.email,
@@ -83,6 +82,46 @@ function AuthPage() {
   setError(data.error || "Registration failed");
   return;
 }
+
+await refreshUser()
+
+navigate({ to: "/dashboard" });
+      // setIsLoading(false);
+  
+};
+
+const login = async () => {
+
+  setError("")
+
+   if ( !form.email || !form.password) {
+    setError("All fields are required");
+    return;
+  }
+
+  const response = await fetch(
+    "http://localhost:8080/login",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        email: form.email,
+        password: form.password,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+
+ if (!response.ok) {
+  setError(data.error || "Login failed");
+  return;
+}
+await refreshUser()
 
 navigate({ to: "/dashboard" });
       // setIsLoading(false);
@@ -109,7 +148,15 @@ navigate({ to: "/dashboard" });
           <div className="hazard-stripe mt-8 h-1.5 w-32" />
         </div>
 
-        <form onSubmit={submit} className="panel rounded-xl p-8">
+        <form onSubmit={async (e) => {
+    e.preventDefault();
+
+    if (isSignup) {
+     await register();
+    } else {
+     await login();
+    }
+  }} className="panel rounded-xl p-8">
           <div className="flex rounded-md border border-border p-1">
             <Link
               to="/auth"
