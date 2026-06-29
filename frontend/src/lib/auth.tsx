@@ -1,57 +1,83 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { MockUser, Role } from "./mock-data";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+interface User {
+  id: number;
+  firstname: string;
+  email: string;
+  role: "customer" | "mechanic" | "admin";
+}
 
 interface AuthCtx {
-  user: MockUser | null;
-  signIn: (email: string, role: Role, name?: string, shopName?: string) => void;
-  signOut: () => void;
-  toggleSubscription: () => void;
+  user: User | null;
+  loading: boolean;
+  refreshUser: () => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const Ctx = createContext<AuthCtx | null>(null);
-const STORAGE_KEY = "wrenchhub.auth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<MockUser | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const refreshUser = async () => {
+    try {
+      const res = await fetch("http://localhost:8080/me", {
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        setUser(null);
+      } else {
+        const data = await res.json();
+        setUser(data);
+      }
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setUser(JSON.parse(raw));
-    } catch {}
+    refreshUser();
   }, []);
 
-  const persist = (u: MockUser | null) => {
-    setUser(u);
-    if (u) localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
-    else localStorage.removeItem(STORAGE_KEY);
-  };
-
-  const signIn: AuthCtx["signIn"] = (email, role, name, shopName) => {
-    const display = name?.trim() || email.split("@")[0];
-    persist({
-      id: crypto.randomUUID(),
-      name: display,
-      email,
-      role,
-      shopName: role === "mechanic" ? shopName || `${display}'s Garage` : undefined,
-      subscribed: role === "customer" ? false : undefined,
+  const signOut = async () => {
+    await fetch("http://localhost:8080/logout", {
+      method: "POST",
+      credentials: "include",
     });
-  };
 
-  const signOut = () => persist(null);
-  const toggleSubscription = () => {
-    if (!user) return;
-    persist({ ...user, subscribed: !user.subscribed });
+    setUser(null);
   };
 
   return (
-    <Ctx.Provider value={{ user, signIn, signOut, toggleSubscription }}>{children}</Ctx.Provider>
+    <Ctx.Provider
+      value={{
+        user,
+        loading,
+        refreshUser,
+        signOut,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
   );
 }
 
 export function useAuth() {
-  const v = useContext(Ctx);
-  if (!v) throw new Error("useAuth must be inside AuthProvider");
-  return v;
+  const ctx = useContext(Ctx);
+
+  if (!ctx) {
+    throw new Error("useAuth must be inside AuthProvider");
+  }
+
+  return ctx;
 }
