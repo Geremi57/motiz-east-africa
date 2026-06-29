@@ -63,7 +63,7 @@ function MechanicOverview() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="text-xs uppercase tracking-[0.25em] text-primary">// Dashboard</div>
-          <h1 className="mt-1 font-display text-4xl">Welcome back, {user?.name.split(" ")[0]}.</h1>
+          <h1 className="mt-1 font-display text-4xl">Welcome back, {user?.firstname.split(" ")[0]}.</h1>
           <p className="text-muted-foreground">Here's how your shop's been doing.</p>
         </div>
         <Button asChild size="lg">
@@ -130,7 +130,7 @@ function CustomerOverview() {
     <div className="space-y-8">
       <div>
         <div className="text-xs uppercase tracking-[0.25em] text-primary">// Garage</div>
-        <h1 className="mt-1 font-display text-4xl">Hey {user?.name.split(" ")[0]}.</h1>
+        <h1 className="mt-1 font-display text-4xl">Hey {user?.firstname.split(" ")[0]}.</h1>
         <p className="text-muted-foreground">Your saved fixes and manuals live here.</p>
       </div>
 
