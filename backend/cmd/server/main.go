@@ -49,6 +49,8 @@ func main() {
 
 	mux.HandleFunc("/", ping)
 	mux.HandleFunc("/register", auth.Register)
+	mux.HandleFunc("/login", auth.Login)
+	mux.HandleFunc("/me", auth.Me)
 
 	log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
 }
