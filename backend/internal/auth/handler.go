@@ -16,11 +16,11 @@ import (
 type RegisterRequest struct {
 	FirstName string `json:"firstName"`
 	LastName  string `json:"lastName"`
-	ShopName string `json:"shopName"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	AboutMe  string `json:"aboutMe"`
-	Role string  `json:"role"`
+	ShopName  string `json:"shopName"`
+	Email     string `json:"email"`
+	Password  string `json:"password"`
+	AboutMe   string `json:"aboutMe"`
+	Role      string `json:"role"`
 }
 
 type LoginRequest struct {
@@ -123,7 +123,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 			"id":       id,
 			"username": username,
 			"email":    req.Email,
-			"role": role,
+			"role":     role,
 		},
 	})
 
@@ -131,7 +131,6 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	// fmt.Println(hashedPassword)
 }
-
 
 func Login(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
@@ -156,6 +155,8 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	fmt.Println([]byte(passwordHash))
+	fmt.Println([]byte(logReq.Password))
 
 	if err := bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(logReq.Password)); err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
@@ -164,15 +165,14 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	}
 
-		addUid, err := uuid.NewV4()
+	addUid, err := uuid.NewV4()
 
-		if err != nil {
-    http.Error(w, "internal error", http.StatusInternalServerError)
-    return
-}
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
 
 	database.DB.Exec("DELETE FROM sessions WHERE user_id = ?", id)
-
 
 	sessionID := addUid.String()
 	expiry := time.Now().Add(24 * time.Hour)
@@ -202,13 +202,11 @@ func Login(w http.ResponseWriter, r *http.Request) {
 			"id":       id,
 			"username": username,
 			"email":    logReq.Email,
-			"role": role,
+			"role":     role,
 		},
 	})
 
 }
-
-
 
 func Me(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
@@ -236,9 +234,34 @@ func Me(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]interface{}{
-		"id":       userID,
+		"id":        userID,
 		"firstname": username,
-		"email":    email,
-		"role": role,
+		"email":     email,
+		"role":      role,
 	})
+}
+
+func Logout(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("content-Type", "application/json")
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(w).Encode(map[string]string{"error": "not logged in"})
+		return
+	}
+
+	database.DB.Exec("DELETE FROM sessions WHERE id = ?", cookie.Value)
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    "",
+		Expires:  time.Unix(0, 0),
+		HttpOnly: true,
+		Path:     "/",
+	})
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"message": "logged out"})
+
 }
