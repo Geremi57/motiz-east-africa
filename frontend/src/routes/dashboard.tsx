@@ -25,6 +25,27 @@ const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  const logout = async () => {
+    const response = await fetch("http://localhost:8080/logout", {
+      method: "POST",
+      credentials: "include",
+    })
+
+    console.log(response)
+
+    if (!response.ok) {
+      return;
+    } 
+    setUser(null)
+    navigate({
+      to: "/auth",
+      search: {
+        mode: "signin",
+      },
+    })
+
+  }
+
   useEffect(() => {
   const getUser = async () => {
     const response = await fetch("http://localhost:8080/me", {
@@ -121,10 +142,11 @@ const links = [
             <Settings className="h-4 w-4" /> Back to site
           </Link>
           <button
+          onClick={logout} 
             // onClick={}
             className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
           >
-            <LogOut className="h-4 w-4" /> Sign out
+            <LogOut  className="h-4 w-4" /> Sign out
           </button>
         </div>
       </aside>
