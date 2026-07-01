@@ -29,6 +29,25 @@ const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+const logout = async() => {
+  const response = await fetch("http://localhost:8080/logout", {
+    method: "POST",
+    credentials: "include",
+  })
+
+  if (!response.ok) {
+    return;
+  }
+
+  setUser(null)
+  navigate({
+
+    to: "/auth",
+    search: {
+      mode: "signin",
+    },
+  })
+}
 
   useEffect(() => {
   const getUser = async () => {
@@ -112,8 +131,8 @@ const [loading, setLoading] = useState(true);
                     <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem  className="cursor-pointer">
-                  <LogOut className="mr-2 h-4 w-4" /> Sign out
+                <DropdownMenuItem onClick={logout} className="cursor-pointer">
+                  <LogOut  className="mr-2 h-4 w-4" /> Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
