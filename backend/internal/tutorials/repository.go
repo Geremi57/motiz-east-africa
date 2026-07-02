@@ -7,6 +7,7 @@ import (
 type Repository interface {
 	CreateTutorial(tutorial *Tutorial) error
 	GetTutorialsByMechanic(mechanicID string) ([]Tutorial, error)
+	GetTutorialByID(id string) (*Tutorial, error)
 }
 
 type SQLiteRepository struct{}
@@ -112,4 +113,49 @@ func (r *SQLiteRepository) GetTutorialsByMechanic(mechanicID string) ([]Tutorial
 	}
 
 	return tutorials, nil
+}
+
+func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
+	var tutorial Tutorial
+
+	err := database.DB.QueryRow(`
+		SELECT
+			id,
+			mechanic_id,
+			title,
+			description,
+			video_url,
+			thumbnail,
+			make,
+			model,
+			year,
+			difficulty,
+			estimated_time,
+			status,
+			created_at,
+			updated_at
+		FROM tutorials
+		WHERE id = ?
+	`, id).Scan(
+		&tutorial.ID,
+		&tutorial.MechanicID,
+		&tutorial.Title,
+		&tutorial.Description,
+		&tutorial.VideoURL,
+		&tutorial.Thumbnail,
+		&tutorial.Make,
+		&tutorial.Model,
+		&tutorial.Year,
+		&tutorial.Difficulty,
+		&tutorial.EstimatedTime,
+		&tutorial.Status,
+		&tutorial.CreatedAt,
+		&tutorial.UpdatedAt,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &tutorial, nil
 }
