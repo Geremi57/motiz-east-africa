@@ -1,0 +1,135 @@
+package tutorials
+
+import (
+	"encoding/json"
+	"ignition/internal/database"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"time"
+	"log"
+	"github.com/gofrs/uuid/v5"
+)
+
+type Handler struct {
+	service *Service
+}
+
+func NewHandler(service *Service) *Handler {
+	return &Handler{
+		service: service,
+	}
+}
+
+func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	var userID int
+	var role string
+
+	err = database.DB.QueryRow(`
+	SELECT u.id, u.role
+	FROM users u
+	JOIN sessions s ON s.user_id = u.id
+	WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
+`, cookie.Value).Scan(&userID, &role)
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	if role != "mechanic" {
+		http.Error(w, "Only mechanics can upload tutorials", http.StatusForbidden)
+		return
+	}
+
+	err = r.ParseMultipartForm(2 << 30)
+	if err != nil {
+		http.Error(w, "Invalid form", http.StatusBadRequest)
+		return
+	}
+
+	file, header, err := r.FormFile("video")
+	if err != nil {
+		http.Error(w, "Video is required", http.StatusBadRequest)
+		return
+	}
+
+	defer file.Close()
+
+	ext := filepath.Ext(header.Filename)
+	id, err := uuid.NewV4()
+	if err != nil {
+		http.Error(w, "Failed to generate ID", http.StatusInternalServerError)
+		return
+	}
+
+	filename := id.String() + ext
+
+	title := r.FormValue("title")
+	description := r.FormValue("description")
+	make := r.FormValue("make")
+	model := r.FormValue("model")
+	difficulty := r.FormValue("difficulty")
+
+	year, _ := strconv.Atoi(r.FormValue("year"))
+	estimatedTime, _ := strconv.Atoi(r.FormValue("estimated_time"))
+
+	savedPath := filepath.Join("uploads", "videos", filename)
+
+	err = os.MkdirAll(filepath.Join("uploads", "videos"), os.ModePerm)
+	if err != nil {
+		http.Error(w, "Failed to create upload directory", http.StatusInternalServerError)
+		return
+	}
+
+	dst, err := os.Create(savedPath)
+	if err != nil {
+		log.Println("Os create error: ", err)
+		http.Error(w, "Failed to save video", http.StatusInternalServerError)
+		return
+	}
+
+	defer dst.Close()
+
+	_, err = io.Copy(dst, file)
+	if err != nil {
+		http.Error(w, "Failed to write video", http.StatusInternalServerError)
+		return
+	}
+
+	tutorial := &Tutorial{
+		ID:            id.String(),
+		MechanicID:    strconv.Itoa(userID),
+		Title:         title,
+		Description:   description,
+		Make:          make,
+		Model:         model,
+		Year:          year,
+		Difficulty:    difficulty,
+		EstimatedTime: estimatedTime,
+		Status:        "pending",
+		VideoURL:      "/uploads/videos/" + filename,
+		CreatedAt:     time.Now().Format(time.RFC3339),
+		UpdatedAt:     time.Now().Format(time.RFC3339),
+	}
+
+	err = h.service.CreateTutorial(tutorial)
+	if err != nil {
+		os.Remove(savedPath)
+		http.Error(w, "Failed to create tutorial", http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "Tutorial created successfully",
+	})
+}
