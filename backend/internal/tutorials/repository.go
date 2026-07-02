@@ -6,15 +6,14 @@ import (
 
 type Repository interface {
 	CreateTutorial(tutorial *Tutorial) error
+	GetTutorialsByMechanic(mechanicID string) ([]Tutorial, error)
 }
-
 
 type SQLiteRepository struct{}
 
 func NewRepository() Repository {
-    return &SQLiteRepository{}
+	return &SQLiteRepository{}
 }
-
 
 func (r *SQLiteRepository) CreateTutorial(t *Tutorial) error {
 	query := `
@@ -54,4 +53,63 @@ func (r *SQLiteRepository) CreateTutorial(t *Tutorial) error {
 	)
 
 	return err
+}
+
+func (r *SQLiteRepository) GetTutorialsByMechanic(mechanicID string) ([]Tutorial, error) {
+	query := `
+	SELECT
+		id,
+		mechanic_id,
+		title,
+		description,
+		video_url,
+		thumbnail,
+		make,
+		model,
+		year,
+		difficulty,
+		estimated_time,
+		status,
+		created_at,
+		updated_at
+	FROM tutorials
+	WHERE mechanic_id = ?
+	ORDER BY created_at DESC
+	`
+
+	rows, err := database.DB.Query(query, mechanicID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var tutorials []Tutorial
+
+	for rows.Next() {
+		var t Tutorial
+
+		err := rows.Scan(
+			&t.ID,
+			&t.MechanicID,
+			&t.Title,
+			&t.Description,
+			&t.VideoURL,
+			&t.Thumbnail,
+			&t.Make,
+			&t.Model,
+			&t.Year,
+			&t.Difficulty,
+			&t.EstimatedTime,
+			&t.Status,
+			&t.CreatedAt,
+			&t.UpdatedAt,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		tutorials = append(tutorials, t)
+	}
+
+	return tutorials, nil
 }
