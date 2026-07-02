@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"ignition/internal/auth"
+	"ignition/internal/tutorials"
 	"ignition/internal/database"
 	"ignition/middlewares"
 	"log"
@@ -52,6 +53,21 @@ func main() {
 	mux.HandleFunc("/login", auth.Login)
 	mux.HandleFunc("/me", auth.Me)
 	mux.HandleFunc("/logout", auth.Logout)
+
+
+	tutorialRepo := tutorials.NewRepository()
+
+	tutorialService := tutorials.NewService(tutorialRepo)
+
+	tutorialHandler := tutorials.NewHandler(tutorialService)
+
+	mux.HandleFunc("/upload", tutorialHandler.CreateTutorial)
+	mux.Handle(
+    "/uploads/",
+    http.StripPrefix("/uploads/",
+        http.FileServer(http.Dir("uploads")),
+    ),
+)
 
 	log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
 }
