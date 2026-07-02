@@ -1,1 +1,31 @@
 package tutorials
+
+
+type tutorial struct {
+	ID            string `json:"id"`
+	MechanicID    string `json:"mechanic_id"`
+	Title         string `json:"title"`
+	Description   string `json:"description"`
+	VideoURL      string `json:"video_url"`
+	Thumbnail     string `json:"thumbnail"`
+	Make          string `json:"make"`
+	Model         string `json:"model"`
+	Year          int    `json:"year"`
+	Difficulty    string `json:"difficulty"`
+	EstimatedTime int    `json:"estimated_time"`
+	Status        string `json:"status"`
+	CreatedAt     string `json:"created_at"`
+	UpdatedAt     string `json:"updated_at"`
+}
+
+type CreateTutorialRequest struct {
+	Title         string `json:"title"`
+	Description   string `json:"description"`
+	VideoURL      string `json:"video_url"`
+	Thumbnail     string `json:"thumbnail"`
+	Make          string `json:"make"`
+	Model         string `json:"model"`
+	Year          int    `json:"year"`
+	Difficulty    string `json:"difficulty"`
+	EstimatedTime int    `json:"estimated_time"`
+}
