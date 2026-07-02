@@ -1,1 +1,15 @@
-package users
+package tutorials
+
+type Service struct {
+	repo Repository
+}
+
+func NewService(repo Repository) *Service{
+	return &Service{
+		repo: repo,
+	}
+}
+
+func (s *Service) CreateTutorial(t *Tutorial) error{
+	return s.repo.CreateTutorial(t);
+}
