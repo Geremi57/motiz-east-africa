@@ -1,7 +1,7 @@
 package tutorials
 
 
-type tutorial struct {
+type Tutorial struct {
 	ID            string `json:"id"`
 	MechanicID    string `json:"mechanic_id"`
 	Title         string `json:"title"`
