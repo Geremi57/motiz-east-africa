@@ -69,6 +69,7 @@ func main() {
 	)
 
 	mux.HandleFunc("/tutorials/me", tutorialHandler.GetMechanicTutorials)
+	mux.HandleFunc("/tutorials/", tutorialHandler.GetTutorial)
 
 	log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
 }
