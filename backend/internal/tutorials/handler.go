@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gofrs/uuid/v5"
@@ -165,4 +166,16 @@ func (h *Handler) GetMechanicTutorials(w http.ResponseWriter, r *http.Request) {
 	}
 
 	json.NewEncoder(w).Encode(tutorials)
+}
+
+func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimPrefix(r.URL.Path, "/tutorials/")
+
+	tutorial, err := h.service.GetTutorialByID(id)
+	if err != nil {
+		http.Error(w, "Tutorial not found", http.StatusNotFound)
+		return
+	}
+
+	json.NewEncoder(w).Encode(tutorial)
 }
