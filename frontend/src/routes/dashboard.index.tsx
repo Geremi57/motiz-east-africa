@@ -121,7 +121,12 @@ function MechanicOverview() {
           <div className="mt-4 divide-y divide-border">
   {tutorials?.length > 0 ? (
     tutorials.slice(0, 4).map((t) => (
-      <div key={t.id} className="flex items-center gap-4 py-3">
+     <Link
+  key={t.id}
+  to="/tutorials/$id"
+  params={{ id: t.id }}
+  className="flex items-center gap-4 py-3 transition hover:bg-muted/30 rounded-lg"
+>
         <video
           src={`http://localhost:8080${t.video_url}`}
           className="h-14 w-24 rounded object-cover"
@@ -138,7 +143,7 @@ function MechanicOverview() {
 
 <span>{formatDuration(t.estimated_time)}</span>
         <Badge>{t.status}</Badge>
-      </div>
+      </Link>
     ))
   ) : (
     <div className="flex flex-col items-center justify-center py-12 text-center">
