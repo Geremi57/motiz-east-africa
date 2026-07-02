@@ -4,12 +4,13 @@ import (
 	"encoding/json"
 	"ignition/internal/database"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
 	"time"
-	"log"
+
 	"github.com/gofrs/uuid/v5"
 )
 
@@ -132,4 +133,36 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{
 		"message": "Tutorial created successfully",
 	})
+}
+
+func (h *Handler) GetMechanicTutorials(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	var userID int
+
+	err = database.DB.QueryRow(`
+		SELECT u.id
+		FROM users u
+		JOIN sessions s ON s.user_id = u.id
+		WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
+	`, cookie.Value).Scan(&userID)
+
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	tutorials, err := h.service.GetTutorialsByMechanic(strconv.Itoa(userID))
+	if err != nil {
+		http.Error(w, "Failed to fetch tutorials", http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(tutorials)
 }
