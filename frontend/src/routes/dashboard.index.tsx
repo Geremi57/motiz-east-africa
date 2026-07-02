@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 import {
   Upload,
   Eye,
@@ -14,7 +15,7 @@ import {
   Activity,
   MessageSquare,
 } from "lucide-react";
-import { tutorials, manuals, reviews } from "@/lib/mock-data";
+import { manuals, reviews } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/dashboard/")({
   component: Overview,
@@ -56,8 +57,41 @@ function StatCard({
   );
 }
 
+type Tutorial = {
+  id: string;
+  title: string;
+  description: string;
+  video_url: string;
+  thumbnail: string;
+  make: string;
+  model: string;
+  year: number;
+  difficulty: string;
+  estimated_time: number;
+  status: string;
+  created_at: string;
+};
+
+function formatDuration(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
 function MechanicOverview() {
   const { user } = useAuth();
+  const [tutorials, setTutorials] = useState<Tutorial[]>([]);
+
+  useEffect(() => {
+  fetch("http://localhost:8080/tutorials/me", {
+    credentials: "include",
+  })
+    .then((res) => res.json())
+    .then((data) => setTutorials(data))
+    .catch(console.error);
+}, []);
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -85,22 +119,48 @@ function MechanicOverview() {
             <Link to="/dashboard/content" className="text-sm text-primary hover:underline">Manage all →</Link>
           </div>
           <div className="mt-4 divide-y divide-border">
-            {tutorials.slice(0, 4).map((t) => (
-              <div key={t.id} className="flex items-center gap-4 py-3">
-                <img src={t.thumbnail} alt="" className="h-14 w-24 rounded object-cover" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{t.title}</div>
-                  <div className="text-xs text-muted-foreground">{t.vehicle} · {t.uploadedAt}</div>
-                </div>
-                <div className="text-right text-xs">
-                  <div className="font-semibold">{t.views.toLocaleString()}</div>
-                  <div className="flex items-center justify-end gap-1 text-muted-foreground">
-                    <Star className="h-3 w-3 fill-primary text-primary" /> {t.rating}
-                  </div>
-                </div>
-              </div>
-            ))}
+  {tutorials?.length > 0 ? (
+    tutorials.slice(0, 4).map((t) => (
+      <div key={t.id} className="flex items-center gap-4 py-3">
+        <video
+          src={`http://localhost:8080${t.video_url}`}
+          className="h-14 w-24 rounded object-cover"
+          muted
+        />
+
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-medium">{t.title}</div>
+          <div className="text-xs text-muted-foreground">
+            {t.make} {t.model} {t.year}
           </div>
+        </div>
+        
+
+<span>{formatDuration(t.estimated_time)}</span>
+        <Badge>{t.status}</Badge>
+      </div>
+    ))
+  ) : (
+    <div className="flex flex-col items-center justify-center py-12 text-center">
+      <Upload className="mb-4 h-10 w-10 text-muted-foreground" />
+
+      <h3 className="text-lg font-semibold">
+        You haven't uploaded any tutorials yet
+      </h3>
+
+      <p className="mt-2 max-w-md text-sm text-muted-foreground">
+        Upload your first repair tutorial and start building your audience.
+      </p>
+
+      <Button asChild className="mt-6">
+        <Link to="/dashboard/upload">
+          <Upload className="mr-2 h-4 w-4" />
+          Upload your first tutorial
+        </Link>
+      </Button>
+    </div>
+  )}
+</div>
         </section>
 
         <section className="panel rounded-lg p-6">
@@ -160,7 +220,7 @@ function CustomerOverview() {
       <section>
         <h2 className="font-display text-2xl">Recently watched</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tutorials.slice(0, 3).map((t) => (
+          {/* {tutorials.slice(0, 3).map((t) => (
             <Link
               key={t.id}
               to="/tutorials/$id"
@@ -177,7 +237,7 @@ function CustomerOverview() {
                 <div className="mt-1 text-xs text-muted-foreground">{t.mechanic}</div>
               </div>
             </Link>
-          ))}
+          ))} */}
         </div>
       </section>
     </div>
@@ -200,7 +260,7 @@ function AdminOverview() {
       <div className="panel rounded-lg p-6">
         <h2 className="font-display text-2xl">Verification queue</h2>
         <div className="mt-4 divide-y divide-border">
-          {tutorials.slice(0, 5).map((t) => (
+          {/* {tutorials.slice(0, 5).map((t) => (
             <div key={t.id} className="flex items-center gap-4 py-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground">
                 {t.mechanic[0]}
@@ -212,7 +272,7 @@ function AdminOverview() {
               <Button variant="outline" size="sm">Approve</Button>
               <Button variant="ghost" size="sm">Reject</Button>
             </div>
-          ))}
+          ))} */}
         </div>
       </div>
       <div className="panel rounded-lg p-6">
