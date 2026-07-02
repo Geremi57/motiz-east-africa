@@ -1,14 +1,56 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
 import { Edit, Eye, MoreVertical, Star, Video, FileText } from "lucide-react";
-import { tutorials, manuals } from "@/lib/mock-data";
+import { manuals } from "@/lib/mock-data";
+import { useEffect, useState } from "react";
+
+
+type Tutorial = {
+  id: string;
+  title: string;
+  description: string;
+  video_url: string;
+  thumbnail: string;
+  make: string;
+  model: string;
+  year: number;
+  difficulty: string;
+  estimated_time: number;
+  status: string;
+  created_at: string;
+};
+
+
 
 export const Route = createFileRoute("/dashboard/content")({
   component: ContentPage,
 });
 
+function formatDuration(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
 function ContentPage() {
+
+  const { user } = useAuth();
+    const [tutorials, setTutorials] = useState<Tutorial[]>([]);
+  
+    useEffect(() => {
+    fetch("http://localhost:8080/tutorials/me", {
+      credentials: "include",
+    })
+      .then((res) => res.json())
+      .then((data) => setTutorials(data))
+      .catch(console.error);
+  }, []);
+
+
+
   return (
     <div className="space-y-8">
       <div>
@@ -27,19 +69,29 @@ function ContentPage() {
         <div className="divide-y divide-border">
           {tutorials.map((t) => (
             <div key={t.id} className="flex items-center gap-4 p-4">
-              <img src={t.thumbnail} alt="" className="h-14 w-24 rounded object-cover" />
+              <video
+  className="h-14 w-24 rounded object-cover"
+  muted
+>
+  <source
+    src={`http://localhost:8080${t.video_url}`}
+    type="video/mp4"
+  />
+</video>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline">{t.difficulty}</Badge>
                   {t.premium && <Badge className="bg-primary text-primary-foreground">PRO</Badge>}
                 </div>
                 <div className="mt-1 truncate font-medium">{t.title}</div>
-                <div className="text-xs text-muted-foreground">{t.vehicle}</div>
+                <div className="text-xs text-muted-foreground">{t.make}</div>
               </div>
               <div className="hidden gap-6 text-xs sm:flex">
-                <Stat icon={Eye} value={t.views.toLocaleString()} />
-                <Stat icon={Star} value={`${t.rating} (${t.reviews})`} />
+                {/* <Stat icon={Eye} value={t.difficulty} /> */}
+                <Stat icon={Star} value={`${t.model} (${t.year})`} />
               </div>
+              <span>{formatDuration(t.estimated_time)}</span>
+
               <Button variant="ghost" size="icon"><Edit className="h-4 w-4" /></Button>
               <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
             </div>

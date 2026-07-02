@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Upload, Video, FileText, X } from "lucide-react";
 // import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+
 import { useRef, useState } from "react";
 
 export const Route = createFileRoute("/dashboard/upload")({
@@ -13,7 +15,11 @@ export const Route = createFileRoute("/dashboard/upload")({
 });
 
 
+
+
 function UploadPage() {
+  const navigate = useNavigate();
+const [duration, setDuration] = useState(0);
 const fileInputRef = useRef<HTMLInputElement>(null);
 const [file, setFile] = useState<File | null>(null);
 const [form, setForm] = useState({
@@ -45,7 +51,7 @@ const uploadTutorial = async (e: React.FormEvent) => {
   formData.append("model", form.model);
   formData.append("year", form.year);
   formData.append("difficulty", form.difficulty);
-  formData.append("estimated_time", form.estimatedTime);
+  formData.append("estimated_time", duration.toString());
 
   const response = await fetch("http://localhost:8080/upload", {
     method: "POST",
@@ -59,8 +65,11 @@ const uploadTutorial = async (e: React.FormEvent) => {
     alert(data.error);
     return;
   }
-
   alert("Tutorial uploaded!");
+
+  await navigate({
+   to: "/dashboard",
+});
 };
 
   const [mode, setMode] = useState<"video" | "manual">("video");
@@ -199,12 +208,24 @@ const uploadTutorial = async (e: React.FormEvent) => {
             id="estimatedTime"
             type="number"
             value={form.estimatedTime}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                estimatedTime: e.target.value,
-              })
-            }
+            onChange={(e) => {
+            if (!e.target.files?.length) return;
+
+          const selectedFile = e.target.files[0];
+          setFile(selectedFile);
+
+          const video = document.createElement("video");
+
+          video.preload = "metadata";
+
+          video.onloadedmetadata = () => {
+          URL.revokeObjectURL(video.src);
+
+          setDuration(Math.round(video.duration)); // seconds
+        };
+
+  video.src = URL.createObjectURL(selectedFile);
+}}
             placeholder="45"
           />
         </div>
