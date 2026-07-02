@@ -5,13 +5,26 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, Play, Share2, Bookmark, ShieldCheck, Wrench, ThumbsUp } from "lucide-react";
 import { tutorials, reviews } from "@/lib/mock-data";
+import { useEffect, useState } from "react";
+import { Navigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/tutorials/$id")({
-  loader: ({ params }) => {
-    const t = tutorials.find((x) => x.id === params.id);
-    if (!t) throw notFound();
-    return { tutorial: t };
-  },
+  
+
+  loader: async ({ params }) => {
+  const response = await fetch(
+    `http://localhost:8080/tutorials/${params.id}`,
+    {
+      credentials: "include",
+    }
+  );
+
+  if (!response.ok) throw notFound();
+
+  const tutorial = await response.json();
+
+  return { tutorial };
+},
   head: ({ loaderData }) =>
     loaderData
       ? {
@@ -48,6 +61,28 @@ export const Route = createFileRoute("/tutorials/$id")({
 });
 
 function TutorialPage() {
+  useEffect(() => {
+    const getUser = async () => {
+      const response = await fetch("http://localhost:8080/me", {
+        credentials: "include",
+      });
+  
+      if (!response.ok) {
+  
+        return;
+      }
+  
+      const data = await response.json();
+  
+      setUser(data);
+      setLoading(false);
+    };
+  
+    getUser();
+  }, []);
+
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const { tutorial: t } = Route.useLoaderData();
   const related = tutorials.filter((x) => x.id !== t.id).slice(0, 3);
 
@@ -57,14 +92,19 @@ function TutorialPage() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[1fr_360px]">
         <div>
           <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black">
-            <img src={t.thumbnail} alt={t.title} className="h-full w-full object-cover opacity-70" />
-            <div className="absolute inset-0 flex items-center justify-center">
+            <video
+    controls
+    className="h-full w-full object-cover"
+    src={`http://localhost:8080${t.video_url}`}
+/>
+            {/* <div className="absolute inset-0 flex items-center justify-center">
               <button className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow transition hover:scale-105">
                 <Play className="h-9 w-9 fill-current" />
               </button>
-            </div>
+            </div> */}
             <div className="absolute bottom-4 right-4 rounded bg-background/80 px-2 py-1 font-mono text-sm backdrop-blur">
-              {t.duration}
+              {Math.floor(t.estimated_time / 60)}:
+{String(t.estimated_time % 60).padStart(2, "0")}
             </div>
           </div>
 
@@ -72,11 +112,11 @@ function TutorialPage() {
             <Badge>{t.vehicle}</Badge>
             <Badge variant="outline">{t.difficulty}</Badge>
             {t.premium && <Badge className="bg-primary text-primary-foreground">PRO</Badge>}
-            {t.tags.map((tag: string) => (
+            {/* {t.tags.map((tag: string) => (
               <Badge key={tag} variant="secondary">
                 {tag}
               </Badge>
-            ))}
+            ))} */}
           </div>
 
           <h1 className="mt-4 font-display text-3xl md:text-4xl">{t.title}</h1>
@@ -84,7 +124,7 @@ function TutorialPage() {
             <span className="flex items-center gap-1">
               <Star className="h-4 w-4 fill-primary text-primary" /> {t.rating} ({t.reviews} reviews)
             </span>
-            <span>{t.views.toLocaleString()} views</span>
+            {/* <span>{t.views.toLocaleString()} views</span> */}
             <span>· {t.uploadedAt}</span>
           </div>
 
@@ -139,11 +179,11 @@ function TutorialPage() {
           <div className="panel rounded-lg p-6">
             <div className="flex items-center gap-3">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
-                {t.mechanic[0]}
+                {user?.firstname[0]}
               </div>
               <div>
-                <div className="font-semibold">{t.mechanic}</div>
-                <div className="text-xs text-muted-foreground">{t.shop}</div>
+                <div className="font-semibold">{user?.firstname}</div>
+                <div className="text-xs text-muted-foreground">{user?.shopname}</div>
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-primary">
