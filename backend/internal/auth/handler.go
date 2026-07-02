@@ -219,13 +219,13 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userID int
-	var username, email, role string
+	var username, email, role, shopName string
 	err = database.DB.QueryRow(`
-        SELECT u.id, u.firstname, u.email, u.role
+        SELECT u.id, u.firstname, u.email, u.role, u.shopname
         FROM users u 
         JOIN sessions s ON s.user_id = u.id 
         WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-    `, cookie.Value).Scan(&userID, &username, &email, &role)
+    `, cookie.Value).Scan(&userID, &username, &email, &role, &shopName)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		json.NewEncoder(w).Encode(map[string]string{"error": "session expired"})
@@ -238,6 +238,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		"firstname": username,
 		"email":     email,
 		"role":      role,
+		"shopname":  shopName,
 	})
 }
 
