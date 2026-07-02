@@ -18,3 +18,7 @@ func (s *Service) CreateTutorial(t *Tutorial) error{
 func (s *Service) GetTutorialsByMechanic(mechanicID string) ([]Tutorial, error) {
 	return s.repo.GetTutorialsByMechanic(mechanicID)
 }
+
+func (s *Service) GetTutorialByID(id string) (*Tutorial, error) {
+	return s.repo.GetTutorialByID(id)
+}
