@@ -4,15 +4,15 @@ import (
 	"ignition/internal/database"
 )
 
-type Respository interface {
-	CreateTutorial(tutorial *tutorial) error
+type Repository interface {
+	CreateTutorial(tutorial *Tutorial) error
 }
 
 
 type SQLiteRepository struct{}
 
 func NewRepository() Repository {
-	return &SQLiteRepository{}
+    return &SQLiteRepository{}
 }
 
 
