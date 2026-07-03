@@ -171,11 +171,36 @@ func (h *Handler) GetMechanicTutorials(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/tutorials/")
 
+	cookie, err := r.Cookie("session_id")
+if err != nil {
+	http.Error(w, "Unauthorized", http.StatusUnauthorized)
+	return
+}
+
+var userID int
+
+err = database.DB.QueryRow(`
+	SELECT u.id
+	FROM users u
+	JOIN sessions s ON s.user_id = u.id
+	WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
+`, cookie.Value).Scan(&userID)
+
+if err != nil {
+	http.Error(w, "Unauthorized", http.StatusUnauthorized)
+	return
+}
+
 	tutorial, err := h.service.GetTutorialByID(id)
 	if err != nil {
 		http.Error(w, "Tutorial not found", http.StatusNotFound)
 		return
 	}
+
+	_ = h.service.AddView(id, userID)
+
+	views, _ := h.service.GetViewCount(id)
+	tutorial.Views = views
 
 	json.NewEncoder(w).Encode(tutorial)
 }
