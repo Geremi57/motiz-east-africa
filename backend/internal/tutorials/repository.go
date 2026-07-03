@@ -8,6 +8,8 @@ type Repository interface {
 	CreateTutorial(tutorial *Tutorial) error
 	GetTutorialsByMechanic(mechanicID string) ([]Tutorial, error)
 	GetTutorialByID(id string) (*Tutorial, error)
+	AddView(tutorialID string, userID int) error
+	GetViewCount(tutorialID string) (int, error)
 }
 
 type SQLiteRepository struct{}
@@ -158,4 +160,26 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 	}
 
 	return &tutorial, nil
+}
+
+
+func (r *SQLiteRepository) AddView(tutorialID string, userID int) error {
+	_, err := database.DB.Exec(`
+		INSERT OR IGNORE INTO tutorial_views (tutorial_id, user_id)
+		VALUES (?, ?)
+	`, tutorialID, userID)
+
+	return err
+}
+
+func (r *SQLiteRepository) GetViewCount(tutorialID string) (int, error) {
+	var count int
+
+	err := database.DB.QueryRow(`
+		SELECT COUNT(*)
+		FROM tutorial_views
+		WHERE tutorial_id = ?
+	`, tutorialID).Scan(&count)
+
+	return count, err
 }
