@@ -14,6 +14,7 @@ type Tutorial struct {
 	Difficulty    string `json:"difficulty"`
 	EstimatedTime int    `json:"estimated_time"`
 	Status        string `json:"status"`
+	Views		  int `json:"views"`
 	CreatedAt     string `json:"created_at"`
 	UpdatedAt     string `json:"updated_at"`
 }
