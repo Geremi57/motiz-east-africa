@@ -124,7 +124,7 @@ function TutorialPage() {
             <span className="flex items-center gap-1">
               <Star className="h-4 w-4 fill-primary text-primary" /> {t.rating} ({t.reviews} reviews)
             </span>
-            {/* <span>{t.views.toLocaleString()} views</span> */}
+            <span>{t.views.toLocaleString()} views</span>
             <span>· {t.uploadedAt}</span>
           </div>
 
