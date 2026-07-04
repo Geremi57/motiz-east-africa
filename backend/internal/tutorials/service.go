@@ -30,3 +30,7 @@ func (s *Service) AddView(tutorialID string, userID int) error {
 func (s *Service) GetViewCount(tutorialID string) (int, error) {
 	return s.repo.GetViewCount(tutorialID)
 }
+
+func (s *Service) GetAllTutorials() ([]Tutorial, error) {
+	return s.repo.GetAllTutorials()
+}
