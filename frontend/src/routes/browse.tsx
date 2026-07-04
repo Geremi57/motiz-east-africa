@@ -25,7 +25,7 @@ type Tutorial = {
   id: string;
   mechanic_id: string;
   title: string;
-  Firstname: string;
+  firstname: string;
   description: string;
   video_url: string;
   thumbnail: string;
@@ -80,6 +80,7 @@ const matchC =
   });
   
 
+
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -130,7 +131,7 @@ const matchC =
             </div>
           </div>
           <div>
-            <div className="mb-3 text-xs uppercase tracking-widest text-muted-foreground">
+            <div className="mb-3 text-xs uppercase tracking-widest tx-wt text-muted-foreground">
               Difficulty
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -178,7 +179,7 @@ const matchC =
     preload="metadata"
 />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <Badge className="absolute cl-white left-3 top-3 bg-background/80 backdrop-blur">{t.difficulty}</Badge>
+                  <Badge className="absolute text-white left-3 top-3 bg-background/80 backdrop-blur">{t.difficulty}</Badge>
                   {t.premium && <Badge className="absolute right-3 top-3 bg-primary text-primary-foreground">PRO</Badge>}
 <div className="absolute bottom-3 right-3 rounded bg-background/80 px-2 py-0.5 font-mono text-xs">
   {formatDuration(t.estimated_time)}
@@ -192,7 +193,7 @@ const matchC =
                   <div className="text-xs uppercase tracking-wider text-primary">{t.vehicle}</div>
                   <h3 className="mt-1.5 line-clamp-2 font-semibold leading-snug group-hover:text-primary">{t.title}</h3>
                   <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted-foreground">
-                    <span>by {t.Firstname}</span>
+                    <span>by {t.firstname}</span>
                     <span className="flex items-center gap-1">
                       <Star className="h-3 w-3 fill-primary text-primary" /> {t.rating}
                     </span>
