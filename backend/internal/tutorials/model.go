@@ -4,6 +4,7 @@ package tutorials
 type Tutorial struct {
 	ID            string `json:"id"`
 	MechanicID    string `json:"mechanic_id"`
+	ShopName 	  string `json:"shopname"`
 	Title         string `json:"title"`
 	Firstname     string `json:"firstname"`
 	Description   string `json:"description"`
