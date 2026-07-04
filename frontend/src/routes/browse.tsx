@@ -25,6 +25,7 @@ type Tutorial = {
   id: string;
   mechanic_id: string;
   title: string;
+  Firstname: string;
   description: string;
   video_url: string;
   thumbnail: string;
@@ -170,9 +171,9 @@ const matchC =
     preload="metadata"
 />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <Badge className="absolute left-3 top-3 bg-background/80 backdrop-blur">{t.difficulty}</Badge>
+                  <Badge className="absolute cl-white left-3 top-3 bg-background/80 backdrop-blur">{t.difficulty}</Badge>
                   {t.premium && <Badge className="absolute right-3 top-3 bg-primary text-primary-foreground">PRO</Badge>}
-                  <div className="absolute bottom-3 right-3 rounded bg-background/80 px-2 py-0.5 font-mono text-xs">{t.duration}</div>
+                  <div className="absolute bottom-3 right-3 rounded bg-background/80 px-2 py-0.5 font-mono text-xs">{t.estimated_time}</div>
                   <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow">
                       <Play className="h-6 w-6 fill-current" />
@@ -183,7 +184,7 @@ const matchC =
                   <div className="text-xs uppercase tracking-wider text-primary">{t.vehicle}</div>
                   <h3 className="mt-1.5 line-clamp-2 font-semibold leading-snug group-hover:text-primary">{t.title}</h3>
                   <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted-foreground">
-                    <span>by {t.mechanic}</span>
+                    <span>by {t.Firstname}</span>
                     <span className="flex items-center gap-1">
                       <Star className="h-3 w-3 fill-primary text-primary" /> {t.rating}
                     </span>
