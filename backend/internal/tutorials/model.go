@@ -5,6 +5,7 @@ type Tutorial struct {
 	ID            string `json:"id"`
 	MechanicID    string `json:"mechanic_id"`
 	Title         string `json:"title"`
+	Firstname     string `json:"firstname"`
 	Description   string `json:"description"`
 	VideoURL      string `json:"video_url"`
 	Thumbnail     string `json:"thumbnail"`
