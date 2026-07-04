@@ -40,6 +40,13 @@ type Tutorial = {
   updated_at: string;
 };
 
+function formatDuration(seconds: number) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 function Browse() {
   useEffect(() => {
     fetch("http://localhost:8080/tutorials")
@@ -173,8 +180,9 @@ const matchC =
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                   <Badge className="absolute cl-white left-3 top-3 bg-background/80 backdrop-blur">{t.difficulty}</Badge>
                   {t.premium && <Badge className="absolute right-3 top-3 bg-primary text-primary-foreground">PRO</Badge>}
-                  <div className="absolute bottom-3 right-3 rounded bg-background/80 px-2 py-0.5 font-mono text-xs">{t.estimated_time}</div>
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+<div className="absolute bottom-3 right-3 rounded bg-background/80 px-2 py-0.5 font-mono text-xs">
+  {formatDuration(t.estimated_time)}
+</div>                  <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow">
                       <Play className="h-6 w-6 fill-current" />
                     </div>
