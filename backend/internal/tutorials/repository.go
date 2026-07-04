@@ -188,21 +188,23 @@ func (r *SQLiteRepository) GetViewCount(tutorialID string) (int, error) {
 func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 	rows, err := database.DB.Query(`
 		SELECT
-			id,
-			mechanic_id,
-			title,
-			description,
-			video_url,
-			thumbnail,
-			make,
-			model,
-			year,
-			difficulty,
-			estimated_time,
-			status,
-			created_at,
-			updated_at
-		FROM tutorials
+			t.id,
+			t.mechanic_id,
+			u.firstname,
+			t.title,
+			t.description,
+			t.video_url,
+			t.thumbnail,
+			t.make,
+			t.model,
+			t.year,
+			t.difficulty,
+			t.estimated_time,
+			t.status,
+			t.created_at,
+			t.updated_at
+		FROM tutorials t
+		JOIN users u
 		WHERE status = 'published'
 		ORDER BY created_at DESC
 	`)
@@ -219,6 +221,7 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 		err := rows.Scan(
 			&t.ID,
 			&t.MechanicID,
+			&t.Firstname,
 			&t.Title,
 			&t.Description,
 			&t.VideoURL,
