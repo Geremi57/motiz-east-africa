@@ -5,8 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Filter, Play, Star, SlidersHorizontal } from "lucide-react";
-import { tutorials } from "@/lib/mock-data";
-import { useState } from "react";
+// import { tutorials } from "@/lib/mock-data";
+import { useState, useEffect } from "react";
 
 export const Route = createFileRoute("/browse")({
   head: () => ({
@@ -21,19 +21,56 @@ export const Route = createFileRoute("/browse")({
 const categories = ["All", "Engine", "Brakes", "Electrical", "Transmission", "Suspension", "Exhaust", "Diagnostics"];
 const difficulties = ["All", "Easy", "Medium", "Hard"] as const;
 
+type Tutorial = {
+  id: string;
+  mechanic_id: string;
+  title: string;
+  description: string;
+  video_url: string;
+  thumbnail: string;
+  make: string;
+  model: string;
+  year: number;
+  difficulty: "Easy" | "Medium" | "Hard";
+  estimated_time: number;
+  status: string;
+  views: number;
+  created_at: string;
+  updated_at: string;
+};
+
 function Browse() {
+  useEffect(() => {
+    fetch("http://localhost:8080/tutorials")
+        .then(res => res.json())
+        .then(setTutorials);
+}, []);
+
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const [diff, setDiff] = useState<(typeof difficulties)[number]>("All");
+const [tutorials, setTutorials] = useState<Tutorial[]>([]);
 
+  console.log(tutorials)
   const filtered = tutorials.filter((t) => {
-    const matchQ =
-      !q ||
-      [t.title, t.problem, t.vehicle, ...t.tags].join(" ").toLowerCase().includes(q.toLowerCase());
-    const matchC = cat === "All" || t.tags.some((tag) => tag.toLowerCase().includes(cat.toLowerCase()));
-    const matchD = diff === "All" || t.difficulty === diff;
+     const matchQ =
+  !q ||
+  [
+    t.title,
+    t.description,
+    t.make,
+    t.model,
+    String(t.year),
+  ]
+    .join(" ")
+    .toLowerCase()
+    .includes(q.toLowerCase());
+const matchC =
+  cat === "All";
+      const matchD = diff === "All" || t.difficulty === diff;
     return matchQ && matchC && matchD;
   });
+  
 
   return (
     <div className="min-h-screen">
@@ -126,7 +163,12 @@ function Browse() {
                 className="panel group flex flex-col overflow-hidden rounded-lg transition hover:border-primary/60"
               >
                 <div className="relative aspect-video overflow-hidden">
-                  <img src={t.thumbnail} alt={t.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                 <video
+    src={`http://localhost:8080${t.video_url}`}
+    className="h-full w-full object-cover"
+    muted
+    preload="metadata"
+/>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                   <Badge className="absolute left-3 top-3 bg-background/80 backdrop-blur">{t.difficulty}</Badge>
                   {t.premium && <Badge className="absolute right-3 top-3 bg-primary text-primary-foreground">PRO</Badge>}
