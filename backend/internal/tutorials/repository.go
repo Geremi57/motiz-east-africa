@@ -10,6 +10,7 @@ type Repository interface {
 	GetTutorialByID(id string) (*Tutorial, error)
 	AddView(tutorialID string, userID int) error
 	GetViewCount(tutorialID string) (int, error)
+	GetAllTutorials()([]Tutorial, error)
 }
 
 type SQLiteRepository struct{}
@@ -182,4 +183,63 @@ func (r *SQLiteRepository) GetViewCount(tutorialID string) (int, error) {
 	`, tutorialID).Scan(&count)
 
 	return count, err
+}
+
+func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
+	rows, err := database.DB.Query(`
+		SELECT
+			id,
+			mechanic_id,
+			title,
+			description,
+			video_url,
+			thumbnail,
+			make,
+			model,
+			year,
+			difficulty,
+			estimated_time,
+			status,
+			created_at,
+			updated_at
+		FROM tutorials
+		WHERE status = 'published'
+		ORDER BY created_at DESC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var tutorials []Tutorial
+
+	for rows.Next() {
+		var t Tutorial
+
+		err := rows.Scan(
+			&t.ID,
+			&t.MechanicID,
+			&t.Title,
+			&t.Description,
+			&t.VideoURL,
+			&t.Thumbnail,
+			&t.Make,
+			&t.Model,
+			&t.Year,
+			&t.Difficulty,
+			&t.EstimatedTime,
+			&t.Status,
+			&t.CreatedAt,
+			&t.UpdatedAt,
+		)
+		
+		if err != nil {
+			return nil, err
+		}
+		
+		t.Views, _ = r.GetViewCount(t.ID)
+		tutorials = append(tutorials, t)
+	}
+
+	return tutorials, nil
 }
