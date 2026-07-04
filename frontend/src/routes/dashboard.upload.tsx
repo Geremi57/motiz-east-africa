@@ -115,11 +115,24 @@ const uploadTutorial = async (e: React.FormEvent) => {
             type="file"
             accept={mode === "video" ? "video/*" : ".pdf"}
             className="hidden"
-            onChange={(e) => {
-              if (e.target.files?.length) {
-                setFile(e.target.files[0]);
-              }
-            }}
+         onChange={(e) => {
+  if (!e.target.files?.length) return;
+
+  const selectedFile = e.target.files[0];
+  setFile(selectedFile);
+
+  const video = document.createElement("video");
+  video.preload = "metadata";
+
+  video.onloadedmetadata = () => {
+    URL.revokeObjectURL(video.src);
+
+    console.log("Duration:", video.duration); // seconds
+    setDuration(Math.round(video.duration));
+  };
+
+  video.src = URL.createObjectURL(selectedFile);
+}}
           />
 
           <Button
@@ -201,34 +214,14 @@ const uploadTutorial = async (e: React.FormEvent) => {
           />
         </div>
 
-        {/* Estimated Time */}
-        <div className="space-y-1.5">
-          <Label htmlFor="estimatedTime">Estimated Time (minutes)</Label>
-          <Input
-            id="estimatedTime"
-            type="number"
-            value={form.estimatedTime}
-            onChange={(e) => {
-            if (!e.target.files?.length) return;
-
-          const selectedFile = e.target.files[0];
-          setFile(selectedFile);
-
-          const video = document.createElement("video");
-
-          video.preload = "metadata";
-
-          video.onloadedmetadata = () => {
-          URL.revokeObjectURL(video.src);
-
-          setDuration(Math.round(video.duration)); // seconds
-        };
-
-  video.src = URL.createObjectURL(selectedFile);
-}}
-            placeholder="45"
-          />
-        </div>
+     <div className="space-y-1.5">
+  <Label>Estimated Time</Label>
+  <div className="rounded-md border px-3 py-2 text-sm">
+   {duration > 0
+  ? `${Math.floor(duration / 60)}m ${duration % 60}s`
+  : "Select a video"}
+  </div>
+</div>
 
         {/* Difficulty */}
         <div className="space-y-1.5">
