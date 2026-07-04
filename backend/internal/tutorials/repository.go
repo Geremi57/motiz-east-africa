@@ -10,7 +10,7 @@ type Repository interface {
 	GetTutorialByID(id string) (*Tutorial, error)
 	AddView(tutorialID string, userID int) error
 	GetViewCount(tutorialID string) (int, error)
-	GetAllTutorials()([]Tutorial, error)
+	GetAllTutorials() ([]Tutorial, error)
 }
 
 type SQLiteRepository struct{}
@@ -123,25 +123,31 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 
 	err := database.DB.QueryRow(`
 		SELECT
-			id,
-			mechanic_id,
-			title,
-			description,
-			video_url,
-			thumbnail,
-			make,
-			model,
-			year,
-			difficulty,
-			estimated_time,
-			status,
-			created_at,
-			updated_at
-		FROM tutorials
-		WHERE id = ?
+			t.id,
+			t.mechanic_id,
+			u.firstname,
+			u.shopname,
+			t.title,
+			t.description,
+			t.video_url,
+			t.thumbnail,
+			t.make,
+			t.model,
+			t.year,
+			t.difficulty,
+			t.estimated_time,
+			t.status,
+			t.created_at,
+			t.updated_at
+		FROM tutorials t
+		FROM tutorials t
+		JOIN users u ON t.mechanic_id = u.id
+		WHERE status = 'published'
 	`, id).Scan(
 		&tutorial.ID,
 		&tutorial.MechanicID,
+		&tutorial.Firstname,
+		&tutorial.ShopName,
 		&tutorial.Title,
 		&tutorial.Description,
 		&tutorial.VideoURL,
@@ -162,7 +168,6 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 
 	return &tutorial, nil
 }
-
 
 func (r *SQLiteRepository) AddView(tutorialID string, userID int) error {
 	_, err := database.DB.Exec(`
@@ -204,9 +209,9 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			t.created_at,
 			t.updated_at
 		FROM tutorials t
-		JOIN users u
-		WHERE status = 'published'
-		ORDER BY created_at DESC
+		JOIN users u ON t.mechanic_id = u.id
+		WHERE t.status = 'published'
+		ORDER BY t.created_at DESC
 	`)
 	if err != nil {
 		return nil, err
@@ -235,11 +240,11 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			&t.CreatedAt,
 			&t.UpdatedAt,
 		)
-		
+
 		if err != nil {
 			return nil, err
 		}
-		
+
 		t.Views, _ = r.GetViewCount(t.ID)
 		tutorials = append(tutorials, t)
 	}
