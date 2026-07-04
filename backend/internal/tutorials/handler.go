@@ -172,24 +172,24 @@ func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/tutorials/")
 
 	cookie, err := r.Cookie("session_id")
-if err != nil {
-	http.Error(w, "Unauthorized", http.StatusUnauthorized)
-	return
-}
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
 
-var userID int
+	var userID int
 
-err = database.DB.QueryRow(`
+	err = database.DB.QueryRow(`
 	SELECT u.id
 	FROM users u
 	JOIN sessions s ON s.user_id = u.id
 	WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
 `, cookie.Value).Scan(&userID)
 
-if err != nil {
-	http.Error(w, "Unauthorized", http.StatusUnauthorized)
-	return
-}
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
 
 	tutorial, err := h.service.GetTutorialByID(id)
 	if err != nil {
@@ -197,10 +197,25 @@ if err != nil {
 		return
 	}
 
-	_ = h.service.AddView(id, userID)
+	if err := h.service.AddView(id, userID); err != nil {
+		log.Println("failed to record view:", err)
+	}
 
-	views, _ := h.service.GetViewCount(id)
-	tutorial.Views = views
-
+	views, err := h.service.GetViewCount(id)
+	if err == nil {
+		tutorial.Views = views
+	}
 	json.NewEncoder(w).Encode(tutorial)
+}
+
+func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	tutorials, err := h.service.GetAllTutorials()
+	if err != nil {
+		http.Error(w, "Failed to load tutorials", http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(tutorials)
 }
