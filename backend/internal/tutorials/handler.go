@@ -171,41 +171,38 @@ func (h *Handler) GetMechanicTutorials(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/tutorials/")
 
-	cookie, err := r.Cookie("session_id")
-	if err != nil {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		return
-	}
-
-	var userID int
-
-	err = database.DB.QueryRow(`
-	SELECT u.id
-	FROM users u
-	JOIN sessions s ON s.user_id = u.id
-	WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-`, cookie.Value).Scan(&userID)
-
-	if err != nil {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		return
-	}
-
 	tutorial, err := h.service.GetTutorialByID(id)
 	if err != nil {
-		http.Error(w, "Tutorial not found", http.StatusNotFound)
-		return
+    	http.Error(w, "Tutorial not found", http.StatusNotFound)
+    	return
 	}
+// Try to identify the user, but don't fail if they aren't logged in.
+if cookie, err := r.Cookie("session_id"); err == nil {
 
-	if err := h.service.AddView(id, userID); err != nil {
-		log.Println("failed to record view:", err)
-	}
+    var userID int
 
-	views, err := h.service.GetViewCount(id)
-	if err == nil {
-		tutorial.Views = views
-	}
-	json.NewEncoder(w).Encode(tutorial)
+    err = database.DB.QueryRow(`
+        SELECT u.id
+        FROM users u
+        JOIN sessions s ON s.user_id = u.id
+        WHERE s.id = ?
+          AND s.expires_at > CURRENT_TIMESTAMP
+    `, cookie.Value).Scan(&userID)
+
+    if err == nil {
+        // Only logged-in users count as views
+        if err := h.service.AddView(id, userID); err != nil {
+            log.Println("failed to record view:", err)
+        }
+    }
+}
+
+views, err := h.service.GetViewCount(id)
+if err == nil {
+    tutorial.Views = views
+}
+
+json.NewEncoder(w).Encode(tutorial)
 }
 
 func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
