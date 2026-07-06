@@ -19,7 +19,12 @@ export const Route = createFileRoute("/tutorials/$id")({
     }
   );
 
-  if (!response.ok) throw notFound();
+  console.log(response)
+
+  if (!response.ok) {
+    console.log(await response.text());
+    throw new Error(`HTTP ${response.status}`);
+  }
 
   const tutorial = await response.json();
 
@@ -61,28 +66,7 @@ export const Route = createFileRoute("/tutorials/$id")({
 });
 
 function TutorialPage() {
-  useEffect(() => {
-    const getUser = async () => {
-      const response = await fetch("http://localhost:8080/me", {
-        credentials: "include",
-      });
   
-      if (!response.ok) {
-  
-        return;
-      }
-  
-      const data = await response.json();
-  
-      setUser(data);
-      setLoading(false);
-    };
-  
-    getUser();
-  }, []);
-
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
   const { tutorial: t } = Route.useLoaderData();
   const related = tutorials.filter((x) => x.id !== t.id).slice(0, 3);
 
@@ -144,15 +128,9 @@ function TutorialPage() {
             <h2 className="font-display text-2xl">The problem</h2>
             <p className="mt-2 text-muted-foreground">{t.problem}</p>
             <h3 className="mt-6 font-display text-xl">What you'll learn</h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-              {["How to confirm the diagnosis", "Tools and torque specs", "Common mistakes to avoid", "When to escalate to a shop"].map(
-                (i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-primary" /> {i}
-                  </li>
-                ),
-              )}
-            </ul>
+            <p className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+              {t?.description}
+            </p>
           </section>
 
           <section className="mt-8">
@@ -179,11 +157,11 @@ function TutorialPage() {
           <div className="panel rounded-lg p-6">
             <div className="flex items-center gap-3">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
-                {user?.firstname[0]}
+                {t?.firstname[0]}
               </div>
               <div>
-                <div className="font-semibold">{user?.firstname}</div>
-                <div className="text-xs text-muted-foreground">{user?.shopname}</div>
+                <div className="font-semibold">{t?.firstname}</div>
+                <div className="text-xs text-muted-foreground">{t?.shopname}</div>
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-primary">
