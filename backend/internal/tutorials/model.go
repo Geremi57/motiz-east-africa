@@ -14,6 +14,7 @@ type Tutorial struct {
 	Model         string `json:"model"`
 	Year          int    `json:"year"`
 	Difficulty    string `json:"difficulty"`
+	Category 	  string `json:"category"`
 	EstimatedTime int    `json:"estimated_time"`
 	Status        string `json:"status"`
 	Views		  int `json:"views"`
