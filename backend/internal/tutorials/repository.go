@@ -140,9 +140,9 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 			t.created_at,
 			t.updated_at
 		FROM tutorials t
-		FROM tutorials t
 		JOIN users u ON t.mechanic_id = u.id
-		WHERE status = 'published'
+		WHERE t.id = ?
+		AND t.status = 'published'
 	`, id).Scan(
 		&tutorial.ID,
 		&tutorial.MechanicID,
