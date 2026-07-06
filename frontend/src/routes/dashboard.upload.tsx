@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import { Upload, Video, FileText, X } from "lucide-react";
 // import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -14,8 +15,20 @@ export const Route = createFileRoute("/dashboard/upload")({
   component: UploadPage,
 });
 
-
-
+const categories = [
+  "Engine",
+  "Brakes",
+  "Electrical",
+  "Transmission",
+  "Suspension",
+  "Cooling System",
+  "Fuel System",
+  "Exhaust",
+  "Steering",
+  "Diagnostics",
+  "Maintenance",
+  "Air Conditioning",
+];
 
 function UploadPage() {
   const navigate = useNavigate();
@@ -31,6 +44,7 @@ const [form, setForm] = useState({
   model: "",
   year: "",
   difficulty: "Easy",
+  category: "Engine",
   estimatedTime: "",
 });
 
@@ -51,6 +65,7 @@ const uploadTutorial = async (e: React.FormEvent) => {
   formData.append("model", form.model);
   formData.append("year", form.year);
   formData.append("difficulty", form.difficulty);
+  formData.append("category", form.category);
   formData.append("estimated_time", duration.toString());
 
   const response = await fetch("http://localhost:8080/upload", {
@@ -62,14 +77,18 @@ const uploadTutorial = async (e: React.FormEvent) => {
   const data = await response.json();
 
   if (!response.ok) {
-    alert(data.error);
+   toast.error("Upload failed", {
+  description: data.error,
+});
     return;
   }
-  alert("Tutorial uploaded!");
-
-  await navigate({
-   to: "/dashboard",
+ toast.success("Tutorial uploaded!", {
+  description: "Your tutorial has been submitted for review.",
 });
+
+  await setTimeout(() => {
+  navigate({ to: "/dashboard" });
+}, 1800);
 };
 
   const [mode, setMode] = useState<"video" | "manual">("video");
@@ -242,6 +261,29 @@ const uploadTutorial = async (e: React.FormEvent) => {
             <option value="Hard">Hard</option>
           </select>
         </div>
+
+
+<div className="space-y-1.5">
+  <Label htmlFor="category">Category</Label>
+
+  <select
+    id="category"
+    value={form.category}
+    onChange={(e) =>
+      setForm({
+        ...form,
+        category: e.target.value,
+      })
+    }
+    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+  >
+    {categories.map((category) => (
+      <option key={category} value={category}>
+        {category}
+      </option>
+    ))}
+  </select>
+</div>
 
         {/* Description */}
         <div className="space-y-1.5 md:col-span-2">
