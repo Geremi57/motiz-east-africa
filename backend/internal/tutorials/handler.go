@@ -81,6 +81,7 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 	make := r.FormValue("make")
 	model := r.FormValue("model")
 	difficulty := r.FormValue("difficulty")
+	category := r.FormValue("category")
 
 	year, _ := strconv.Atoi(r.FormValue("year"))
 	estimatedTime, _ := strconv.Atoi(r.FormValue("estimated_time"))
@@ -117,6 +118,7 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 		Model:         model,
 		Year:          year,
 		Difficulty:    difficulty,
+		Category:	   category,
 		EstimatedTime: estimatedTime,
 		Status:        "pending",
 		VideoURL:      "/uploads/videos/" + filename,
