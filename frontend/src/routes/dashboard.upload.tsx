@@ -86,7 +86,7 @@ const uploadTutorial = async (e: React.FormEvent) => {
   description: "Your tutorial has been submitted for review.",
 });
 
-  await setTimeout(() => {
+  setTimeout(() => {
   navigate({ to: "/dashboard" });
 }, 1800);
 };
