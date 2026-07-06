@@ -18,12 +18,26 @@ export const Route = createFileRoute("/browse")({
   component: Browse,
 });
 
-const categories = ["All", "Engine", "Brakes", "Electrical", "Transmission", "Suspension", "Exhaust", "Diagnostics"];
+const categories = [
+  "All",
+  "Engine",
+  "Brakes",
+  "Electrical",
+  "Transmission",
+  "Suspension",
+  "Exhaust",
+  "Diagnostics",
+  "Cooling",
+  "Fuel System",
+  "Steering",
+  "Air Conditioning"
+];
 const difficulties = ["All", "Easy", "Medium", "Hard"] as const;
 
 type Tutorial = {
   id: string;
   mechanic_id: string;
+  shopname: string;
   title: string;
   firstname: string;
   description: string;
@@ -33,6 +47,7 @@ type Tutorial = {
   model: string;
   year: number;
   difficulty: "Easy" | "Medium" | "Hard";
+  category: string;
   estimated_time: number;
   status: string;
   views: number;
@@ -68,13 +83,17 @@ const [tutorials, setTutorials] = useState<Tutorial[]>([]);
     t.description,
     t.make,
     t.model,
+    t.shopname,
+    t.firstname,
+    t.category,
     String(t.year),
   ]
     .join(" ")
     .toLowerCase()
     .includes(q.toLowerCase());
 const matchC =
-  cat === "All";
+  cat === "All" ||
+  t.category.toLowerCase() === cat.toLowerCase();
       const matchD = diff === "All" || t.difficulty === diff;
     return matchQ && matchC && matchD;
   });
