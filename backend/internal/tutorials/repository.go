@@ -32,11 +32,12 @@ func (r *SQLiteRepository) CreateTutorial(t *Tutorial) error {
 		model,
 		year,
 		difficulty,
+		category,
 		estimated_time,
 		created_at,
 		updated_at
 	)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	_, err := database.DB.Exec(
@@ -51,6 +52,7 @@ func (r *SQLiteRepository) CreateTutorial(t *Tutorial) error {
 		t.Model,
 		t.Year,
 		t.Difficulty,
+		t.Category,
 		t.EstimatedTime,
 		t.CreatedAt,
 		t.UpdatedAt,
@@ -72,6 +74,7 @@ func (r *SQLiteRepository) GetTutorialsByMechanic(mechanicID string) ([]Tutorial
 		model,
 		year,
 		difficulty,
+		category,
 		estimated_time,
 		status,
 		created_at,
@@ -103,6 +106,7 @@ func (r *SQLiteRepository) GetTutorialsByMechanic(mechanicID string) ([]Tutorial
 			&t.Model,
 			&t.Year,
 			&t.Difficulty,
+			&t.Category,
 			&t.EstimatedTime,
 			&t.Status,
 			&t.CreatedAt,
@@ -135,6 +139,7 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 			t.model,
 			t.year,
 			t.difficulty,
+			t.category,
 			t.estimated_time,
 			t.status,
 			t.created_at,
@@ -156,6 +161,7 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 		&tutorial.Model,
 		&tutorial.Year,
 		&tutorial.Difficulty,
+		&tutorial.Category,
 		&tutorial.EstimatedTime,
 		&tutorial.Status,
 		&tutorial.CreatedAt,
@@ -204,6 +210,7 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			t.model,
 			t.year,
 			t.difficulty,
+			t.category,
 			t.estimated_time,
 			t.status,
 			t.created_at,
@@ -235,6 +242,7 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			&t.Model,
 			&t.Year,
 			&t.Difficulty,
+			&t.Category,
 			&t.EstimatedTime,
 			&t.Status,
 			&t.CreatedAt,
