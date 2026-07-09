@@ -33,3 +33,10 @@ type CreateTutorialRequest struct {
 	Difficulty    string `json:"difficulty"`
 	EstimatedTime int    `json:"estimated_time"`
 }
+
+type DashboardStats struct {
+    Mechanics int `json:"mechanics"`
+    Pending   int `json:"pending"`
+    Published int `json:"published"`
+    Rejected  int `json:"rejected"`
+}
