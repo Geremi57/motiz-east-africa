@@ -34,3 +34,19 @@ func (s *Service) GetViewCount(tutorialID string) (int, error) {
 func (s *Service) GetAllTutorials() ([]Tutorial, error) {
 	return s.repo.GetAllTutorials()
 }
+
+func (s *Service) UpdateTutorialStatus(id, status string) error {
+	return s.repo.UpdateTutorialStatus(id, status)
+}
+
+func (s *Service) GetDashboardStats() (*DashboardStats, error) {
+    return s.repo.GetDashboardStats()
+}
+
+func (s *Service) GetPublishedTutorials() ([]Tutorial, error) {
+    return s.repo.GetAllPublishedTutorials()
+}
+
+func (s *Service) GetTutorialByIDAdmin(id string) (*Tutorial, error) {
+    return s.repo.GetTutorialByIDAdmin(id)
+}
