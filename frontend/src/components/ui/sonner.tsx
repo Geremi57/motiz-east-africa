@@ -6,15 +6,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
-      }}
+     toastOptions={{
+  classNames: {
+    toast:
+      "bg-black border border-orange-500 text-white shadow-xl",
+    title: "text-orange-400 font-semibold",
+    description: "text-gray-300",
+    actionButton:
+      "bg-orange-500 text-black hover:bg-orange-400",
+    cancelButton:
+      "bg-zinc-800 text-white hover:bg-zinc-700",
+  },
+}}
       {...props}
     />
   );
