@@ -42,9 +42,9 @@ function Home() {
       <SiteHeader />
       <Hero />
       <StatsBar />
-      <PopularTutorials />
+      {/* <PopularTutorials /> */}
       <HowItWorks />
-      <ManualsPreview />
+      {/* <ManualsPreview /> */}
       <CommunityBlock />
       <Testimonials />
       <ForMechanicsCTA />

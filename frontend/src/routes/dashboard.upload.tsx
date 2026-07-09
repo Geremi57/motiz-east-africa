@@ -4,12 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+// import { Toaster } from "../components/ui/sonner";
 import { Upload, Video, FileText, X } from "lucide-react";
 // import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 export const Route = createFileRoute("/dashboard/upload")({
   component: UploadPage,
@@ -32,6 +34,11 @@ const categories = [
 
 function UploadPage() {
   const navigate = useNavigate();
+  const [uploading, setUploading] = useState(false);
+   useEffect(() => {
+  console.log("Uploading changed:", uploading);
+}, [uploading]);console.log("uploading:", uploading)
+
 const [duration, setDuration] = useState(0);
 const fileInputRef = useRef<HTMLInputElement>(null);
 const [file, setFile] = useState<File | null>(null);
@@ -48,14 +55,19 @@ const [form, setForm] = useState({
   estimatedTime: "",
 });
 
+
 const uploadTutorial = async (e: React.FormEvent) => {
   e.preventDefault();
-
+  
+  
+  
+  
   if (!file) {
-    alert("Please select a video first.");
-    return;
-  }
-
+      alert("Please select a video first.");
+      return;
+    }
+    
+    setUploading(true);
   const formData = new FormData();
 
   formData.append("video", file);
@@ -68,6 +80,7 @@ const uploadTutorial = async (e: React.FormEvent) => {
   formData.append("category", form.category);
   formData.append("estimated_time", duration.toString());
 
+try{
   const response = await fetch("http://localhost:8080/upload", {
     method: "POST",
     credentials: "include",
@@ -86,9 +99,18 @@ const uploadTutorial = async (e: React.FormEvent) => {
   description: "Your tutorial has been submitted for review.",
 });
 
-  setTimeout(() => {
-  navigate({ to: "/dashboard" });
-}, 1800);
+      setTimeout(() => navigate({ to: "/dashboard" }), 1800);
+ 
+
+}catch (err) {
+      // network error, CORS failure, backend down, etc.
+      toast.error("Could not reach server", {
+        description: err instanceof Error ? err.message : "Check that the backend is running.",
+      });
+
+}finally {
+  setUploading(false)
+}
 };
 
   const [mode, setMode] = useState<"video" | "manual">("video");
@@ -309,10 +331,23 @@ const uploadTutorial = async (e: React.FormEvent) => {
           Save Draft
         </Button>
 
-        <Button type="submit" size="lg">
-          <Upload className="mr-2 h-4 w-4" />
-          Publish Tutorial
-        </Button>
+        <Button
+  type="submit"
+  size="lg"
+  disabled={uploading}
+>
+  {uploading ? (
+    <>
+      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      Uploading...
+    </>
+  ) : (
+    <>
+      <Upload className="mr-2 h-4 w-4" />
+      Publish Tutorial
+    </>
+  )}
+</Button>
       </div>
     </form>
   </div>

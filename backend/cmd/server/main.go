@@ -70,7 +70,12 @@ func main() {
 
 	mux.HandleFunc("/tutorials/me", tutorialHandler.GetMechanicTutorials)
 	mux.HandleFunc("/tutorials/", tutorialHandler.GetTutorial)
-	mux.HandleFunc("/tutorials", tutorialHandler.GetAllTutorials)
+	mux.HandleFunc("/tutorials", tutorialHandler.GetAllPublishedTutorials)
 
+	mux.HandleFunc("/admin/tutorials", tutorialHandler.GetAllTutorials)
+	mux.HandleFunc("/admin/tutorials/{id}/status", tutorialHandler.UpdateTutorialStatus)
+	mux.HandleFunc("admin/tutorials/{id}", tutorialHandler.GetTutorialByIDAdmin)
+
+	mux.HandleFunc("/admin/dashboard/stats", tutorialHandler.GetDashboardStats)
 	log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
 }

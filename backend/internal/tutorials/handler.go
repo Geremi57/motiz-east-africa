@@ -218,3 +218,69 @@ func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(tutorials)
 }
+
+
+func (h *Handler) UpdateTutorialStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPatch {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	id := r.PathValue("id")
+
+	var req struct {
+		Status string `json:"status"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid body", http.StatusBadRequest)
+		return
+	}
+
+	if req.Status != "published" && req.Status != "rejected" {
+		http.Error(w, "Invalid status", http.StatusBadRequest)
+		return
+	}
+
+	err := h.service.UpdateTutorialStatus(id, req.Status)
+	if err != nil {
+		http.Error(w, "Failed to update tutorial", http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "Tutorial updated successfully",
+	})
+}
+
+func (h *Handler) GetDashboardStats(w http.ResponseWriter, r *http.Request) {
+    stats, err := h.service.GetDashboardStats()
+    if err != nil {
+        http.Error(w, "Failed to load stats", http.StatusInternalServerError)
+        return
+    }
+
+    json.NewEncoder(w).Encode(stats)
+}
+
+func (h *Handler) GetAllPublishedTutorials(w http.ResponseWriter, r *http.Request) {
+    tutorials, err := h.service.GetPublishedTutorials()
+    if err != nil {
+        http.Error(w, "Failed to load tutorials", http.StatusInternalServerError)
+        return
+    }
+
+    json.NewEncoder(w).Encode(tutorials)
+}
+
+func (h *Handler) GetTutorialByIDAdmin(w http.ResponseWriter, r *http.Request) {
+    id := r.PathValue("id")
+
+    tutorial, err := h.service.GetTutorialByIDAdmin(id)
+    if err != nil {
+        http.Error(w, "Tutorial not found", http.StatusNotFound)
+        return
+    }
+
+    json.NewEncoder(w).Encode(tutorial)
+}

@@ -11,6 +11,10 @@ type Repository interface {
 	AddView(tutorialID string, userID int) error
 	GetViewCount(tutorialID string) (int, error)
 	GetAllTutorials() ([]Tutorial, error)
+	UpdateTutorialStatus(id string, status string) (error)
+	GetDashboardStats() (*DashboardStats, error)
+	GetAllPublishedTutorials() ([]Tutorial, error)
+	GetTutorialByIDAdmin(id string) (*Tutorial, error)
 }
 
 type SQLiteRepository struct{}
@@ -217,7 +221,6 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			t.updated_at
 		FROM tutorials t
 		JOIN users u ON t.mechanic_id = u.id
-		WHERE t.status = 'published'
 		ORDER BY t.created_at DESC
 	`)
 	if err != nil {
@@ -258,4 +261,164 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 	}
 
 	return tutorials, nil
+}
+
+func (r *SQLiteRepository) UpdateTutorialStatus(id, status string) error {
+	query := `
+	UPDATE tutorials
+	SET status = ?, updated_at = CURRENT_TIMESTAMP
+	WHERE id = ?
+	`
+
+	_, err := database.DB.Exec(query, status, id)
+	return err
+}
+
+func (r *SQLiteRepository) GetDashboardStats() (*DashboardStats, error) {
+    stats := &DashboardStats{}
+
+    database.DB.QueryRow(`
+        SELECT COUNT(*)
+        FROM users
+        WHERE role='mechanic'
+    `).Scan(&stats.Mechanics)
+
+    database.DB.QueryRow(`
+        SELECT COUNT(*)
+        FROM tutorials
+        WHERE status='pending'
+    `).Scan(&stats.Pending)
+
+    database.DB.QueryRow(`
+        SELECT COUNT(*)
+        FROM tutorials
+        WHERE status='published'
+    `).Scan(&stats.Published)
+
+    database.DB.QueryRow(`
+        SELECT COUNT(*)
+        FROM tutorials
+        WHERE status='rejected'
+    `).Scan(&stats.Rejected)
+
+    return stats, nil
+}
+
+
+func (r *SQLiteRepository) GetAllPublishedTutorials() ([]Tutorial, error) {
+	rows, err := database.DB.Query(`
+		SELECT
+			t.id,
+			t.mechanic_id,
+			u.firstname,
+			t.title,
+			t.description,
+			t.video_url,
+			t.thumbnail,
+			t.make,
+			t.model,
+			t.year,
+			t.difficulty,
+			t.category,
+			t.estimated_time,
+			t.status,
+			t.created_at,
+			t.updated_at
+		FROM tutorials t
+		JOIN users u ON t.mechanic_id = u.id
+		WHERE t.status='published'
+		ORDER BY t.created_at DESC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var tutorials []Tutorial
+
+	for rows.Next() {
+		var t Tutorial
+
+		err := rows.Scan(
+			&t.ID,
+			&t.MechanicID,
+			&t.Firstname,
+			&t.Title,
+			&t.Description,
+			&t.VideoURL,
+			&t.Thumbnail,
+			&t.Make,
+			&t.Model,
+			&t.Year,
+			&t.Difficulty,
+			&t.Category,
+			&t.EstimatedTime,
+			&t.Status,
+			&t.CreatedAt,
+			&t.UpdatedAt,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		t.Views, _ = r.GetViewCount(t.ID)
+		tutorials = append(tutorials, t)
+	}
+
+	return tutorials, nil
+}
+
+
+
+func (r *SQLiteRepository) GetTutorialByIDAdmin(id string) (*Tutorial, error) {
+	var tutorial Tutorial
+
+	err := database.DB.QueryRow(`
+		SELECT
+			t.id,
+			t.mechanic_id,
+			u.firstname,
+			u.shopname,
+			t.title,
+			t.description,
+			t.video_url,
+			t.thumbnail,
+			t.make,
+			t.model,
+			t.year,
+			t.difficulty,
+			t.category,
+			t.estimated_time,
+			t.status,
+			t.created_at,
+			t.updated_at
+		FROM tutorials t
+		JOIN users u ON t.mechanic_id = u.id
+		WHERE t.id = ?
+	`, id).Scan(
+		&tutorial.ID,
+		&tutorial.MechanicID,
+		&tutorial.Firstname,
+		&tutorial.ShopName,
+		&tutorial.Title,
+		&tutorial.Description,
+		&tutorial.VideoURL,
+		&tutorial.Thumbnail,
+		&tutorial.Make,
+		&tutorial.Model,
+		&tutorial.Year,
+		&tutorial.Difficulty,
+		&tutorial.Category,
+		&tutorial.EstimatedTime,
+		&tutorial.Status,
+		&tutorial.CreatedAt,
+		&tutorial.UpdatedAt,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &tutorial, nil
 }
