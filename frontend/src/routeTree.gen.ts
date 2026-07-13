@@ -25,6 +25,7 @@ import { Route as DashboardLibraryRouteImport } from './routes/dashboard.library
 import { Route as DashboardEarningsRouteImport } from './routes/dashboard.earnings'
 import { Route as DashboardContentRouteImport } from './routes/dashboard.content'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
+import { Route as AdminTutorialsIdRouteImport } from './routes/admin/tutorials.$id'
 
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
@@ -106,6 +107,11 @@ const DashboardAdminRoute = DashboardAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => DashboardRoute,
 } as any)
+const AdminTutorialsIdRoute = AdminTutorialsIdRouteImport.update({
+  id: '/admin/tutorials/$id',
+  path: '/admin/tutorials/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/manuals/$id': typeof ManualsIdRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/manuals/$id': typeof ManualsIdRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/manuals/$id': typeof ManualsIdRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/manuals/$id'
     | '/tutorials/$id'
     | '/dashboard/'
+    | '/admin/tutorials/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/manuals/$id'
     | '/tutorials/$id'
     | '/dashboard'
+    | '/admin/tutorials/$id'
   id:
     | '__root__'
     | '/'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/manuals/$id'
     | '/tutorials/$id'
     | '/dashboard/'
+    | '/admin/tutorials/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   ManualsRoute: typeof ManualsRouteWithChildren
   PricingRoute: typeof PricingRoute
   TutorialsIdRoute: typeof TutorialsIdRoute
+  AdminTutorialsIdRoute: typeof AdminTutorialsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -342,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAdminRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/admin/tutorials/$id': {
+      id: '/admin/tutorials/$id'
+      path: '/admin/tutorials/$id'
+      fullPath: '/admin/tutorials/$id'
+      preLoaderRoute: typeof AdminTutorialsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManualsRoute: ManualsRouteWithChildren,
   PricingRoute: PricingRoute,
   TutorialsIdRoute: TutorialsIdRoute,
+  AdminTutorialsIdRoute: AdminTutorialsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
