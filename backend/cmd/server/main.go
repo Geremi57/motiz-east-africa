@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"ignition/internal/auth"
 	"ignition/internal/database"
+	"ignition/internal/reviews"
 	"ignition/internal/tutorials"
 	"ignition/middlewares"
 	"log"
@@ -60,6 +61,12 @@ func main() {
 
 	tutorialHandler := tutorials.NewHandler(tutorialService)
 
+	reviewRepo := reviews.NewRepository()
+
+	reviewService := reviews.NewService(reviewRepo)
+
+	reviewHandler := reviews.NewHandler(reviewService)
+
 	mux.HandleFunc("/upload", tutorialHandler.CreateTutorial)
 	mux.Handle(
 		"/uploads/",
@@ -74,7 +81,11 @@ func main() {
 
 	mux.HandleFunc("/admin/tutorials", tutorialHandler.GetAllTutorials)
 	mux.HandleFunc("/admin/tutorials/{id}/status", tutorialHandler.UpdateTutorialStatus)
-	mux.HandleFunc("admin/tutorials/{id}", tutorialHandler.GetTutorialByIDAdmin)
+	mux.HandleFunc("GET /admin/tutorials/{id}", tutorialHandler.GetTutorialByIDAdmin)
+
+	mux.HandleFunc("POST /tutorials/{id}/reviews", reviewHandler.CreateReview)
+	mux.HandleFunc("GET /tutorials/{id}/reviews", reviewHandler.GetTutorialReviews)
+	mux.HandleFunc("GET /tutorials/{id}/rating", reviewHandler.GetTutorialRating)
 
 	mux.HandleFunc("/admin/dashboard/stats", tutorialHandler.GetDashboardStats)
 	log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
