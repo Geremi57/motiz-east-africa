@@ -12,11 +12,13 @@ CREATE TABLE tutorials (
     
     year INTEGER,
     difficulty TEXT NOT NULL,
+    category TEXT NOT NULL,
     
     estimated_time INTEGER,
-    status TEXT NOT NULL DEFAULT 'published',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     
+    status TEXT NOT NULL DEFAULT 'pending',
+    
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (mechanic_id) REFERENCES users(id)
