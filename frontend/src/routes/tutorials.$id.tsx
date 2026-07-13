@@ -4,9 +4,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, Play, Share2, Bookmark, ShieldCheck, Wrench, ThumbsUp } from "lucide-react";
-import { tutorials, reviews } from "@/lib/mock-data";
+// import { tutorials, reviews } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
 import { Navigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/tutorials/$id")({
   
@@ -68,7 +69,84 @@ export const Route = createFileRoute("/tutorials/$id")({
 function TutorialPage() {
   
   const { tutorial: t } = Route.useLoaderData();
-  const related = tutorials.filter((x) => x.id !== t.id).slice(0, 3);
+
+ type Review = {
+  id: string;
+  firstname: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+};
+
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [rating, setRating] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
+
+  const [selectedRating, setSelectedRating] = useState(5);
+const [comment, setComment] = useState("");
+
+  // const related = tutorials.filter((x) => x.id !== t.id).slice(0, 3);
+
+  useEffect(() => {
+  loadReviews();
+}, [t.id]);
+
+const loadReviews = async () => {
+  try {
+    const [reviewsRes, ratingRes] = await Promise.all([
+      fetch(`http://localhost:8080/tutorials/${t.id}/reviews`, {
+        credentials: "include",
+      }),
+      fetch(`http://localhost:8080/tutorials/${t.id}/rating`, {
+        credentials: "include",
+      }),
+    ]);
+
+    const reviewsData = await reviewsRes.json();
+    const ratingData = await ratingRes.json();
+
+    console.log(reviewsData)
+
+    setReviews(reviewsData);
+    setRating(ratingData.rating);
+    setReviewCount(ratingData.reviews);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+const submitReview = async () => {
+  try {
+    const response = await fetch(
+      `http://localhost:8080/tutorials/${t.id}/reviews`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          rating: selectedRating,
+          comment,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to submit review");
+    }
+
+    setComment("");
+    setSelectedRating(5);
+
+    await loadReviews();
+
+    toast.success("Review submitted!");
+  } catch (err) {
+    console.error(err);
+    toast.error("Failed to submit review");
+  }
+};
 
   return (
     <div className="min-h-screen">
@@ -94,6 +172,9 @@ function TutorialPage() {
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <Badge>{t.vehicle}</Badge>
+            <Badge>
+              {t.make} {t.model} {t.year}
+            </Badge>
             <Badge variant="outline">{t.difficulty}</Badge>
             {t.premium && <Badge className="bg-primary text-primary-foreground">PRO</Badge>}
             {/* {t.tags.map((tag: string) => (
@@ -106,7 +187,7 @@ function TutorialPage() {
           <h1 className="mt-4 font-display text-3xl md:text-4xl">{t.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-primary text-primary" /> {t.rating} ({t.reviews} reviews)
+              <Star className="h-4 w-4 fill-primary text-primary" /> {rating.toFixed(1)} ({reviewCount} reviews)
             </span>
             <span>{t.views.toLocaleString()} views</span>
             <span>· {t.uploadedAt}</span>
@@ -124,32 +205,88 @@ function TutorialPage() {
             </Button>
           </div>
 
+            <h3 className="mt-6 font-display text-xl">{new Date(t.created_at).toLocaleDateString()}</h3>
           <section className="panel mt-8 rounded-lg p-6">
             <h2 className="font-display text-2xl">The problem</h2>
-            <p className="mt-2 text-muted-foreground">{t.problem}</p>
-            <h3 className="mt-6 font-display text-xl">What you'll learn</h3>
-            <p className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-              {t?.description}
-            </p>
+            <p className="mt-2 text-muted-foreground">{t.description}</p>
+            {/* <p className="mt-2 space-y-1.5 text-sm text-muted-foreground"> */}
+              {/* {t?.description} */}
+            {/* </p> */}
           </section>
 
           <section className="mt-8">
             <h2 className="font-display text-2xl">Reviews</h2>
             <div className="mt-4 space-y-4">
-              {reviews.slice(0, 3).map((r) => (
-                <div key={r.id} className="panel rounded-lg p-5">
-                  <div className="flex items-center justify-between">
-                    <div className="font-medium">{r.author}</div>
-                    <div className="flex text-primary">
-                      {Array.from({ length: r.rating }).map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-current" />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">{r.body}</p>
-                </div>
-              ))}
+             {!reviews || reviews.length === 0 ? (
+  <p className="text-muted-foreground">
+    No reviews yet.
+  </p>
+) : (
+  reviews.map((review) => (
+    <div
+      key={review.id}
+      className="panel rounded-lg p-5"
+    >
+      <div className="flex items-center justify-between">
+        <div className="font-medium">
+          {review.firstname}
+        </div>
+
+        <div className="flex text-primary">
+          {Array.from({ length: review.rating }).map((_, i) => (
+            <Star
+              key={i}
+              className="h-4 w-4 fill-current"
+            />
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-2 text-sm text-muted-foreground">
+        {review.comment}
+      </p>
+    </div>
+  ))
+)}
             </div>
+            <div className="panel mt-6 rounded-lg p-6">
+  <h3 className="font-display text-xl">
+    Leave a review
+  </h3>
+
+  <div className="mt-4 flex gap-1">
+    {Array.from({ length: 5 }).map((_, index) => (
+      <button
+        key={index}
+        type="button"
+        onClick={() => setSelectedRating(index + 1)}
+      >
+        <Star
+          className={`h-7 w-7 ${
+            index < selectedRating
+              ? "fill-primary text-primary"
+              : "text-muted-foreground"
+          }`}
+        />
+      </button>
+    ))}
+  </div>
+
+  <textarea
+    className="mt-4 w-full rounded-md border border-border bg-background p-3"
+    rows={4}
+    value={comment}
+    onChange={(e) => setComment(e.target.value)}
+    placeholder="Tell others about this repair..."
+  />
+
+  <Button
+    className="mt-4"
+    onClick={submitReview}
+  >
+    Submit Review
+  </Button>
+</div>
           </section>
         </div>
 
@@ -190,22 +327,7 @@ function TutorialPage() {
             <div className="text-xs uppercase tracking-widest text-primary">// Related</div>
             <h3 className="mt-1 font-display text-lg">More fixes like this</h3>
             <div className="mt-4 space-y-3">
-              {related.map((r) => (
-                <Link
-                  key={r.id}
-                  to="/tutorials/$id"
-                  params={{ id: r.id }}
-                  className="group flex gap-3"
-                >
-                  <img src={r.thumbnail} alt="" className="h-16 w-24 flex-shrink-0 rounded object-cover" />
-                  <div className="min-w-0 flex-1">
-                    <div className="line-clamp-2 text-sm font-medium group-hover:text-primary">
-                      {r.title}
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">{r.mechanic}</div>
-                  </div>
-                </Link>
-              ))}
+            
             </div>
           </div>
         </aside>
