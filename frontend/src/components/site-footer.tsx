@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Wrench } from "lucide-react";
+import logo from "@/assets/ignition.jpg"
 
 export function SiteFooter() {
   return (
@@ -8,9 +9,20 @@ export function SiteFooter() {
         <div className="md:col-span-1">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Wrench className="h-4 w-4" strokeWidth={2.5} />
+              {/* <Wrench className="h-4 w-4" strokeWidth={2.5} /> */}
+              <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-md text-primary-foreground">
+                        {/* <Wrench className="h-5 w-5" strokeWidth={2.5} /> */}
+                        <img src={logo} alt="logo" />
+                      </div>
             </div>
-            <span className="font-display text-lg tracking-wider">WRENCHHUB</span>
+                      
+                      <div className="flex flex-col leading-none">
+                        <span className="font-display text-xl tracking-wider">Ignition</span>
+                        <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                          East Africa
+                        </span>
+                      </div>
+
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
             The mechanic-first platform for tutorials, service manuals and shop reputation.
