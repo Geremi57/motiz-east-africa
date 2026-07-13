@@ -355,20 +355,21 @@ const updateTutorialStatus = async (
         <div className="mt-4 divide-y divide-border">
           <div className="mt-4 divide-y divide-border">
   {tutorials.map((t) => (
+    // console.log(t.video_url)
     <div
       key={t.id}
       className="flex items-center justify-between py-4"
     >
         <Link
   key={t.id}
-  to="/tutorials/$id"
+  to="/admin/tutorials/$id"
   params={{ id: t.id }}
   className="flex items-center gap-4 py-3 transition hover:bg-muted/30 rounded-lg"
 >
       <div>
         <h3 className="font-medium">{t.title}</h3>
         <video
-          src={`http://localhost:8080${t.video_url}`}
+          src={`http://localhost:8080/${t.video_url}`}
           className="h-14 w-24 rounded object-cover"
           muted
         />
