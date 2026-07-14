@@ -301,26 +301,17 @@ const submitReview = async () => {
                 <div className="text-xs text-muted-foreground">{t?.shopname}</div>
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-primary">
-              <ShieldCheck className="h-4 w-4" /> Verified Mechanic · 12 yrs
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-              <div>
-                <div className="font-display text-xl">142</div>
-                <div className="text-muted-foreground">Tutorials</div>
-              </div>
-              <div>
-                <div className="font-display text-xl">4.9★</div>
-                <div className="text-muted-foreground">Rating</div>
-              </div>
-              <div>
-                <div className="font-display text-xl">18K</div>
-                <div className="text-muted-foreground">Subs</div>
-              </div>
-            </div>
-            <Button className="mt-4 w-full">
-              <Wrench className="h-4 w-4" /> Follow mechanic
-            </Button>
+           <div className="mt-4 rounded-md border border-border p-3">
+  <div className="flex items-center gap-2 text-sm">
+    <ShieldCheck className="h-4 w-4 text-primary" />
+    <span>Verified Mechanic</span>
+  </div>
+
+  <p className="mt-2 text-xs text-muted-foreground">
+    Tutorials published by this mechanic are reviewed by the MotiZ team
+    before becoming publicly available.
+  </p>
+</div>
           </div>
 
           <div className="panel rounded-lg p-6">
