@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "WrenchHub — Mechanic-Powered Tutorials & Service Manuals" },
+      { title: "MotiZ — Mechanic-Powered Tutorials & Service Manuals" },
       { name: "description", content: "Find video fixes from real mechanics, buy verified service manuals, and connect with shops near you." },
       { property: "og:title", content: "WrenchHub — Mechanic Network" },
       { property: "og:description", content: "Tutorials, manuals and reputation for working mechanics." },

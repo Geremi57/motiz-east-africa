@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Wrench } from "lucide-react";
-import logo from "@/assets/ignition.jpg"
+import logo from "@/assets/motiZ.jpg"
 
 export function SiteFooter() {
   return (
@@ -8,16 +8,16 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
         <div className="md:col-span-1">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md text-primary-foreground">
               {/* <Wrench className="h-4 w-4" strokeWidth={2.5} /> */}
-              <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-md text-primary-foreground">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md text-primary-foreground">
                         {/* <Wrench className="h-5 w-5" strokeWidth={2.5} /> */}
                         <img src={logo} alt="logo" />
                       </div>
             </div>
                       
                       <div className="flex flex-col leading-none">
-                        <span className="font-display text-xl tracking-wider">Ignition</span>
+                        <span className="font-display text-xl tracking-wider">MotiZ</span>
                         <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                           East Africa
                         </span>
@@ -49,8 +49,8 @@ export function SiteFooter() {
       </div>
       <div className="hazard-stripe h-2 w-full" />
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row">
-        <span>© {new Date().getFullYear()} WrenchHub. Built by mechanics, for mechanics.</span>
-        <span className="font-mono">v1.0 · ALPHA</span>
+        <span>© {new Date().getFullYear()} MotiZ. Built by mechanics, for mechanics.</span>
+        <span className="font-mono">v1.0 · Wanga</span>
       </div>
     </footer>
   );

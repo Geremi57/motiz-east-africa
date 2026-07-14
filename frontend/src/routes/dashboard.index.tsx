@@ -96,6 +96,15 @@ function MechanicOverview() {
     .catch(console.error);
 }, []);
 
+const published =
+  tutorials.filter(t => t.status === "published").length;
+
+const pending =
+  tutorials.filter(t => t.status === "pending").length;
+
+const rejected =
+  tutorials.filter(t => t.status === "rejected").length;
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -110,10 +119,29 @@ function MechanicOverview() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Views (30d)" value="48.2K" delta="+18% vs last month" icon={Eye} />
-        <StatCard label="Revenue (30d)" value="$3,420" delta="+24%" icon={DollarSign} />
-        <StatCard label="Avg rating" value="4.9★" delta="312 reviews" icon={Star} />
-        <StatCard label="Subscribers" value="1,284" delta="+96 this week" icon={Users} />
+       <StatCard
+    label="Total Tutorials"
+    value={tutorials.length}
+    icon={PlayCircle}
+/>
+
+<StatCard
+    label="Published"
+    value={published}
+    icon={CheckCircle}
+/>
+
+<StatCard
+    label="Pending"
+    value={pending}
+    icon={Clock3}
+/>
+
+<StatCard
+    label="Rejected"
+    value={rejected}
+    icon={XCircle}
+/>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -175,17 +203,9 @@ function MechanicOverview() {
         <section className="panel rounded-lg p-6">
           <h2 className="font-display text-2xl">Latest reviews</h2>
           <div className="mt-4 space-y-4">
-            {reviews.slice(0, 3).map((r) => (
-              <div key={r.id} className="border-b border-border pb-4 last:border-0">
-                <div className="flex items-center gap-1 text-primary">
-                  {Array.from({ length: r.rating }).map((_, i) => (
-                    <Star key={i} className="h-3 w-3 fill-current" />
-                  ))}
-                </div>
-                <p className="mt-1 text-sm">"{r.body}"</p>
-                <div className="mt-1 text-xs text-muted-foreground">{r.author} · {r.date}</div>
-              </div>
-            ))}
+            <div className="text-muted-foreground">
+No reviews yet.
+</div>
           </div>
         </section>
       </div>
@@ -204,13 +224,13 @@ function CustomerOverview() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <StatCard label="Saved tutorials" value="12" icon={PlayCircle} />
-        <StatCard label="Manuals owned" value="3" icon={BookOpen} />
-        <StatCard label="Reviews written" value="8" icon={Star} />
+        <StatCard label="Saved Tutorials" value="0" icon={PlayCircle} />
+<StatCard label="Reviews Written" value="0" icon={Star} />
+<StatCard label="Favourite Mechanics" value="0" icon={Users} />
       </div>
 
       <div className="panel flex flex-col gap-4 rounded-lg p-6 md:flex-row md:items-center md:justify-between">
-        <div>
+        {/* <div>
           <Badge className="bg-primary/15 text-primary hover:bg-primary/15">PRO STATUS</Badge>
           <h2 className="mt-2 font-display text-2xl">
             {user?.subscribed ? "You're on Pro." : "Unlock the full library."}
@@ -223,7 +243,7 @@ function CustomerOverview() {
         </div>
         <Button size="lg" onClick={toggleSubscription}>
           {user?.subscribed ? "Cancel subscription" : "Start Pro trial"}
-        </Button>
+        </Button> */}
       </div>
 
       <section>

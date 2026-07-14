@@ -14,8 +14,11 @@ import {
   Settings,
 } from "lucide-react";
 
+import logo from "@/assets/motiZ.jpg"
+
+
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — WrenchHub" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Igntion" }] }),
   component: DashboardLayout,
 });
 
@@ -87,15 +90,22 @@ const links = [
     <div className="flex min-h-screen w-full">
       <aside className="hidden w-64 flex-shrink-0 border-r border-sidebar-border bg-sidebar md:flex md:flex-col">
         <Link to="/" className="flex items-center gap-2.5 border-b border-sidebar-border p-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Wrench className="h-5 w-5" strokeWidth={2.5} />
-          </div>
-          <div className="leading-none">
-            <div className="font-display text-lg tracking-wider">WRENCHHUB</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              {user.role} portal
-            </div>
-          </div>
+          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-md">
+  <img
+    src={logo}
+    alt="MotiZ Logo"
+    className="h-full w-full object-contain"
+  />
+</div>
+
+<div className="leading-none">
+  <div className="font-display text-lg tracking-wider">
+    MotiZ
+  </div>
+  <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+    {user.role} portal
+  </div>
+</div>
         </Link>
 
         <div className="border-b border-sidebar-border p-4">
@@ -154,10 +164,11 @@ const links = [
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-border px-6 md:hidden">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Wrench className="h-4 w-4" strokeWidth={2.5} />
+            <div className="flex h-8 w-8 items-center justify-center rounded-md text-primary-foreground">
+              {/* <Wrench className="h-4 w-4" strokeWidth={2.5} /> */}
+              <img src={logo} alt="" />
             </div>
-            <span className="font-display text-lg tracking-wider">WRENCHHUB</span>
+            <span className="font-display text-lg tracking-wider">MotiZ</span>
           </Link>
           <Button size="sm" variant="ghost">
             <LogOut className="h-4 w-4" />

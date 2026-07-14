@@ -11,7 +11,7 @@ import { useState, useEffect } from "react";
 export const Route = createFileRoute("/browse")({
   head: () => ({
     meta: [
-      { title: "Browse Tutorials — WrenchHub" },
+      { title: "Browse Tutorials — MotiZ" },
       { name: "description", content: "Search thousands of video tutorials from verified mechanics by problem, vehicle, or error code." },
     ],
   }),

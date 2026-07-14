@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import logo from "@/assets/ignition.jpg"
+import logo from "@/assets/motiZ.jpg"
 
 const nav = [
   { to: "/browse", label: "Tutorials" },
@@ -76,12 +76,12 @@ const logout = async() => {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-md text-primary-foreground">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md text-primary-foreground">
             {/* <Wrench className="h-5 w-5" strokeWidth={2.5} /> */}
             <img src={logo} alt="logo" />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="font-display text-xl tracking-wider">Ignition</span>
+            <span className="font-display text-xl  tracking-wider">MotiZ</span>
             <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               East Africa
             </span>

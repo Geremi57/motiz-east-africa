@@ -10,7 +10,7 @@ import { threads } from "@/lib/mock-data";
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
-      { title: "Community Forum — WrenchHub" },
+      { title: "Community Forum — MotiZ" },
       { name: "description", content: "Mechanic-only Q&A forum. Get help on the weird problems from working mechanics." },
     ],
   }),
