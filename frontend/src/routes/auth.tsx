@@ -18,8 +18,8 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in or Join — WrenchHub" },
-      { name: "description", content: "Create your mechanic or customer account on WrenchHub." },
+      { title: "Sign in or Join — MotiZ" },
+      { name: "description", content: "Create your mechanic or customer account on Ignition." },
     ],
   }),
   component: AuthPage,
@@ -133,7 +133,7 @@ navigate({ to: "/dashboard" });
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[1fr_440px]">
         <div className="hidden flex-col justify-center lg:flex">
-          <div className="text-xs uppercase tracking-[0.25em] text-primary">// {isSignup ? "Join WrenchHub" : "Welcome back"}</div>
+          <div className="text-xs uppercase tracking-[0.25em] text-primary">// {isSignup ? "Join Ignition" : "Welcome back"}</div>
           <h1 className="mt-3 font-display text-6xl leading-[0.95]">
             {isSignup ? (
               <>Pick up the <span className="text-primary">wrench.</span></>
