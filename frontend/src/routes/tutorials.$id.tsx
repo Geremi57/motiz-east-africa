@@ -8,13 +8,14 @@ import { Star, Play, Share2, Bookmark, ShieldCheck, Wrench, ThumbsUp } from "luc
 import { useEffect, useState } from "react";
 import { Navigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { API_URL } from "../lib/api";
 
 export const Route = createFileRoute("/tutorials/$id")({
   
 
   loader: async ({ params }) => {
   const response = await fetch(
-    `http://localhost:8080/tutorials/${params.id}`,
+    `${API_URL}/tutorials/${params.id}`,
     {
       credentials: "include",
     }
@@ -90,7 +91,7 @@ const [liked,setLiked]=useState(false);
 
 const loadLikes = async () => {
     const res = await fetch(
-        `http://localhost:8080/tutorials/${t.id}/likes`,
+        `${API_URL}/tutorials/${t.id}/likes`,
         {
             credentials:"include",
         }
@@ -105,7 +106,7 @@ const loadLikes = async () => {
 const toggleLike = async () => {
 
     const res = await fetch(
-        `http://localhost:8080/tutorials/${t.id}/like`,
+        `${API_URL}/tutorials/${t.id}/like`,
         {
             method:"POST",
             credentials:"include",
@@ -128,10 +129,10 @@ const toggleLike = async () => {
 const loadReviews = async () => {
   try {
     const [reviewsRes, ratingRes] = await Promise.all([
-      fetch(`http://localhost:8080/tutorials/${t.id}/reviews`, {
+      fetch(`${API_URL}/tutorials/${t.id}/reviews`, {
         credentials: "include",
       }),
-      fetch(`http://localhost:8080/tutorials/${t.id}/rating`, {
+      fetch(`${API_URL}/tutorials/${t.id}/rating`, {
         credentials: "include",
       }),
     ]);
@@ -152,7 +153,7 @@ const loadReviews = async () => {
 const submitReview = async () => {
   try {
     const response = await fetch(
-      `http://localhost:8080/tutorials/${t.id}/reviews`,
+      `${API_URL}/tutorials/${t.id}/reviews`,
       {
         method: "POST",
         credentials: "include",
@@ -191,7 +192,7 @@ const submitReview = async () => {
             <video
     controls
     className="h-full w-full object-cover"
-    src={`http://localhost:8080${t.video_url}`}
+    src={`${API_URL}${t.video_url}`}
 />
             {/* <div className="absolute inset-0 flex items-center justify-center">
               <button className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow transition hover:scale-105">
