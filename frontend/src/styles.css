@@ -162,3 +162,53 @@
     box-shadow: var(--shadow-panel);
   }
 }
+
+
+@keyframes marquee {
+  from {
+    transform: translateX(0%);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 25s linear infinite;
+}
+
+.speedometer-needle {
+  transform-origin: 150px 150px;
+  animation: revEngine 2.8s ease-in-out infinite;
+}
+
+@keyframes revEngine {
+  0% {
+    transform: rotate(-105deg);
+  }
+
+  18% {
+    transform: rotate(-35deg);
+  }
+
+  38% {
+    transform: rotate(45deg);
+  }
+
+  55% {
+    transform: rotate(85deg);
+  }
+
+  70% {
+    transform: rotate(20deg);
+  }
+
+  85% {
+    transform: rotate(70deg);
+  }
+
+  100% {
+    transform: rotate(-105deg);
+  }
+}
