@@ -97,13 +97,13 @@ function MechanicOverview() {
 }, []);
 
 const published =
-  tutorials.filter(t => t.status === "published").length;
+  tutorials?.filter(t => t.status === "published").length;
 
 const pending =
-  tutorials.filter(t => t.status === "pending").length;
+  tutorials?.filter(t => t.status === "pending").length;
 
 const rejected =
-  tutorials.filter(t => t.status === "rejected").length;
+  tutorials?.filter(t => t.status === "rejected").length;
 
   return (
     <div className="space-y-8">
@@ -121,7 +121,7 @@ const rejected =
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
        <StatCard
     label="Total Tutorials"
-    value={tutorials.length}
+    value={tutorials?.length}
     icon={PlayCircle}
 />
 
@@ -374,7 +374,7 @@ const updateTutorialStatus = async (
         <h2 className="font-display text-2xl">Verification queue</h2>
         <div className="mt-4 divide-y divide-border">
           <div className="mt-4 divide-y divide-border">
-  {tutorials.map((t) => (
+  {tutorials?.map((t) => (
     // console.log(t.video_url)
     <div
       key={t.id}
