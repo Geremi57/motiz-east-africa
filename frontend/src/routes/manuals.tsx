@@ -6,6 +6,7 @@ import { Star, BookOpen, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { manuals } from "@/lib/mock-data";
 import { useState } from "react";
+import { ComingSoon } from "../components/ui/coming-soon";
 
 export const Route = createFileRoute("/manuals")({
   head: () => ({
@@ -25,6 +26,12 @@ function ManualsPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
+              <div className="fixed inset-0 overflow-hidden">
+                <ComingSoon
+          title="Manuals"
+          description="Connect with mechanics, ask repair questions, create local groups and share your automotive knowledge."
+      />
+                <div className="pointer-events-none select-none blur-sm">
       <section className="border-b border-border bg-card/40">
         <div className="mx-auto max-w-7xl px-4 py-12">
           <div className="text-xs uppercase tracking-[0.25em] text-primary">// Library</div>
@@ -74,6 +81,8 @@ function ManualsPage() {
             </Link>
           ))}
         </div>
+      </div>
+      </div>
       </div>
       <SiteFooter />
     </div>

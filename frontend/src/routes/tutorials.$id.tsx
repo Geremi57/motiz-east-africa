@@ -85,10 +85,44 @@ function TutorialPage() {
   const [selectedRating, setSelectedRating] = useState(5);
 const [comment, setComment] = useState("");
 
+const [likes,setLikes]=useState(0);
+const [liked,setLiked]=useState(false);
+
+const loadLikes = async () => {
+    const res = await fetch(
+        `http://localhost:8080/tutorials/${t.id}/likes`,
+        {
+            credentials:"include",
+        }
+    );
+
+    const data = await res.json();
+
+    setLikes(data.likes);
+    setLiked(data.liked);
+};
+
+const toggleLike = async () => {
+
+    const res = await fetch(
+        `http://localhost:8080/tutorials/${t.id}/like`,
+        {
+            method:"POST",
+            credentials:"include",
+        }
+    );
+
+    const data = await res.json();
+
+    setLikes(data.likes);
+    setLiked(data.liked);
+};
+
   // const related = tutorials.filter((x) => x.id !== t.id).slice(0, 3);
 
   useEffect(() => {
   loadReviews();
+  loadLikes();
 }, [t.id]);
 
 const loadReviews = async () => {
@@ -194,9 +228,16 @@ const submitReview = async () => {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            <Button>
-              <ThumbsUp className="h-4 w-4" /> Helpful (218)
-            </Button>
+            <Button onClick={toggleLike}>
+    <ThumbsUp
+        className={`h-4 w-4 ${
+            liked
+                ? "fill-black text-primary"
+                : ""
+        }`}
+    />
+    {likes}
+</Button>
             <Button variant="outline">
               <Bookmark className="h-4 w-4" /> Save
             </Button>
