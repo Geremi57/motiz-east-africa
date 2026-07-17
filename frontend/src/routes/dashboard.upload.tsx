@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Upload, Video, FileText, X } from "lucide-react";
 // import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { API_URL } from "../lib/api";
 
 import { useRef, useState, useEffect } from "react";
 
@@ -81,7 +82,7 @@ const uploadTutorial = async (e: React.FormEvent) => {
   formData.append("estimated_time", duration.toString());
 
 try{
-  const response = await fetch("http://localhost:8080/upload", {
+  const response = await fetch(`${API_URL}/upload`, {
     method: "POST",
     credentials: "include",
     body: formData,
