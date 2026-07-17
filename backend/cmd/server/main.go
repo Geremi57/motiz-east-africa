@@ -4,12 +4,13 @@ import (
 	"bytes"
 	"ignition/internal/auth"
 	"ignition/internal/database"
+	"ignition/internal/likes"
 	"ignition/internal/reviews"
 	"ignition/internal/tutorials"
-	"ignition/internal/likes"
 	"ignition/middlewares"
 	"log"
 	"net/http"
+	"os"
 )
 
 func ping(w http.ResponseWriter, r *http.Request) {
@@ -98,5 +99,13 @@ func main() {
 
 	mux.HandleFunc("POST /tutorials/{id}/like", likeHandler.ToggleLike)
 	mux.HandleFunc("GET /tutorials/{id}/likes", likeHandler.GetLikes)
-	log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080" // local development
+	}
+
+	log.Printf("Server running on port %s\n", port)
+	log.Fatal(http.ListenAndServe(":"+port, middlewares.EnableCORS(mux)))
+	// log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
 }
