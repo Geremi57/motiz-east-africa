@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Search, Filter, Play, Star, SlidersHorizontal } from "lucide-react";
 // import { tutorials } from "@/lib/mock-data";
 import { useState, useEffect } from "react";
+import { API_URL } from "../lib/api";
 
 export const Route = createFileRoute("/browse")({
   head: () => ({
@@ -64,7 +65,7 @@ function formatDuration(seconds: number) {
 
 function Browse() {
   useEffect(() => {
-    fetch("http://localhost:8080/tutorials")
+    fetch(`${API_URL}/tutorials`)
         .then(res => res.json())
         .then(setTutorials);
 }, []);
@@ -192,7 +193,7 @@ const matchC =
               >
                 <div className="relative aspect-video overflow-hidden">
                  <video
-    src={`http://localhost:8080${t.video_url}`}
+    src={`${API_URL}${t.video_url}`}
     className="h-full w-full object-cover"
     muted
     preload="metadata"
