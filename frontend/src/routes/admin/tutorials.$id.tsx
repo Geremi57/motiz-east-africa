@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-
+import { API_URL } from "../../lib/api";
 export const Route = createFileRoute("/admin/tutorials/$id")({
   loader: async ({ params }) => {
     const response = await fetch(
-      `http://localhost:8080/admin/tutorials/${params.id}`,
+      `${API_URL}/admin/tutorials/${params.id}`,
       {
         credentials: "include",
       }
@@ -31,7 +31,7 @@ function RouteComponent() {
       <video
         controls
         className="w-full"
-        src={`http://localhost:8080${tutorial.video_url}`}
+        src={`${API_URL}/${tutorial.video_url}`}
       />
     </div>
   );
