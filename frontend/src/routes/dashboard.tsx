@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import logo from "@/assets/motiZ.jpg"
+import { LoadingScreen } from "../components/ui/loading-screen";
 
 
 export const Route = createFileRoute("/dashboard")({
@@ -74,7 +75,7 @@ const [loading, setLoading] = useState(true);
 }, []);
 
 if (loading) {
-  return <div>Loading...</div>;
+  return <LoadingScreen />;
 }
 
   if (!user) return null;
