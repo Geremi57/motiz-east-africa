@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, X, Zap, Wrench, Crown } from "lucide-react";
+import { ComingSoon } from "../components/ui/coming-soon";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -69,7 +70,13 @@ const tiers = [
 function Pricing() {
   return (
     <div className="min-h-screen">
-      <SiteHeader />
+       <SiteHeader />
+        <div className="fixed inset-0 overflow-hidden">
+          <ComingSoon
+    title="Pricing"
+    description="Connect with mechanics, ask repair questions, create local groups and share your automotive knowledge."
+/>
+          <div className="pointer-events-none select-none blur-sm">
       <section className="mx-auto max-w-7xl px-4 py-20 text-center">
         <div className="text-xs uppercase tracking-[0.25em] text-primary">// Pricing</div>
         <h1 className="mt-2 font-display text-5xl md:text-6xl">Pay for the wrench, not the platform.</h1>
@@ -141,6 +148,8 @@ function Pricing() {
           </div>
         </div>
       </section>
+      </div>
+      </div>
       <SiteFooter />
     </div>
   );
