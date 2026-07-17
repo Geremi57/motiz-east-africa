@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageSquare, Eye, CheckCircle2, Search, Plus, Flame } from "lucide-react";
 import { threads } from "@/lib/mock-data";
+import { ComingSoon } from "../components/ui/coming-soon";
+import logo from "@/assets/motiZ.jpg"
+
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -21,8 +24,13 @@ function Community() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
+        <div className="fixed inset-0 overflow-hidden">
+          <ComingSoon
+    title="Community Forum"
+    description="Connect with mechanics, ask repair questions, create local groups and share your automotive knowledge."
+/>
+          <div className="pointer-events-none select-none blur-sm">
       <section className="border-b border-border bg-card/40">
-        <div className="mx-auto max-w-7xl px-4 py-12">
           <div className="flex items-end justify-between gap-6">
             <div>
               <div className="text-xs uppercase tracking-[0.25em] text-primary">// Mechanic forum</div>
@@ -57,7 +65,6 @@ function Community() {
               ))}
             </div>
           </div>
-        </div>
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10">
@@ -96,7 +103,10 @@ function Community() {
           ))}
         </div>
       </div>
-      <SiteFooter />
     </div>
+    </div>
+    <SiteFooter />
+    </div>
+    
   );
 }
