@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Edit, Eye, MoreVertical, Star, Video, FileText } from "lucide-react";
 // import { manuals } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
+import { API_URL } from "../lib/api";
 
 
 type Tutorial = {
@@ -41,7 +42,7 @@ function ContentPage() {
     const [tutorials, setTutorials] = useState<Tutorial[]>([]);
   
     useEffect(() => {
-    fetch("http://localhost:8080/tutorials/me", {
+    fetch(`${API_URL}/tutorials/me`, {
       credentials: "include",
     })
       .then((res) => res.json())
@@ -74,7 +75,7 @@ function ContentPage() {
   muted
 >
   <source
-    src={`http://localhost:8080${t.video_url}`}
+    src={`${API_URL}${t.video_url}`}
     type="video/mp4"
   />
 </video>
