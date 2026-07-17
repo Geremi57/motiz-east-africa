@@ -9,6 +9,8 @@ import { useState } from "react";
 import type { Role } from "@/lib/mock-data";
 import { z } from "zod";
 import { useAuth } from "../lib/auth";
+import { API_URL } from "@/lib/api";
+
 
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup"]).catch("signin"),
@@ -56,7 +58,7 @@ const { refreshUser } = useAuth();
   }
 
   const response = await fetch(
-    "http://localhost:8080/register",
+    `${API_URL}/register`,
     {
       method: "POST",
       headers: {
@@ -100,7 +102,7 @@ const login = async () => {
   }
 
   const response = await fetch(
-    "http://localhost:8080/login",
+    `${API_URL}/login`,
     {
       method: "POST",
       headers: {
