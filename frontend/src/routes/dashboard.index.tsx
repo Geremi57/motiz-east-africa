@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { manuals, reviews } from "@/lib/mock-data";
 import { toast } from "sonner";
+import { API_URL } from "../lib/api";
+
 
 export const Route = createFileRoute("/dashboard/")({
   component: Overview,
@@ -88,7 +90,7 @@ function MechanicOverview() {
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
 
   useEffect(() => {
-  fetch("http://localhost:8080/tutorials/me", {
+  fetch(`${API_URL}/tutorials/me`, {
     credentials: "include",
   })
     .then((res) => res.json())
@@ -160,7 +162,7 @@ const rejected =
   className="flex items-center gap-4 py-3 transition hover:bg-muted/30 rounded-lg"
 >
         <video
-          src={`http://localhost:8080${t.video_url}`}
+          src={`${API_URL}${t.video_url}`}
           className="h-14 w-24 rounded object-cover"
           muted
         />
@@ -285,7 +287,7 @@ function AdminOverview() {
 });
 
 useEffect(() => {
-  fetch("http://localhost:8080/admin/dashboard/stats", {
+  fetch(`${API_URL}/admin/dashboard/stats`, {
     credentials: "include",
   })
     .then((r) => r.json())
@@ -294,7 +296,7 @@ useEffect(() => {
 }, []);
 
 useEffect(() => {
-  fetch("http://localhost:8080/admin/tutorials", {
+  fetch(`${API_URL}/admin/tutorials`, {
     credentials: "include",
   })
     .then((res) => res.json())
@@ -312,7 +314,7 @@ const updateTutorialStatus = async (
 ) => {
   try {
     const response = await fetch(
-      `http://localhost:8080/admin/tutorials/${id}/status`,
+      `${API_URL}/admin/tutorials/${id}/status`,
       {
         method: "PATCH",
         credentials: "include",
@@ -389,7 +391,7 @@ const updateTutorialStatus = async (
       <div>
         <h3 className="font-medium">{t.title}</h3>
         <video
-          src={`http://localhost:8080/${t.video_url}`}
+          src={`${API_URL}/${t.video_url}`}
           className="h-14 w-24 rounded object-cover"
           muted
         />
