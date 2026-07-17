@@ -16,6 +16,7 @@ import {
 
 import logo from "@/assets/motiZ.jpg"
 import { LoadingScreen } from "../components/ui/loading-screen";
+import { API_URL } from "../lib/api";
 
 
 export const Route = createFileRoute("/dashboard")({
@@ -30,7 +31,7 @@ const [loading, setLoading] = useState(true);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const logout = async () => {
-    const response = await fetch("http://localhost:8080/logout", {
+    const response = await fetch(`${API_URL}/logout`, {
       method: "POST",
       credentials: "include",
     })
@@ -52,7 +53,7 @@ const [loading, setLoading] = useState(true);
 
   useEffect(() => {
   const getUser = async () => {
-    const response = await fetch("http://localhost:8080/me", {
+    const response = await fetch(`${API_URL}/me`, {
       credentials: "include",
     });
 
