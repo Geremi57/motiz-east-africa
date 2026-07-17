@@ -3,6 +3,7 @@ import { Wrench, Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { API_URL } from "../lib/api";
 
 // import { useAuth } from "@/lib/auth";
 import {
@@ -22,6 +23,7 @@ const nav = [
   { to: "/pricing", label: "Pricing" },
 ];
 
+
 export function SiteHeader() {
   const [user, setUser] = useState<any>(null);
 const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ const [loading, setLoading] = useState(true);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
 const logout = async() => {
-  const response = await fetch("http://localhost:8080/logout", {
+  const response = await fetch(`${API_URL}/logout`, {
     method: "POST",
     credentials: "include",
   })
@@ -52,7 +54,7 @@ const logout = async() => {
 
   useEffect(() => {
   const getUser = async () => {
-    const response = await fetch("http://localhost:8080/me", {
+    const response = await fetch(`${API_URL}/me`, {
       credentials: "include",
     });
 
