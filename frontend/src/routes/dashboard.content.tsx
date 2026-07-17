@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { Edit, Eye, MoreVertical, Star, Video, FileText } from "lucide-react";
-import { manuals } from "@/lib/mock-data";
+// import { manuals } from "@/lib/mock-data";
 import { useEffect, useState } from "react";
 
 
@@ -99,7 +99,7 @@ function ContentPage() {
         </div>
       </section>
 
-      <section className="panel rounded-lg">
+      {/* <section className="panel rounded-lg">
         <div className="flex items-center justify-between border-b border-border p-5">
           <h2 className="flex items-center gap-2 font-display text-2xl">
             <FileText className="h-5 w-5 text-primary" /> Manuals
@@ -124,7 +124,7 @@ function ContentPage() {
             </div>
           ))}
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }
