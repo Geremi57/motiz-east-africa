@@ -323,7 +323,7 @@ function CommunityBlock() {
     <section className="mx-auto max-w-7xl px-4 py-20">
       <div className="panel grid gap-10 overflow-hidden rounded-lg p-8 md:grid-cols-2 md:p-12">
         <div>
-          <div className="text-xs uppercase tracking-[0.25em] text-primary">// Mechanics only</div>
+          <div className="text-xs uppercase tracking-[0.25em] text-primary">// For Everyone</div>
           <h2 className="mt-2 font-display text-4xl md:text-5xl">
             A trade forum that's actually useful.
           </h2>
@@ -409,7 +409,7 @@ function ForMechanicsCTA() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link to="/auth" search={{ mode: "signup" }}>
+                <Link to="/dashboard">
                   <Upload className="h-4 w-4" /> Start uploading
                 </Link>
               </Button>
