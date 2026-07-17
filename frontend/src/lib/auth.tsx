@@ -6,6 +6,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { API_URL } from "./api";
+
 interface User {
   id: number;
   firstname: string;
@@ -28,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = async () => {
     try {
-      const res = await fetch("http://localhost:8080/me", {
+      const res = await fetch(`${API_URL}/me`, {
         credentials: "include",
       });
 
@@ -50,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await fetch("http://localhost:8080/logout", {
+    await fetch(`${API_URL}/logout`, {
       method: "POST",
       credentials: "include",
     });
