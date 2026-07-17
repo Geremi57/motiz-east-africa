@@ -51,7 +51,6 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("%+v\n", req)
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
