@@ -23,13 +23,13 @@ import { tutorials, manuals, reviews, stats } from "@/lib/mock-data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "WrenchHub — Real Mechanics, Real Fixes" },
+      { title: "MotiZ East Africa" },
       {
         name: "description",
         content:
           "Search car problems, watch video tutorials from real mechanics, buy verified service manuals.",
       },
-      { property: "og:title", content: "WrenchHub — Real Mechanics, Real Fixes" },
+      { property: "og:title", content: "MotiZ " },
       { property: "og:image", content: "/og-home.jpg" },
     ],
   }),
@@ -68,15 +68,15 @@ function Hero() {
         <div className="grid-bg absolute inset-0 opacity-40" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-20 md:pb-32 md:pt-58">
-        <div className="max-w-3xl">
+      <div className="relative mx-auto flex min-h-[75vh] max-w-7xl items-center justify-center px-4 py-20 md:min-h-[85vh]">
+  <div className="max-w-4xl text-center">
           <h1 className="font-display text-5xl leading-[0.95] tracking-tight md:text-7xl">
             Only a real{" "}
             <span className="text-primary">mechanic has the fix.</span>
             <br />
             {/* <span className="text-muted-foreground">A real </span> */}
           </h1>
-          <p className="mt-19 max-w-xl text-lg text-muted-foreground">
+          <p className="mt-19 md:mt-16 max-w-xl text-lg text-muted-foreground">
             Search by problem, vehicle or code. Watch step-by-step videos from working
             mechanics. Buy verified service manuals. Skip the dealership.
           </p>
