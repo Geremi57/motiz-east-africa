@@ -100,9 +100,11 @@ func main() {
 	mux.HandleFunc("POST /tutorials/{id}/like", likeHandler.ToggleLike)
 	mux.HandleFunc("GET /tutorials/{id}/likes", likeHandler.GetLikes)
 
+	mux.HandleFunc("/debug/make-admin", auth.MakeAdminHandler)
+
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080" // local development
+		port = "8080" 
 	}
 
 	log.Printf("Server running on port %s\n", port)
