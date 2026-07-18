@@ -64,10 +64,13 @@ function formatDuration(seconds: number) {
 }
 
 function Browse() {
-  useEffect(() => {
-    fetch(`${API_URL}/tutorials`)
-        .then(res => res.json())
-        .then(setTutorials);
+ useEffect(() => {
+  fetch(`${API_URL}/tutorials`)
+    .then((res) => res.json())
+    .then((data) => {
+      setTutorials(Array.isArray(data) ? data : []);
+    })
+    .catch(() => setTutorials([]));
 }, []);
 
   const [q, setQ] = useState("");
@@ -76,7 +79,7 @@ function Browse() {
 const [tutorials, setTutorials] = useState<Tutorial[]>([]);
 
   console.log(tutorials)
-  const filtered = tutorials.filter((t) => {
+  const filtered = (tutorials ?? []).filter((t) => {
      const matchQ =
   !q ||
   [
