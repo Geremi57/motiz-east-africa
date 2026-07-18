@@ -10,7 +10,7 @@ func EnableCORS(next http.Handler) http.Handler {
 			"http://localhost:8081": true,
 			"https://diy-mechanic-vault-agr3j8nbg-wangageremi725-9860s-projects.vercel.app": true,
 			"https://diy-mechanic-vault.vercel.app": true,
-			"https://motiz-east-africa.vercel.app/": true,
+			"https://motiz-east-africa.vercel.app": true,
 		}
 
 		if allowedOrigins[origin] {
