@@ -59,6 +59,10 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.Email == os.Getenv("ADMIN_EMAIL") {
+		req.Role = "admin"
+	}
+
 	_, err = database.DB.Exec(
 		"INSERT INTO users (firstname, lastname, passwordhash, email, aboutme, shopName, role) VALUES (?,?, ?, ?, ?, ?, ?)",
 		req.FirstName, req.LastName, string(hash), req.Email, req.AboutMe, req.ShopName, req.Role,
