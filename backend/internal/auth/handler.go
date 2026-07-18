@@ -51,7 +51,6 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
@@ -111,8 +110,10 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionID,
 		Expires:  expiry,
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
 		Path:     "/",
+
+		SameSite: http.SameSiteNoneMode,
+		Secure:   true,
 	})
 
 	w.WriteHeader(http.StatusOK)
@@ -190,8 +191,10 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionID,
 		Expires:  expiry,
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
 		Path:     "/",
+
+		SameSite: http.SameSiteNoneMode,
+		Secure:   true,
 	})
 
 	w.WriteHeader(http.StatusOK)
