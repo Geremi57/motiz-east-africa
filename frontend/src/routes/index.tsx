@@ -76,12 +76,12 @@ function Hero() {
             <br />
             {/* <span className="text-muted-foreground">A real </span> */}
           </h1>
-          <p className="mt-19 md:mt-16 max-w-xl text-lg text-muted-foreground">
+          <p className="mt-19 md:mt-16 ml-12 max-w-xl text-center text-lg text-muted-foreground">
             Search by problem, vehicle or code. Watch step-by-step videos from working
             mechanics. Buy verified service manuals. Skip the dealership.
           </p>
 
-          <form className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
+          <form className="mt-8 ml-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
