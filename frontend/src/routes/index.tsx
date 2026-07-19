@@ -77,8 +77,8 @@ function Hero() {
             {/* <span className="text-muted-foreground">A real </span> */}
           </h1>
           <p className="mt-19 md:mt-16 ml-12 max-w-xl text-center text-lg text-muted-foreground">
-            Search by problem, vehicle or code. Watch step-by-step videos from working
-            mechanics. Buy verified service manuals. Skip the dealership.
+              Diagnose. Repair. Drive. Learn from mechanics who do it every day.
+
           </p>
 
           <form className="mt-8 ml-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
