@@ -76,7 +76,7 @@ function Hero() {
             <br />
             {/* <span className="text-muted-foreground">A real </span> */}
           </h1>
-          <p className="mt-19 md:mt-16 ml-12 max-w-xl text-center text-lg text-muted-foreground">
+          <p className="mt-19 md:mt-16  text-lg text-muted-foreground">
               Diagnose. Repair. Drive. Learn from mechanics who do it every day.
 
           </p>
