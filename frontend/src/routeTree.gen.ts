@@ -18,6 +18,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
 import { Route as DashboardUploadRouteImport } from './routes/dashboard.upload'
 import { Route as DashboardReviewsRouteImport } from './routes/dashboard.reviews'
@@ -70,6 +71,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const TutorialsIdRoute = TutorialsIdRouteImport.update({
   id: '/tutorials/$id',
   path: '/tutorials/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManualsIdRoute = ManualsIdRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
   '/manuals/$id': typeof ManualsIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
   '/manuals/$id': typeof ManualsIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard': typeof DashboardIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
   '/manuals/$id': typeof ManualsIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/dashboard/reviews'
     | '/dashboard/upload'
     | '/manuals/$id'
+    | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
     | '/admin/tutorials/$id'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/dashboard/reviews'
     | '/dashboard/upload'
     | '/manuals/$id'
+    | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard'
     | '/admin/tutorials/$id'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/dashboard/reviews'
     | '/dashboard/upload'
     | '/manuals/$id'
+    | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
     | '/admin/tutorials/$id'
@@ -237,6 +249,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRouteWithChildren
   ManualsRoute: typeof ManualsRouteWithChildren
   PricingRoute: typeof PricingRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRoute
   TutorialsIdRoute: typeof TutorialsIdRoute
   AdminTutorialsIdRoute: typeof AdminTutorialsIdRoute
 }
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       path: '/tutorials/$id'
       fullPath: '/tutorials/$id'
       preLoaderRoute: typeof TutorialsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manuals/$id': {
@@ -408,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRouteWithChildren,
   ManualsRoute: ManualsRouteWithChildren,
   PricingRoute: PricingRoute,
+  ProfileUsernameRoute: ProfileUsernameRoute,
   TutorialsIdRoute: TutorialsIdRoute,
   AdminTutorialsIdRoute: AdminTutorialsIdRoute,
 }
