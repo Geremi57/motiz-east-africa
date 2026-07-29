@@ -205,7 +205,7 @@ function ProfileHero({
         <div className="-mt-12 sm:-mt-16">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div className="min-w-0">
-              <div className="flex items-end gap-4">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-4">
                 <Avatar className="h-24 w-24 shrink-0 rounded-full border-4 border-background shadow-panel sm:h-32 sm:w-32">
                   <AvatarImage src={profile.avatar} alt={profile.displayName} />
                   <AvatarFallback className="font-display text-2xl">
