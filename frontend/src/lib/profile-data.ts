@@ -112,7 +112,7 @@ export interface Profile {
 export const avatarUrl = (seed: string) =>
   `https://i.pravatar.cc/240?u=${encodeURIComponent(seed)}`;
 export const photoUrl = (id: string, w = 900) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
+  `https://picsum.photos/seed/motiz-${id}/${w}/${Math.round(w * 0.66)}`;
 
 const marcus: Profile = {
   username: "marcusreed",
