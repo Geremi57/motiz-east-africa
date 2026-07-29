@@ -1,4 +1,5 @@
 [run]
-dev = "cd frontend && bun run dev"
-build = "cd frontend && bun run build"
-"build:dev" = "cd frontend && bun run build:dev"
+dev = "bun run --cwd frontend dev"
+build = "bun run --cwd frontend build"
+"build:dev" = "bun run --cwd frontend build:dev"
+install = "bun install --cwd frontend"
