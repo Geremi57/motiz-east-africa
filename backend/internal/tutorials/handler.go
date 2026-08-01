@@ -2,6 +2,7 @@ package tutorials
 
 import (
 	"encoding/json"
+	"fmt"
 	"ignition/internal/database"
 	"io"
 	"log"
@@ -118,7 +119,7 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 		Model:         model,
 		Year:          year,
 		Difficulty:    difficulty,
-		Category:	   category,
+		Category:      category,
 		EstimatedTime: estimatedTime,
 		Status:        "pending",
 		VideoURL:      "/uploads/videos/" + filename,
@@ -129,6 +130,7 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 	err = h.service.CreateTutorial(tutorial)
 	if err != nil {
 		os.Remove(savedPath)
+		fmt.Println(err)
 		http.Error(w, "Failed to create tutorial", http.StatusInternalServerError)
 		return
 	}
@@ -175,15 +177,15 @@ func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
 
 	tutorial, err := h.service.GetTutorialByID(id)
 	if err != nil {
-    	http.Error(w, "Tutorial not found", http.StatusNotFound)
-    	return
+		http.Error(w, "Tutorial not found", http.StatusNotFound)
+		return
 	}
-// Try to identify the user, but don't fail if they aren't logged in.
-if cookie, err := r.Cookie("session_id"); err == nil {
+	// Try to identify the user, but don't fail if they aren't logged in.
+	if cookie, err := r.Cookie("session_id"); err == nil {
 
-    var userID int
+		var userID int
 
-    err = database.DB.QueryRow(`
+		err = database.DB.QueryRow(`
         SELECT u.id
         FROM users u
         JOIN sessions s ON s.user_id = u.id
@@ -191,20 +193,20 @@ if cookie, err := r.Cookie("session_id"); err == nil {
           AND s.expires_at > CURRENT_TIMESTAMP
     `, cookie.Value).Scan(&userID)
 
-    if err == nil {
-        // Only logged-in users count as views
-        if err := h.service.AddView(id, userID); err != nil {
-            log.Println("failed to record view:", err)
-        }
-    }
-}
+		if err == nil {
+			// Only logged-in users count as views
+			if err := h.service.AddView(id, userID); err != nil {
+				log.Println("failed to record view:", err)
+			}
+		}
+	}
 
-views, err := h.service.GetViewCount(id)
-if err == nil {
-    tutorial.Views = views
-}
+	views, err := h.service.GetViewCount(id)
+	if err == nil {
+		tutorial.Views = views
+	}
 
-json.NewEncoder(w).Encode(tutorial)
+	json.NewEncoder(w).Encode(tutorial)
 }
 
 func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
@@ -218,7 +220,6 @@ func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(tutorials)
 }
-
 
 func (h *Handler) UpdateTutorialStatus(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPatch {
@@ -254,33 +255,33 @@ func (h *Handler) UpdateTutorialStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetDashboardStats(w http.ResponseWriter, r *http.Request) {
-    stats, err := h.service.GetDashboardStats()
-    if err != nil {
-        http.Error(w, "Failed to load stats", http.StatusInternalServerError)
-        return
-    }
+	stats, err := h.service.GetDashboardStats()
+	if err != nil {
+		http.Error(w, "Failed to load stats", http.StatusInternalServerError)
+		return
+	}
 
-    json.NewEncoder(w).Encode(stats)
+	json.NewEncoder(w).Encode(stats)
 }
 
 func (h *Handler) GetAllPublishedTutorials(w http.ResponseWriter, r *http.Request) {
-    tutorials, err := h.service.GetPublishedTutorials()
-    if err != nil {
-        http.Error(w, "Failed to load tutorials", http.StatusInternalServerError)
-        return
-    }
+	tutorials, err := h.service.GetPublishedTutorials()
+	if err != nil {
+		http.Error(w, "Failed to load tutorials", http.StatusInternalServerError)
+		return
+	}
 
-    json.NewEncoder(w).Encode(tutorials)
+	json.NewEncoder(w).Encode(tutorials)
 }
 
 func (h *Handler) GetTutorialByIDAdmin(w http.ResponseWriter, r *http.Request) {
-    id := r.PathValue("id")
+	id := r.PathValue("id")
 
-    tutorial, err := h.service.GetTutorialByIDAdmin(id)
-    if err != nil {
-        http.Error(w, "Tutorial not found", http.StatusNotFound)
-        return
-    }
+	tutorial, err := h.service.GetTutorialByIDAdmin(id)
+	if err != nil {
+		http.Error(w, "Tutorial not found", http.StatusNotFound)
+		return
+	}
 
-    json.NewEncoder(w).Encode(tutorial)
+	json.NewEncoder(w).Encode(tutorial)
 }
