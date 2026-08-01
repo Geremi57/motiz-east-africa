@@ -71,17 +71,17 @@ function Hero() {
       <div className="relative mx-auto flex min-h-[75vh] max-w-7xl items-center justify-center px-4 py-20 md:min-h-[85vh]">
   <div className="max-w-4xl text-center">
           <h1 className="font-display text-5xl leading-[0.95] tracking-tight md:text-7xl">
-            Only a real{" "}
-            <span className="text-primary">mechanic has the fix.</span>
+            Built for Cars.{" "}
+            <span className="text-primary">Powered by the community.</span>
             <br />
             {/* <span className="text-muted-foreground">A real </span> */}
           </h1>
           <p className="mt-19 md:mt-16  text-lg text-muted-foreground">
-              Diagnose. Repair. Drive. Learn from mechanics who do it every day.
+              Join the fastest growing automotive community in East Africa.
 
           </p>
 
-          <form className="mt-8 ml-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
+          {/* <form className="mt-8 ml-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -92,9 +92,23 @@ function Hero() {
             <Button asChild size="lg" className="h-14 px-8 text-base">
               <Link to="/browse">Find a fix</Link>
             </Button>
-          </form>
+          </form> */}
 
-          <div className="mt-6 flex flex-wrap gap-2 text-xs">
+          <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+  <Button asChild size="lg">
+    <Link to="/community">
+      Join Community
+    </Link>
+  </Button>
+
+  <Button asChild size="lg" variant="outline">
+    <Link to="/browse">
+      Explore Tutorials
+    </Link>
+  </Button>
+</div>
+
+          {/* <div className="mt-6 flex flex-wrap gap-2 text-xs">
             <span className="text-muted-foreground">Trending:</span>
             {["P0420 Code", "Brake squeal", "Won't start", "BMW N54", "Head gasket"].map(
               (t) => (
@@ -107,7 +121,7 @@ function Hero() {
                 </Link>
               ),
             )}
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="hazard-stripe absolute bottom-0 left-0 right-0 h-1.5" />
@@ -212,33 +226,33 @@ export function TutorialCard({ t }: { t: (typeof tutorials)[number] }) {
 
 function HowItWorks() {
   const steps = [
-    {
-      icon: Search,
-      title: "Search the problem",
-      body: "Type the symptom, error code or vehicle. Get matched with verified fixes in seconds.",
-    },
-    {
-      icon: Play,
-      title: "Watch the fix",
-      body: "Step-by-step video from a real working mechanic, with torque specs and parts lists.",
-    },
-    {
-      icon: BookOpen,
-      title: "Grab the manual",
-      body: "Need the full service manual? Subscribe or buy individual PDFs from the mechanic.",
-    },
-    {
-      icon: MessageSquare,
-      title: "Ask the community",
-      body: "Stuck? Post in the mechanic-only forum. Real wrench-turners answer fast.",
-    },
-  ];
+  {
+    icon: Search,
+    title: "Discover",
+    body: "Explore tutorials, community posts, trusted mechanics and automotive businesses all in one place.",
+  },
+  {
+    icon: Play,
+    title: "Learn",
+    body: "Watch real repair videos, maintenance guides and expert tips shared by verified mechanics.",
+  },
+  {
+    icon: Users,
+    title: "Connect",
+    body: "Ask questions, share your projects, follow creators and engage with the East African automotive community.",
+  },
+  {
+    icon: Wrench,
+    title: "Grow",
+    body: "Whether you're a driver, mechanic or business, build your reputation, reach new customers and earn through MotiZ.",
+  },
+];
   return (
     <section className="border-y border-border bg-card/30 py-20">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="text-xs uppercase tracking-[0.25em] text-primary">// How it works</div>
+        <div className="text-xs uppercase tracking-[0.25em] text-primary">// What You Can Do</div>
         <h2 className="mt-2 max-w-2xl font-display text-4xl md:text-5xl">
-          From symptom to solved, four steps.
+          Your automotive journey starts here.
         </h2>
         <div className="mt-12 grid gap-6 md:grid-cols-4">
           {steps.map((s, i) => (
@@ -320,21 +334,28 @@ function ManualsPreview() {
 
 function CommunityBlock() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20">
+   <section className="mx-auto max-w-7xl px-4 py-20">
       <div className="panel grid gap-10 overflow-hidden rounded-lg p-8 md:grid-cols-2 md:p-12">
         <div>
-          <div className="text-xs uppercase tracking-[0.25em] text-primary">// For Everyone</div>
+          <div className="text-xs uppercase tracking-[0.25em] text-primary">
+            // Community
+          </div>
+
           <h2 className="mt-2 font-display text-4xl md:text-5xl">
-            A trade forum that's actually useful.
+            Where East Africa's car community comes together.
           </h2>
+
           <p className="mt-4 text-muted-foreground">
-            Verified mechanics help each other through the weird stuff — intermittent codes,
-            phantom drains, OEM updates that broke half the lot. No "have you tried turning it off
-            and on again" energy.
+            Join thousands of drivers, mechanics, dealerships, creators and
+            automotive businesses sharing repair tips, project builds,
+            maintenance advice, reviews and everything happening in the world of
+            cars.
           </p>
+
           <Button asChild size="lg" className="mt-6">
             <Link to="/community">
-              <Users className="h-4 w-4" /> Visit the forum
+              <Users className="h-4 w-4" />
+              Join the Community
             </Link>
           </Button>
         </div>
@@ -364,6 +385,9 @@ function CommunityBlock() {
     </section>
   );
 }
+
+
+
 
 function Testimonials() {
   return (
