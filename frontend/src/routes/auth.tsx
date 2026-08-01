@@ -20,16 +20,16 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in or Join — MotiZ" },
-      { name: "description", content: "Create your mechanic or customer account on Ignition." },
+      { title: "Sign in or Join MotiZ" },
+      { name: "description", content: "Join MotiZ and connect with drivers, mechanics and automotive businesses across East Africa." },
     ],
   }),
   component: AuthPage,
 });
 
 const roles: { id: Role; label: string; desc: string; icon: typeof User }[] = [
-  { id: "customer", label: "I drive a car", desc: "Find fixes, buy manuals, leave reviews.", icon: User },
-  { id: "mechanic", label: "I fix cars", desc: "Upload tutorials, sell manuals, build reputation.", icon: Wrench },
+  { id: "customer", label: "Driver", desc: "Learn, connect with the community and discover trusted automotive services.", icon: User },
+  { id: "mechanic", label: "Mechanic", desc: "Share tutorials, build your reputation and connect with thousands of drivers.", icon: Wrench },
 ];
 
 function AuthPage() {
@@ -134,18 +134,19 @@ navigate({ to: "/dashboard" });
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[1fr_440px]">
-        <div className="hidden flex-col justify-center lg:flex">
-          <div className="text-xs uppercase tracking-[0.25em] text-primary">// {isSignup ? "Join Ignition" : "Welcome back"}</div>
+        <div className="hidden flex-col pt-20 lg:flex">
+          <div className="text-xs uppercase tracking-[0.25em] text-primary">// {isSignup ? "Join MotiZ" : "Welcome back"}</div>
           <h1 className="mt-3 font-display text-6xl leading-[0.95]">
             {isSignup ? (
-              <>Pick up the <span className="text-primary">wrench.</span></>
+              <>Join the <span className="text-primary">community.</span></>
             ) : (
-              <>Back in the <span className="text-primary">bay.</span></>
+              <>Back on the <span className="text-primary">road.</span></>
             )}
           </h1>
           <p className="mt-4 max-w-md text-muted-foreground">
-            One account for mechanics, drivers and admins. Demo build — no email required, your role
-            is saved locally so you can explore every dashboard.
+            One account gives you access to tutorials, community discussions,
+verified mechanics, automotive businesses and everything MotiZ has
+to offer.
           </p>
           <div className="hazard-stripe mt-8 h-1.5 w-32" />
         </div>
@@ -232,7 +233,7 @@ navigate({ to: "/dashboard" });
             {isSignup && role === "mechanic" && (
               <div className="space-y-1.5">
                 <Label htmlFor="shop">Shop name</Label>
-                <Input id="shop" value={form.shopName} onChange={(e) => setForm({ ...form, shopName: e.target.value })} placeholder="e.g. Reed Auto Works" />
+                <Input id="shop" value={form.shopName} onChange={(e) => setForm({ ...form, shopName: e.target.value })} placeholder="e.g. Nairobi Auto Garage" />
               </div>
             )}
           </div>
