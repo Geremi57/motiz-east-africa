@@ -110,10 +110,7 @@ function SettingsPage() {
     }
   }, [loading, user, navigate]);
 
-  if (loading) return <LoadingScreen />;
-  if (!user) return null;
-
-  const role = (user.role ?? "customer") as Role;
+  const role = ((user?.role ?? "customer") as Role);
 
   const nav = useMemo(() => {
     const base: { id: SectionId; label: string; icon: typeof UserIcon }[] = [
