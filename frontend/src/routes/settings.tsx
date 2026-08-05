@@ -128,6 +128,9 @@ function SettingsPage() {
     return base;
   }, [role]);
 
+  if (loading) return <LoadingScreen />;
+  if (!user) return null;
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
