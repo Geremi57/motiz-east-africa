@@ -148,10 +148,10 @@ const links = [
 
         <div className="space-y-1 border-t border-sidebar-border p-3">
           <Link
-            to="/"
+            to="/settings"
             className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
           >
-            <Settings className="h-4 w-4" /> Back to site
+            <Settings className="h-4 w-4" /> Settings
           </Link>
           <button
           onClick={logout} 
