@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"ignition/internal/auth"
+	"ignition/internal/community"
 	"ignition/internal/database"
 	"ignition/internal/likes"
 	"ignition/internal/reviews"
@@ -51,7 +52,7 @@ func main() {
 		log.Fatalf("failed to run migrations: %v", err)
 	}
 
-	mux.HandleFunc("/", ping)
+	mux.HandleFunc("/{$}", ping)
 	mux.HandleFunc("/register", auth.Register)
 	mux.HandleFunc("/login", auth.Login)
 	mux.HandleFunc("/me", auth.Me)
@@ -102,9 +103,43 @@ func main() {
 
 	// mux.HandleFunc("/debug/make-admin", auth.MakeAdminHandler)
 
+	communityRepo := community.NewRepository(database.DB)
+	communityService := community.NewService(communityRepo)
+	communityHandler := community.NewHandler(communityService)
+
+	mux.HandleFunc("/posts", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			communityHandler.GetPosts(w, r)
+		case http.MethodPost:
+			communityHandler.CreatePost(w, r)
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	// mux.HandleFunc("GET /posts/{id}", communityHandler.GetPost)
+
+	mux.HandleFunc("/comments", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			communityHandler.GetComments(w, r)
+		case http.MethodPost:
+			communityHandler.CreateComment(w, r)
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	mux.HandleFunc("POST /posts/{id}/like", communityHandler.LikePost)
+	mux.HandleFunc("DELETE /posts/{id}/like", communityHandler.UnlikePost)
+
+	mux.HandleFunc("POST /comments/{id}/like", communityHandler.LikeComment)
+	mux.HandleFunc("DELETE /comments/{id}/like", communityHandler.UnlikeComment)
+
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080" 
+		port = "8080"
 	}
 
 	log.Printf("Server running on port %s\n", port)
