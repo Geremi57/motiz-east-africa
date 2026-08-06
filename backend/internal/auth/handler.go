@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -15,13 +16,14 @@ import (
 )
 
 type RegisterRequest struct {
-	FirstName string `json:"firstName"`
-	LastName  string `json:"lastName"`
-	ShopName  string `json:"shopName"`
-	Email     string `json:"email"`
-	Password  string `json:"password"`
-	AboutMe   string `json:"aboutMe"`
-	Role      string `json:"role"`
+	FirstName string         `json:"firstName"`
+	Avatar    sql.NullString `json:"avatar"`
+	LastName  string         `json:"lastName"`
+	ShopName  string         `json:"shopName"`
+	Email     string         `json:"email"`
+	Password  string         `json:"password"`
+	AboutMe   string         `json:"aboutMe"`
+	Role      string         `json:"role"`
 }
 
 type LoginRequest struct {
@@ -64,8 +66,8 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_, err = database.DB.Exec(
-		"INSERT INTO users (firstname, lastname, passwordhash, email, aboutme, shopName, role) VALUES (?,?, ?, ?, ?, ?, ?)",
-		req.FirstName, req.LastName, string(hash), req.Email, req.AboutMe, req.ShopName, req.Role,
+		"INSERT INTO users (firstname, avatar, lastname, passwordhash, email, aboutme, shopName, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+		req.FirstName, req.Avatar, req.LastName, string(hash), req.Email, req.AboutMe, req.ShopName, req.Role,
 	)
 	if err != nil {
 		w.WriteHeader(http.StatusConflict)
@@ -304,4 +306,28 @@ func MakeAdminHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{
 		"message": "user promoted to admin",
 	})
+}
+
+func GetUserID(r *http.Request) (int, error) {
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		return 0, err
+	}
+
+	var userID int
+
+	err = database.DB.QueryRow(`
+		SELECT u.id
+		FROM users u
+		JOIN sessions s
+			ON s.user_id = u.id
+		WHERE s.id = ?
+		  AND s.expires_at > CURRENT_TIMESTAMP
+	`, cookie.Value).Scan(&userID)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return userID, nil
 }
