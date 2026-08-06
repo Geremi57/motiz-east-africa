@@ -1,6 +1,8 @@
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
+    avatar TEXT,
+
     firstname TEXT NOT NULL,
 
     lastname TEXT NOT NULL,
