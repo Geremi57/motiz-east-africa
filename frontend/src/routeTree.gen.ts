@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ManualsRouteImport } from './routes/manuals'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -28,6 +29,11 @@ import { Route as DashboardContentRouteImport } from './routes/dashboard.content
 import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
 import { Route as AdminTutorialsIdRouteImport } from './routes/admin/tutorials.$id'
 
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteWithChildren
   '/manuals': typeof ManualsRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/settings': typeof SettingsRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/content': typeof DashboardContentRoute
   '/dashboard/earnings': typeof DashboardEarningsRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityRoute
   '/manuals': typeof ManualsRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/settings': typeof SettingsRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/content': typeof DashboardContentRoute
   '/dashboard/earnings': typeof DashboardEarningsRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteWithChildren
   '/manuals': typeof ManualsRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/settings': typeof SettingsRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/content': typeof DashboardContentRoute
   '/dashboard/earnings': typeof DashboardEarningsRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/manuals'
     | '/pricing'
+    | '/settings'
     | '/dashboard/admin'
     | '/dashboard/content'
     | '/dashboard/earnings'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/community'
     | '/manuals'
     | '/pricing'
+    | '/settings'
     | '/dashboard/admin'
     | '/dashboard/content'
     | '/dashboard/earnings'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/manuals'
     | '/pricing'
+    | '/settings'
     | '/dashboard/admin'
     | '/dashboard/content'
     | '/dashboard/earnings'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRouteWithChildren
   ManualsRoute: typeof ManualsRouteWithChildren
   PricingRoute: typeof PricingRoute
+  SettingsRoute: typeof SettingsRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
   TutorialsIdRoute: typeof TutorialsIdRoute
   AdminTutorialsIdRoute: typeof AdminTutorialsIdRoute
@@ -256,6 +269,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -428,6 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRouteWithChildren,
   ManualsRoute: ManualsRouteWithChildren,
   PricingRoute: PricingRoute,
+  SettingsRoute: SettingsRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   TutorialsIdRoute: TutorialsIdRoute,
   AdminTutorialsIdRoute: AdminTutorialsIdRoute,
