@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Wrench, Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
+import { Wrench, Menu, X, User, LogOut, LayoutDashboard,   Settings,
+ } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -130,14 +131,24 @@ const logout = async() => {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+
+
                 <DropdownMenuItem asChild>
                   <Link to="/dashboard" className="cursor-pointer">
-                    <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                    <LayoutDashboard className="mr-2 h-4 w-4"/>Dashboard
                   </Link>
                 </DropdownMenuItem>
+
                 <DropdownMenuItem onClick={logout} className="cursor-pointer">
-                  <LogOut  className="mr-2 h-4 w-4" /> Sign out
+                  <LogOut  className="mr-2 h-4 w-4"/>Sign out
                 </DropdownMenuItem>
+
+                  <DropdownMenuItem asChild>
+                  <Link to="/settings" className="cursor-pointer">
+                    <Settings  className="h-4 w-4"/> Settings
+                  </Link>
+                </DropdownMenuItem> 
+
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
