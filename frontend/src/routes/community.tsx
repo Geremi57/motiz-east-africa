@@ -498,8 +498,9 @@ useEffect(() => {
         <Avatar className="h-11 w-11 shrink-0">
           <AvatarImage src={post?.user?.avatar} />
           {/* <AvatarImage src={user?.avatar} /> */}
-          <AvatarFallback>m
+          <AvatarFallback>
           {post?.user?.firstName?.[0]}
+          {post?.user?.lastName?.[0]}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
@@ -820,6 +821,8 @@ function CommentComposer({
 const [user1, setUser1] = useState<any>(null);
   
 
+
+
   useEffect(() => {
     const getUser = async () => {
       const response = await fetch(`${API_URL}/me`, {
@@ -852,7 +855,7 @@ const [user1, setUser1] = useState<any>(null);
       <Avatar className={compact ? "h-7 w-7" : "h-8 w-8"}>
         {/* <AvatarImage src={avatar("me")} /> */}
         {/* <AvatarImage src={user?.avatar} /> */}
-          <AvatarFallback>{user1.firstName?.[0]}</AvatarFallback>
+          <AvatarFallback>{user1?.firstname?.[0]}</AvatarFallback>
         {/* <AvatarFallback>Me</AvatarFallback> */}
       </Avatar>
       <div className="relative flex-1">
