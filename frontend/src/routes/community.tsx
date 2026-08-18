@@ -32,6 +32,7 @@ import {
   Send,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
+import { formatRelativeTime } from "@/utils/formatTime";
 
 
 export const Route = createFileRoute("/community")({
@@ -174,35 +175,39 @@ if (loading) {
         </div>
     );
 }
-console.log(API_URL)
+// console.log(API_URL)
 
-async function submitPost() {
 
-    if (!draft.trim()) return;
+async function submitPost(images: File[]) {
+    if (!draft.trim() && images.length === 0) return false;
 
     try {
+        const formData = new FormData();
+
+        formData.append("content", draft);
+
+        images.forEach((image) => {
+            formData.append("images", image);
+        });
 
         const res = await fetch(`${API_URL}/posts`, {
             method: "POST",
             credentials: "include",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                content: draft,
-            }),
+            body: formData,
         });
 
         if (!res.ok) {
-            throw new Error("failed");
+            throw new Error("failed to create post");
         }
 
         setDraft("");
-
         await loadPosts();
+
+        return true;
 
     } catch (err) {
         console.error(err);
+        return false;
     }
 }
 
@@ -370,17 +375,19 @@ function CreatePost({
 }: {
   value: string;
   onChange: (v: string) => void;
-  onSubmit: () => void;
+   onSubmit: (images: File[]) => Promise<boolean>;
+   
 }) {
 
   const { user } = useAuth();
 
   const [expanded, setExpanded] = useState(false);
 
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+
     const [user1, setUser1] = useState<any>(null);
   
   const actions = [
-    { icon: ImageIcon, label: "Photo" },
     { icon: Video, label: "Video" },
     { icon: Smile, label: "GIF" },
     { icon: Sticker, label: "Sticker" },
@@ -413,7 +420,26 @@ function CreatePost({
     getUser();
   }, []);
 
-  console.log(user1)
+  // console.log(user1)
+
+  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const files = Array.from(event.target.files ?? []);
+
+  if (files.length === 0) return;
+
+  setSelectedImages((current) => [...current, ...files]);
+
+  setExpanded(true);
+
+  // Allow selecting the same file again later
+  event.target.value = "";
+};
+
+const removeImage = (index: number) => {
+  setSelectedImages((current) =>
+    current.filter((_, imageIndex) => imageIndex !== index)
+  );
+};
 
   return (
     <div className="panel rounded-xl p-4 md:p-5">
@@ -434,30 +460,106 @@ function CreatePost({
         />
       </div>
 
+      {selectedImages.length > 0 && (
+  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+    {selectedImages.map((file, index) => (
+      <div
+        key={`${file.name}-${index}`}
+        className="relative overflow-hidden rounded-lg border border-border"
+      >
+        <img
+          src={URL.createObjectURL(file)}
+          alt={file.name}
+          className="h-40 w-full object-cover"
+        />
+
+        <button
+          type="button"
+          onClick={() => removeImage(index)}
+          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black"
+          aria-label={`Remove ${file.name}`}
+        >
+          ×
+        </button>
+      </div>
+    ))}
+  </div>
+)}
+
       <Separator className="my-4" />
 
-      <div className="flex flex-wrap items-center gap-2">
-        {actions.map((a) => (
-          <button
-            key={a.label}
-            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition"
-          >
-            <a.icon className="h-4 w-4 text-primary" />
-            {a.label}
-          </button>
-        ))}
-        <div className="ml-auto">
-          <Button
-           size="lg"
-           className="px-6"
-          onClick={onSubmit}
-          >
-          Post
-        </Button>
+     <div className="flex flex-wrap items-center gap-2">
+  
+<input
+  id="post-image-upload"
+  type="file"
+  accept="image/*"
+  multiple
+  className="hidden"
+  onChange={(e) => {
+    const files = Array.from(e.target.files ?? []);
+
+    setSelectedImages((current) => [
+      ...current,
+      ...files,
+    ]);
+
+    e.target.value = "";
+  }}
+/>
+
+  
+
+ <button
+  type="button"
+  onClick={() => {
+    document
+      .getElementById("post-image-upload")
+      ?.click();
+  }}
+  className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition"
+>
+  <ImageIcon className="h-4 w-4 text-primary" />
+  Photo
+</button>
+
+  {actions.map((a) => (
+    <button
+      key={a.label}
+      type="button"
+      className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition"
+    >
+      <a.icon className="h-4 w-4 text-primary" />
+      {a.label}
+    </button>
+  ))}
+   <div className="ml-auto">
+
+        <Button
+    size="lg"
+    className="px-6"
+    onClick={async () => {
+        const success = await onSubmit(selectedImages);
+
+        if (success) {
+            setSelectedImages([]);
+            setExpanded(false);
+        }
+    }}
+>
+    Post
+</Button>
+        
         </div>
       </div>
     </div>
   );
+}
+
+function countComments(comments: Comment[]): number {
+  return comments.reduce((total, comment) => {
+    return total + 1 + countComments(comment.replies ?? []);
+  }, 0);
 }
 
 // ---------- Post Card ----------
@@ -467,10 +569,10 @@ function PostCard({ post }: { post: Post }) {
 const [likeCount, setLikeCount] = useState(post.likes);
   const { user } = useAuth();
   
-  
   const [comments, setComments] = useState<Comment[]>([]);
-const [showComments, setShowComments] = useState(false);
-
+  const [showComments, setShowComments] = useState(false);
+  
+  const commentCount = countComments(comments)
 async function loadComments() {
   try {
     const res = await fetch(`${API_URL}/comments?post_id=${post.id}`, {
@@ -513,9 +615,9 @@ async function toggleLike() {
   }
 }
 
+loadComments()
 
-
-console.log()
+// console.log(comments)
   return (
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
@@ -546,7 +648,7 @@ console.log()
             )} */}
           </div>
           <div className="text-xs text-muted-foreground">
-            {post.user?.role} · {new Date(post?.created_at).toLocaleString()}
+            {post.user?.role} · {formatRelativeTime(post.created_at)}
             {/* {post.location ? ` · ${post.location}` : ""} */}
           </div>
         </div>
@@ -588,7 +690,7 @@ console.log()
        
 <span>{likeCount} likes</span>
         <span>
-          {post.comments} comments
+          {commentCount} comments
         </span>
       </div>
 
@@ -768,7 +870,9 @@ function CommentThread({ comment, depth }: { comment: Comment; depth: number }) 
           <div className="mt-1 flex items-center gap-4 pl-1 text-xs text-muted-foreground">
             {/* <span>{comment.time}</span> */}
             <span>
-              {new Date(comment.created_at).toLocaleString()}
+              {/* {new Date(comment.created_at).toLocaleString()} */}
+                         {formatRelativeTime(comment.created_at)}
+ 
             </span>
             <button
               onClick={() => setLiked((v) => !v)}
@@ -785,6 +889,7 @@ function CommentThread({ comment, depth }: { comment: Comment; depth: number }) 
               Reply
             </button>
           </div>
+
 
           {replying && (
             <div className="mt-2">
