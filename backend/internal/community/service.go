@@ -27,8 +27,8 @@ func (s *Service) CreatePost(userID int, content string) (*Post, error) {
 	return post, nil
 }
 
-func (s *Service) GetPosts() ([]Post, error) {
-	return s.repo.GetPosts()
+func (s *Service) GetPosts(userID int) ([]Post, error) {
+	return s.repo.GetPosts(userID)
 }
 
 func (s *Service) GetPost(id int) (*Post, error) {
