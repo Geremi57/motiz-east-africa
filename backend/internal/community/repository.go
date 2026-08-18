@@ -36,27 +36,53 @@ func (r *Repository) CreatePost(post *Post) error {
 
 	return nil
 }
-
-func (r *Repository) GetPosts() ([]Post, error) {
-
+func (r *Repository) GetPosts(userID int) ([]Post, error) {
 	rows, err := r.db.Query(`
-    SELECT
-        p.id,
-        p.user_id,
-        p.content,
-        p.created_at,
+		SELECT
+			p.id,
+			p.user_id,
+			p.content,
+			p.created_at,
 
-        u.id,
-        u.firstname,
-        u.lastname,
-        u.role,
-        u.avatar,
-        u.shopname
+			COUNT(DISTINCT pl.user_id) AS likes,
 
-    FROM posts p
-    JOIN users u ON u.id = p.user_id
-    ORDER BY p.created_at DESC
-`)
+			EXISTS (
+				SELECT 1
+				FROM post_likes my_like
+				WHERE my_like.post_id = p.id
+				AND my_like.user_id = ?
+			) AS liked,
+
+			u.id,
+			u.firstname,
+			u.lastname,
+			u.role,
+			u.avatar,
+			u.shopname
+
+		FROM posts p
+
+		JOIN users u
+			ON u.id = p.user_id
+
+		LEFT JOIN post_likes pl
+			ON p.id = pl.post_id
+
+		GROUP BY
+			p.id,
+			p.user_id,
+			p.content,
+			p.created_at,
+			u.id,
+			u.firstname,
+			u.lastname,
+			u.role,
+			u.avatar,
+			u.shopname
+
+		ORDER BY p.created_at DESC
+	`, userID)
+
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +92,6 @@ func (r *Repository) GetPosts() ([]Post, error) {
 	var posts []Post
 
 	for rows.Next() {
-
 		var p Post
 
 		err := rows.Scan(
@@ -74,6 +99,8 @@ func (r *Repository) GetPosts() ([]Post, error) {
 			&p.UserID,
 			&p.Content,
 			&p.CreatedAt,
+			&p.Likes,
+			&p.Liked,
 
 			&p.User.ID,
 			&p.User.FirstName,
@@ -82,6 +109,7 @@ func (r *Repository) GetPosts() ([]Post, error) {
 			&p.User.Avatar,
 			&p.User.ShopName,
 		)
+
 		if err != nil {
 			return nil, err
 		}
@@ -89,8 +117,13 @@ func (r *Repository) GetPosts() ([]Post, error) {
 		posts = append(posts, p)
 	}
 
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
 	return posts, nil
 }
+
 
 func (r *Repository) GetPost(id int) (*Post, error) {
 
