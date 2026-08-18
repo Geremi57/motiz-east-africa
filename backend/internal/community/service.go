@@ -27,6 +27,38 @@ func (s *Service) CreatePost(userID int, content string) (*Post, error) {
 	return post, nil
 }
 
+func (s *Service) CreatePostWithImages(
+	userID int,
+	content string,
+	images []Image,
+) (*Post, error) {
+
+	post := &Post{
+		UserID:  userID,
+		Content: content,
+		Images:  images,
+	}
+
+	if err := s.repo.CreatePost(post); err != nil {
+		return nil, err
+	}
+
+	for i := range images {
+		images[i].PostID = &post.ID
+
+		if err := s.repo.AddPostImage(&images[i]); err != nil {
+			// Clean up the post if image metadata insertion fails.
+			_ = s.repo.DeletePost(post.ID)
+
+			return nil, err
+		}
+	}
+
+	post.Images = images
+
+	return post, nil
+}
+
 func (s *Service) GetPosts(userID int) ([]Post, error) {
 	return s.repo.GetPosts(userID)
 }
