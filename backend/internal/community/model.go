@@ -13,7 +13,7 @@ type Post struct {
 
 	Likes    int `json:"likes"`
 	Comments int `json:"comments"`
-
+	Liked bool `json:"liked"`
 	User   User    `json:"user"`
 	Images []Image `json:"images"`
 }
