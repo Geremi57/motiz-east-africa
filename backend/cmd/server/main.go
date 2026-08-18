@@ -111,8 +111,10 @@ func main() {
 		switch r.Method {
 		case http.MethodGet:
 			communityHandler.GetPosts(w, r)
+
 		case http.MethodPost:
-			communityHandler.CreatePost(w, r)
+			communityHandler.CreatePostWithImages(w, r)
+
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
