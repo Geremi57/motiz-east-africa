@@ -114,6 +114,13 @@ func (r *Repository) GetPosts(userID int) ([]Post, error) {
 			return nil, err
 		}
 
+		images, err := r.GetPostImages(p.ID)
+		if err != nil {
+			return nil, err
+		}
+
+		p.Images = images
+
 		posts = append(posts, p)
 	}
 
@@ -187,6 +194,50 @@ func (r *Repository) DeletePost(id int) error {
 	`, id)
 
 	return err
+}
+
+func (r *Repository) GetPostImages(postID int) ([]Image, error) {
+	rows, err := r.db.Query(`
+		SELECT
+			id,
+			post_id,
+			comment_id,
+			file_path,
+			mime_type
+		FROM post_images
+		WHERE post_id = ?
+		ORDER BY id ASC
+	`, postID)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	var images []Image
+
+	for rows.Next() {
+		var image Image
+
+		if err := rows.Scan(
+			&image.ID,
+			&image.PostID,
+			&image.CommentID,
+			&image.FilePath,
+			&image.MimeType,
+		); err != nil {
+			return nil, err
+		}
+
+		images = append(images, image)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return images, nil
 }
 
 func (r *Repository) CreateComment(comment *Comment) error {
