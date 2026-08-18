@@ -1,10 +1,17 @@
 package community
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"ignition/internal/auth"
+	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 )
 
 type Handler struct {
@@ -15,6 +22,55 @@ func NewHandler(service *Service) *Handler {
 	return &Handler{
 		service: service,
 	}
+}
+
+func detectImageMime(file io.Reader) (string, error) {
+	buffer := make([]byte, 512)
+
+	n, err := io.ReadFull(file, buffer)
+
+	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
+		return "", err
+	}
+
+	return http.DetectContentType(buffer[:n]), nil
+}
+
+func generateImageFilename(originalName string, mime string) (string, error) {
+	randomBytes := make([]byte, 16)
+
+	if _, err := rand.Read(randomBytes); err != nil {
+		return "", err
+	}
+
+	id := hex.EncodeToString(randomBytes)
+
+	extension := filepath.Ext(originalName)
+
+	if extension == "" {
+		switch mime {
+		case "image/jpeg":
+			extension = ".jpg"
+		case "image/png":
+			extension = ".png"
+		case "image/gif":
+			extension = ".gif"
+		case "image/webp":
+			extension = ".webp"
+		default:
+			extension = ".img"
+		}
+	}
+
+	extension = strings.ToLower(extension)
+
+	switch extension {
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp":
+	default:
+		return "", fmt.Errorf("unsupported image format")
+	}
+
+	return id + extension, nil
 }
 
 // POST /posts
@@ -37,6 +93,179 @@ func (h *Handler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	post, err := h.service.CreatePost(userID, req.Content)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	json.NewEncoder(w).Encode(post)
+}
+
+func (h *Handler) CreatePostWithImages(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	userID, err := auth.GetUserID(r)
+	if err != nil {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	// Limit the entire multipart request to 50 MB.
+	r.Body = http.MaxBytesReader(w, r.Body, 50<<20)
+
+	if err := r.ParseMultipartForm(50 << 20); err != nil {
+		http.Error(w, "invalid multipart form", http.StatusBadRequest)
+		return
+	}
+
+	content := strings.TrimSpace(r.FormValue("content"))
+
+	files := r.MultipartForm.File["images"]
+
+	if content == "" && len(files) == 0 {
+		http.Error(w, "post must contain content or images", http.StatusBadRequest)
+		return
+	}
+
+	if len(files) > 5 {
+		http.Error(w, "maximum of 5 images allowed", http.StatusBadRequest)
+		return
+	}
+
+	images := make([]Image, 0, len(files))
+	savedFiles := make([]string, 0, len(files))
+
+	for _, header := range files {
+
+		if header.Size > 10<<20 {
+			// Remove anything we already saved.
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "each image must be smaller than 10 MB", http.StatusBadRequest)
+			return
+		}
+
+		file, err := header.Open()
+		if err != nil {
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "failed to open image", http.StatusBadRequest)
+			return
+		}
+
+		mime, err := detectImageMime(file)
+		if err != nil {
+			file.Close()
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "invalid image file", http.StatusBadRequest)
+			return
+		}
+
+		if !strings.HasPrefix(mime, "image/") {
+			file.Close()
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "only image files are allowed", http.StatusBadRequest)
+			return
+		}
+
+		if _, err := file.Seek(0, io.SeekStart); err != nil {
+			file.Close()
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "failed to read image", http.StatusInternalServerError)
+			return
+		}
+
+		filename, err := generateImageFilename(header.Filename, mime)
+		if err != nil {
+			file.Close()
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "failed to generate image filename", http.StatusInternalServerError)
+			return
+		}
+
+		uploadDir := "uploads/community"
+
+		if err := os.MkdirAll(uploadDir, 0755); err != nil {
+			file.Close()
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "failed to create upload directory", http.StatusInternalServerError)
+			return
+		}
+
+		fullPath := filepath.Join(uploadDir, filename)
+
+		destination, err := os.Create(fullPath)
+		if err != nil {
+			file.Close()
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "failed to create image", http.StatusInternalServerError)
+			return
+		}
+
+		_, copyErr := io.Copy(destination, file)
+
+		file.Close()
+		destination.Close()
+
+		if copyErr != nil {
+			_ = os.Remove(fullPath)
+
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+
+			http.Error(w, "failed to save image", http.StatusInternalServerError)
+			return
+		}
+
+		savedFiles = append(savedFiles, fullPath)
+
+		images = append(images, Image{
+			FilePath: filepath.ToSlash(
+				filepath.Join("community", filename),
+			),
+			MimeType: mime,
+		})
+	}
+
+	post, err := h.service.CreatePostWithImages(
+		userID,
+		content,
+		images,
+	)
+
+	if err != nil {
+		for _, path := range savedFiles {
+			_ = os.Remove(path)
+		}
+
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
