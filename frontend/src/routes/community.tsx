@@ -97,6 +97,7 @@ type Post = {
   created_at: string;
   likes: number;
   comments: number;
+  liked: boolean;
   user: User;
   images: Image[];
 }
@@ -461,8 +462,9 @@ function CreatePost({
 
 // ---------- Post Card ----------
 function PostCard({ post }: { post: Post }) {
-  const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [liked, setLiked] = useState(post.liked);
+const [likeCount, setLikeCount] = useState(post.likes);
   const { user } = useAuth();
   
   
@@ -488,9 +490,32 @@ useEffect(() => {
   loadComments();
 }, [showComments]);
 
+async function toggleLike() {
+  const nextLiked = !liked;
+
+  try {
+    const res = await fetch(
+      `${API_URL}/posts/${post.id}/like`,
+      {
+        method: nextLiked ? "POST" : "DELETE",
+        credentials: "include",
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error("Failed to update like");
+    }
+
+    setLiked(nextLiked);
+    setLikeCount((count) => nextLiked ? count + 1 : count - 1);
+  } catch (err) {
+    console.error(err);
+  }
+}
 
 
-// console.log(post)
+
+console.log()
   return (
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
@@ -560,7 +585,8 @@ useEffect(() => {
 
       {/* stats */}
       <div className="flex items-center justify-between px-4 md:px-5 pt-3 text-xs text-muted-foreground">
-        <span>{post.likes + (liked ? 1 : 0)} likes</span>
+       
+<span>{likeCount} likes</span>
         <span>
           {post.comments} comments
         </span>
@@ -570,12 +596,18 @@ useEffect(() => {
 
       {/* actions */}
       <div className="grid grid-cols-4 px-2 py-1">
-        <ActionBtn
-          active={liked}
-          onClick={() => setLiked((v) => !v)}
-          icon={<Heart className={`h-4 w-4 ${liked ? "fill-primary text-primary" : ""}`} />}
-          label="Like"
-        />
+       <ActionBtn
+  active={liked}
+  onClick={toggleLike}
+  icon={
+    <Heart
+      className={`h-4 w-4 ${
+        liked ? "fill-primary text-primary" : ""
+      }`}
+    />
+  }
+  label="Like"
+/>
         <ActionBtn
           onClick={() => setShowComments((v) => !v)}
           icon={<MessageCircle className="h-4 w-4" />}
@@ -665,7 +697,7 @@ function PostGallery({ images }: { images: string[] }) {
 // ---------- Comments ----------
 function CommentThread({ comment, depth }: { comment: Comment; depth: number }) {
   const [replying, setReplying] = useState(false);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState();
 
   const { user } = useAuth();
 
