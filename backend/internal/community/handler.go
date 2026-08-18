@@ -47,7 +47,13 @@ func (h *Handler) CreatePost(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetPosts(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	posts, err := h.service.GetPosts()
+	userID, err := auth.GetUserID(r)
+	if err != nil {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	posts, err := h.service.GetPosts(userID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -110,15 +116,15 @@ func (h *Handler) GetComments(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) LikePost(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	postID, err := strconv.Atoi(r.URL.Query().Get("post_id"))
+	postID, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid post id", http.StatusBadRequest)
 		return
 	}
 
-	userID, err := strconv.Atoi(r.URL.Query().Get("user_id"))
+	userID, err := auth.GetUserID(r)
 	if err != nil {
-		http.Error(w, "invalid user id", http.StatusBadRequest)
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -133,15 +139,17 @@ func (h *Handler) LikePost(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UnlikePost(w http.ResponseWriter, r *http.Request) {
-	postID, err := strconv.Atoi(r.URL.Query().Get("post_id"))
+	w.Header().Set("Content-Type", "application/json")
+
+	postID, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid post id", http.StatusBadRequest)
 		return
 	}
 
-	userID, err := strconv.Atoi(r.URL.Query().Get("user_id"))
+	userID, err := auth.GetUserID(r)
 	if err != nil {
-		http.Error(w, "invalid user id", http.StatusBadRequest)
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -154,7 +162,6 @@ func (h *Handler) UnlikePost(w http.ResponseWriter, r *http.Request) {
 		"message": "post unliked",
 	})
 }
-
 func (h *Handler) LikeComment(w http.ResponseWriter, r *http.Request) {
 	commentID, err := strconv.Atoi(r.URL.Query().Get("comment_id"))
 	if err != nil {
