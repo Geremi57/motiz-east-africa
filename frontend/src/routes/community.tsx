@@ -29,6 +29,7 @@ import {
   Store,
   Plus,
   Tag,
+  SmileIcon,
   Send,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
@@ -387,14 +388,14 @@ function CreatePost({
 
     const [user1, setUser1] = useState<any>(null);
   
-  const actions = [
-    { icon: Video, label: "Video" },
-    { icon: Smile, label: "GIF" },
-    { icon: Sticker, label: "Sticker" },
-    { icon: MapPin, label: "Location" },
-    { icon: Car, label: "Vehicle" },
-    { icon: Tag, label: "Part" },
-  ];
+  // const actions = [
+  //   { icon: Video, label: "Video" },
+  //   { icon: Smile, label: "GIF" },
+  //   { icon: Sticker, label: "Sticker" },
+  //   { icon: MapPin, label: "Location" },
+  //   { icon: Car, label: "Vehicle" },
+  //   { icon: Tag, label: "Part" },
+  // ];
 
   useEffect(() => {
     const getUser = async () => {
@@ -523,7 +524,20 @@ const removeImage = (index: number) => {
   Photo
 </button>
 
-  {actions.map((a) => (
+<button
+  type="button"
+  onClick={() => {
+    document
+      .getElementById("post-image-upload")
+      ?.click();
+  }}
+  className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition"
+>
+  <SmileIcon className="h-4 w-4 text-primary" />
+  Gif
+</button>
+
+  {/* {actions.map((a) => (
     <button
       key={a.label}
       type="button"
@@ -532,7 +546,7 @@ const removeImage = (index: number) => {
       <a.icon className="h-4 w-4 text-primary" />
       {a.label}
     </button>
-  ))}
+  ))} */}
    <div className="ml-auto">
 
         <Button
