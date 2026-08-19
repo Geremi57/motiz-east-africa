@@ -105,10 +105,11 @@ export function SiteHeader() {
                 <Link
                   key={n.to}
                   to={n.to}
-                  className={`relative rounded-xl px-5 py-2.5 text-[15px] font-semibold transition-all duration-200 ${active
+                  className={`relative rounded-xl px-5 py-2.5 text-[15px] font-semibold transition-all duration-200 ${
+                    active
                       ? "bg-primary/12 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_28%,transparent)]"
                       : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
-                    }`}
+                  }`}
                 >
                   {n.label}
                 </Link>
@@ -219,10 +220,11 @@ export function SiteHeader() {
                     key={n.to}
                     to={n.to}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center rounded-xl px-4 py-4 text-base font-semibold transition-colors ${active
+                    className={`flex items-center rounded-xl px-4 py-4 text-base font-semibold transition-colors ${
+                      active
                         ? "bg-primary/12 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_28%,transparent)]"
                         : "text-foreground hover:bg-secondary"
-                      }`}
+                    }`}
                   >
                     {n.label}
                   </Link>
