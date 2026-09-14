@@ -868,17 +868,29 @@ function CommentThread({ comment, depth }: { comment: Comment; depth: number }) 
   return (
     <div className={depth > 0 ? "relative pl-6 border-l border-border/70" : ""}>
       <div className="flex gap-3">
-        <Avatar className="h-8 w-8 shrink-0">
-          {/* <AvatarImage src={comment.avatar} /> */}
-          <AvatarImage src={user?.avatar} />
-          <AvatarFallback>{comment.user.firstName?.[0]}</AvatarFallback>
-        </Avatar>
-        {/*  */}
+        <Link
+          to="/profile/$username"
+          params={{ username: userHandle(comment.user) }}
+          className="shrink-0"
+          aria-label={`View ${comment.user.firstName ?? "user"}'s profile`}
+        >
+          <Avatar className="h-8 w-8 shrink-0 transition-opacity hover:opacity-80">
+            <AvatarImage src={user?.avatar} />
+            <AvatarFallback>{comment.user.firstName?.[0]}</AvatarFallback>
+          </Avatar>
+        </Link>
 
  <div className="min-w-0 flex-1">
           <div className="rounded-2xl bg-secondary/60 px-3.5 py-2">
             <div className="flex items-center gap-1 text-sm">
-              <span className="font-semibold">{comment.user.firstName}</span>
+              <Link
+                to="/profile/$username"
+                params={{ username: userHandle(comment.user) }}
+                className="font-semibold hover:underline"
+              >
+                {comment.user.firstName}
+              </Link>
+
               {comment?.user.role && (
                 <span className="text-[11px] text-muted-foreground">
                   · {comment.user.role}
