@@ -153,10 +153,21 @@ export function SiteHeader() {
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem asChild>
+                  <Link
+                    to="/profile/$username"
+                    params={{ username: profileHandle(user) }}
+                    className="cursor-pointer rounded-xl py-2.5 text-[15px]"
+                  >
+                    <User className="mr-2 h-4 w-4 text-muted-foreground" /> Profile
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild>
                   <Link to="/dashboard" className="cursor-pointer rounded-xl py-2.5 text-[15px]">
                     <LayoutDashboard className="mr-2 h-4 w-4 text-muted-foreground" /> Dashboard
                   </Link>
                 </DropdownMenuItem>
+
 
                 <DropdownMenuItem asChild>
                   <Link to="/settings" className="cursor-pointer rounded-xl py-2.5 text-[15px]">
