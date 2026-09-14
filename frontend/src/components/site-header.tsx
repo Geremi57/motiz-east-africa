@@ -22,6 +22,12 @@ const nav = [
   { to: "/pricing", label: "Pricing" },
 ];
 
+export function profileHandle(user: any) {
+  const raw = user?.username ?? `${user?.firstname ?? ""}${user?.lastname ?? ""}`;
+  return String(raw).toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
+}
+
+
 export function SiteHeader() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
