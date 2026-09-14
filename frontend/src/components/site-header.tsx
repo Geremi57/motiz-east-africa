@@ -230,24 +230,42 @@ export function SiteHeader() {
         <div className="border-t border-border/50 bg-background/95 backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-4 sm:px-6">
             {!loading && user ? (
-              nav.map((n) => {
-                const active = pathname === n.to || pathname.startsWith(n.to + "/");
-                return (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-center rounded-xl px-4 py-4 text-base font-semibold transition-colors ${
-                      active
-                        ? "bg-primary/12 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_28%,transparent)]"
-                        : "text-foreground hover:bg-secondary"
-                    }`}
-                  >
-                    {n.label}
-                  </Link>
-                );
-              })
+              <>
+                {nav.map((n) => {
+                  const active = pathname === n.to || pathname.startsWith(n.to + "/");
+                  return (
+                    <Link
+                      key={n.to}
+                      to={n.to}
+                      onClick={() => setOpen(false)}
+                      className={`flex items-center rounded-xl px-4 py-4 text-base font-semibold transition-colors ${
+                        active
+                          ? "bg-primary/12 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_28%,transparent)]"
+                          : "text-foreground hover:bg-secondary"
+                      }`}
+                    >
+                      {n.label}
+                    </Link>
+                  );
+                })}
+
+                <div className="my-1 h-px bg-border/60" />
+
+                <Link
+                  to="/profile/$username"
+                  params={{ username: profileHandle(user) }}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center gap-2 rounded-xl px-4 py-4 text-base font-semibold transition-colors ${
+                    pathname.startsWith("/profile")
+                      ? "bg-primary/12 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_28%,transparent)]"
+                      : "text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  <User className="h-4 w-4" /> Profile
+                </Link>
+              </>
             ) : (
+
               <>
                 <Link
                   to="/auth"
