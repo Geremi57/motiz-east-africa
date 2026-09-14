@@ -641,19 +641,30 @@ loadComments()
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
       <header className="flex items-start gap-3 p-4 md:p-5">
-        <Avatar className="h-11 w-11 shrink-0">
-          <AvatarImage src={post?.user?.avatar} />
-          {/* <AvatarImage src={user?.avatar} /> */}
-          <AvatarFallback>
-          {post?.user?.firstName?.[0]}
-          {post?.user?.lastName?.[0]}
-          </AvatarFallback>
-        </Avatar>
+        <Link
+          to="/profile/$username"
+          params={{ username: userHandle(post?.user) }}
+          className="shrink-0"
+          aria-label={`View ${post?.user?.firstName ?? "user"}'s profile`}
+        >
+          <Avatar className="h-11 w-11 shrink-0 transition-opacity hover:opacity-80">
+            <AvatarImage src={post?.user?.avatar} />
+            <AvatarFallback>
+            {post?.user?.firstName?.[0]}
+            {post?.user?.lastName?.[0]}
+            </AvatarFallback>
+          </Avatar>
+        </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold truncate">
+            <Link
+              to="/profile/$username"
+              params={{ username: userHandle(post?.user) }}
+              className="font-semibold truncate hover:underline"
+            >
             {post.user?.firstName} {post.user?.lastName}
-            </span>
+            </Link>
+
             {/* {post.verified && (
               <BadgeCheck className="h-4 w-4 text-primary shrink-0" />
             )}
