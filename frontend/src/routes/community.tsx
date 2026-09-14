@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState, useEffect } from "react";
 import { SiteHeader } from "@/components/site-header";
@@ -119,6 +119,11 @@ const CATEGORIES = [
   "Deals",
   "Events",
 ];
+
+// Handle used to link a community identity to their profile page.
+const userHandle = (u?: { firstName?: string; lastName?: string }) =>
+  `${u?.firstName ?? ""}${u?.lastName ?? ""}`.toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
+
 
 // const avatar = (seed: string) =>
 //   `https://i.pravatar.cc/120?u=${encodeURIComponent(seed)}`;
@@ -636,19 +641,30 @@ loadComments()
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
       <header className="flex items-start gap-3 p-4 md:p-5">
-        <Avatar className="h-11 w-11 shrink-0">
-          <AvatarImage src={post?.user?.avatar} />
-          {/* <AvatarImage src={user?.avatar} /> */}
-          <AvatarFallback>
-          {post?.user?.firstName?.[0]}
-          {post?.user?.lastName?.[0]}
-          </AvatarFallback>
-        </Avatar>
+        <Link
+          to="/profile/$username"
+          params={{ username: userHandle(post?.user) }}
+          className="shrink-0"
+          aria-label={`View ${post?.user?.firstName ?? "user"}'s profile`}
+        >
+          <Avatar className="h-11 w-11 shrink-0 transition-opacity hover:opacity-80">
+            <AvatarImage src={post?.user?.avatar} />
+            <AvatarFallback>
+            {post?.user?.firstName?.[0]}
+            {post?.user?.lastName?.[0]}
+            </AvatarFallback>
+          </Avatar>
+        </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold truncate">
+            <Link
+              to="/profile/$username"
+              params={{ username: userHandle(post?.user) }}
+              className="font-semibold truncate hover:underline"
+            >
             {post.user?.firstName} {post.user?.lastName}
-            </span>
+            </Link>
+
             {/* {post.verified && (
               <BadgeCheck className="h-4 w-4 text-primary shrink-0" />
             )}
@@ -852,17 +868,29 @@ function CommentThread({ comment, depth }: { comment: Comment; depth: number }) 
   return (
     <div className={depth > 0 ? "relative pl-6 border-l border-border/70" : ""}>
       <div className="flex gap-3">
-        <Avatar className="h-8 w-8 shrink-0">
-          {/* <AvatarImage src={comment.avatar} /> */}
-          <AvatarImage src={user?.avatar} />
-          <AvatarFallback>{comment.user.firstName?.[0]}</AvatarFallback>
-        </Avatar>
-        {/*  */}
+        <Link
+          to="/profile/$username"
+          params={{ username: userHandle(comment.user) }}
+          className="shrink-0"
+          aria-label={`View ${comment.user.firstName ?? "user"}'s profile`}
+        >
+          <Avatar className="h-8 w-8 shrink-0 transition-opacity hover:opacity-80">
+            <AvatarImage src={user?.avatar} />
+            <AvatarFallback>{comment.user.firstName?.[0]}</AvatarFallback>
+          </Avatar>
+        </Link>
 
  <div className="min-w-0 flex-1">
           <div className="rounded-2xl bg-secondary/60 px-3.5 py-2">
             <div className="flex items-center gap-1 text-sm">
-              <span className="font-semibold">{comment.user.firstName}</span>
+              <Link
+                to="/profile/$username"
+                params={{ username: userHandle(comment.user) }}
+                className="font-semibold hover:underline"
+              >
+                {comment.user.firstName}
+              </Link>
+
               {comment?.user.role && (
                 <span className="text-[11px] text-muted-foreground">
                   · {comment.user.role}
