@@ -120,6 +120,11 @@ const CATEGORIES = [
   "Events",
 ];
 
+// Handle used to link a community identity to their profile page.
+const userHandle = (u?: { firstName?: string; lastName?: string }) =>
+  `${u?.firstName ?? ""}${u?.lastName ?? ""}`.toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
+
+
 // const avatar = (seed: string) =>
 //   `https://i.pravatar.cc/120?u=${encodeURIComponent(seed)}`;
 // const img = (id: string, w = 900) =>
