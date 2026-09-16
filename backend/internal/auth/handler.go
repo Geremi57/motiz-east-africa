@@ -17,8 +17,8 @@ import (
 
 type RegisterRequest struct {
 	FirstName string         `json:"firstName"`
+	LastName  string		 `json:"lastName"`
 	Avatar    sql.NullString `json:"avatar"`
-	LastName  string         `json:"lastName"`
 	ShopName  string         `json:"shopName"`
 	Email     string         `json:"email"`
 	Password  string         `json:"password"`
@@ -228,15 +228,16 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userID int
-	var username, email, role, shopName string
+	var username, lastname, email, role, shopName string
 	err = database.DB.QueryRow(`
-        SELECT u.id, u.firstname, u.email, u.role, u.shopname
+        SELECT u.id, u.firstname, u.lastname, u.email, u.role, u.shopname
         FROM users u 
         JOIN sessions s ON s.user_id = u.id 
         WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-    `, cookie.Value).Scan(&userID, &username, &email, &role, &shopName)
+    `, cookie.Value).Scan(&userID, &username, &lastname, &email, &role, &shopName)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
+		fmt.Println(err)
 		json.NewEncoder(w).Encode(map[string]string{"error": "session expired"})
 		return
 	}
@@ -245,6 +246,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"id":        userID,
 		"firstname": username,
+		"lastname": lastname,
 		"email":     email,
 		"role":      role,
 		"shopname":  shopName,
