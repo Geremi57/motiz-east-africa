@@ -217,6 +217,14 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 }
 
+func nullStringValue(value sql.NullString) interface{} {
+    if !value.Valid {
+        return nil
+    }
+
+    return value.String
+}
+
 func Me(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -228,13 +236,15 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userID int
-	var username, lastname, email, role, shopName string
+	var firstname, lastname, email, role, shopName string
+
+	var aboutme, location, website, createdat sql.NullString
 	err = database.DB.QueryRow(`
-        SELECT u.id, u.firstname, u.lastname, u.email, u.role, u.shopname
+        SELECT u.id, u.firstname, u.lastname, u.email, u.aboutme, u.location, u.website, u.role, u.shopname, u.createdat
         FROM users u 
         JOIN sessions s ON s.user_id = u.id 
         WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-    `, cookie.Value).Scan(&userID, &username, &lastname, &email, &role, &shopName)
+    `, cookie.Value).Scan(&userID, &firstname, &lastname, &email, &aboutme, &location, &website ,&role, &shopName, &createdat)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		fmt.Println(err)
@@ -245,11 +255,15 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"id":        userID,
-		"firstname": username,
+		"firstname": firstname,
 		"lastname": lastname,
 		"email":     email,
+		"aboutme":  nullStringValue(aboutme),
+		"location": nullStringValue(location),
+		"website": nullStringValue(website),
 		"role":      role,
 		"shopname":  shopName,
+		"createdat": createdat,
 	})
 }
 
