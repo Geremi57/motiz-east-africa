@@ -60,7 +60,7 @@ const [form, setForm] = useState({
 const uploadTutorial = async (e: React.FormEvent) => {
   e.preventDefault();
   
-  
+  console.log(file)
   
   
   if (!file) {
@@ -86,7 +86,8 @@ try{
     method: "POST",
     credentials: "include",
     body: formData,
-  });
+  });console.log("video sent")
+
 
   const data = await response.json();
 
@@ -115,6 +116,7 @@ try{
 };
 
   const [mode, setMode] = useState<"video" | "manual">("video");
+  console.log(API_URL)
   return (
   <div className="max-w-3xl space-y-8">
     <div>
@@ -152,30 +154,42 @@ try{
               : "Up to 500 MB"}
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={mode === "video" ? "video/*" : ".pdf"}
-            className="hidden"
-         onChange={(e) => {
-  if (!e.target.files?.length) return;
+         <input
+  ref={fileInputRef}
+  type="file"
+  accept="video/*"
+  className="hidden"
+  onChange={(e) => {
+    const selectedFile = e.target.files?.[0];
 
-  const selectedFile = e.target.files[0];
-  setFile(selectedFile);
+    console.log("FILE INPUT CHANGED:", selectedFile);
 
-  const video = document.createElement("video");
-  video.preload = "metadata";
+    if (!selectedFile) {
+      console.log("NO FILE SELECTED");
+      return;
+    }
 
-  video.onloadedmetadata = () => {
-    URL.revokeObjectURL(video.src);
+    setFile(selectedFile);
 
-    console.log("Duration:", video.duration); // seconds
-    setDuration(Math.round(video.duration));
-  };
+    console.log("FILE STATE SET:", selectedFile);
 
-  video.src = URL.createObjectURL(selectedFile);
-}}
-          />
+    const video = document.createElement("video");
+    video.preload = "metadata";
+
+    video.onloadedmetadata = () => {
+      console.log("Duration:", video.duration);
+      URL.revokeObjectURL(video.src);
+      setDuration(Math.round(video.duration));
+    };
+
+    video.onerror = () => {
+      console.error("Could not read video metadata");
+      URL.revokeObjectURL(video.src);
+    };
+
+    video.src = URL.createObjectURL(selectedFile);
+  }}
+/>
 
           <Button
             type="button"
