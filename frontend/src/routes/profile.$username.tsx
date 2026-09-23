@@ -107,37 +107,50 @@ const [profile, setProfile] = useState<Profile>(mockProfile);
   const isCommercial =
     profile.accountType === "business" || profile.accountType === "sponsor";
 
-  const tabs = [
+  const tabs = [ 
     { id: "posts", label: "Posts" },
     { id: "videos", label: "Videos" },
     ...(isMechanicOrBusiness ? [{ id: "reviews", label: "Reviews" }] : []),
     { id: "about", label: "About" },
-    ...(isCommercial ? [{ id: "ads", label: "Ads" }] : []),
+    ...(isCommercial ? [{ id: "ads", label: "Ads" }] : []), 
   ];
   const [tab, setTab] = useState("posts");
 
-  useEffect(() => {
+ useEffect(() => {
   async function loadProfile() {
-    const res = await fetch(`${API_URL}/me`, {
-      credentials: "include",
-    });
+    try {
+      const res = await fetch(`${API_URL}/me`, {
+        credentials: "include",
+      });
 
-    if (!res.ok) return;
+      if (!res.ok) return;
 
-    const me = await res.json();
+      const me = await res.json();
 
-    if (me.firstname.toLowerCase() !== me.firstname.toLowerCase()) {
-      return;
+      const meUsername =
+        `${me.firstname}${me.lastname}`.toLowerCase();
+
+      const currentUsername = username.toLowerCase();
+
+      if (meUsername !== currentUsername) {
+        return;
+      }
+
+      setIsOwner(true);
+
+      setProfile({
+        ...mockProfile,
+        username: meUsername,
+        displayName: `${me.firstname} ${me.lastname}`,
+        roleLabel: me.role,
+        shopName: me.shopname,
+        bio: me.aboutme ?? "",
+        location: me.location ?? "",
+        website: me.website ?? "",
+      });
+    } catch (error) {
+      console.error("Failed to load profile:", error);
     }
-
-    setProfile({
-      ...mockProfile,
-
-      username: `${me.firstname.toLowerCase()}${me.lastname.toLowerCase()}`,
-      displayName: `${me.firstname} ${me.lastname}`,
-      roleLabel: me.role,
-      shopName: me.shopname,
-    });
   }
 
   loadProfile();
