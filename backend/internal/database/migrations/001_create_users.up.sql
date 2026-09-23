@@ -15,6 +15,10 @@ CREATE TABLE users (
 
     shopName TEXT,
 
+    location TEXT,
+
+    website TEXT,
+
     role TEXT NOT NULL DEFAULT 'customer',
 
     createdat DATETIME DEFAULT CURRENT_TIMESTAMP
