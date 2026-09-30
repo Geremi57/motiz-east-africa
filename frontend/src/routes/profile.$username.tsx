@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +57,7 @@ import {
   type ProfileComment,
   type ProfilePost,
 } from "@/lib/profile-data";
+import { API_URL } from "../lib/api";
 
 export const Route = createFileRoute("/profile/$username")({
   head: ({ params }) => {
@@ -88,7 +89,12 @@ const nf = (n: number) =>
 
 function ProfilePage() {
   const { username } = Route.useParams();
-  const profile = getProfile(username);
+
+ 
+
+const mockProfile = getProfile(username);
+
+const [profile, setProfile] = useState<Profile>(mockProfile);
 
   // Demo affordance: flip to render the owner view of the same layout.
   const [isOwner, setIsOwner] = useState(false);
@@ -101,14 +107,54 @@ function ProfilePage() {
   const isCommercial =
     profile.accountType === "business" || profile.accountType === "sponsor";
 
-  const tabs = [
+  const tabs = [ 
     { id: "posts", label: "Posts" },
     { id: "videos", label: "Videos" },
     ...(isMechanicOrBusiness ? [{ id: "reviews", label: "Reviews" }] : []),
     { id: "about", label: "About" },
-    ...(isCommercial ? [{ id: "ads", label: "Ads" }] : []),
+    ...(isCommercial ? [{ id: "ads", label: "Ads" }] : []), 
   ];
   const [tab, setTab] = useState("posts");
+
+ useEffect(() => {
+  async function loadProfile() {
+    try {
+      const res = await fetch(`${API_URL}/me`, {
+        credentials: "include",
+      });
+
+      if (!res.ok) return;
+
+      const me = await res.json();
+
+      const meUsername =
+        `${me.firstname}${me.lastname}`.toLowerCase();
+
+      const currentUsername = username.toLowerCase();
+
+      if (meUsername !== currentUsername) {
+        return;
+      }
+
+      setIsOwner(true);
+
+      setProfile({
+        ...mockProfile,
+        username: meUsername,
+        displayName: `${me.firstname} ${me.lastname}`,
+        roleLabel: me.role,
+        shopName: me.shopname,
+        bio: me.aboutme ?? "",
+        location: me.location ?? "",
+        website: me.website ?? "",
+      });
+    } catch (error) {
+      console.error("Failed to load profile:", error);
+    }
+  }
+
+  loadProfile();
+}, [username]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
