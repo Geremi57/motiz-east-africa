@@ -14,6 +14,7 @@ import { API_URL } from "@/lib/api";
 
 const searchSchema = z.object({
   mode: z.enum(["signin", "signup"]).catch("signin"),
+  redirect: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -33,7 +34,8 @@ const roles: { id: Role; label: string; desc: string; icon: typeof User }[] = [
 ];
 
 function AuthPage() {
-  const { mode } = Route.useSearch();
+  const { mode, redirect } = Route.useSearch();
+  const afterAuth = redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard";
   const isSignup = mode === "signup";
 const { refreshUser } = useAuth();
   const [error, setError] = useState("");
@@ -87,7 +89,7 @@ const { refreshUser } = useAuth();
 
 await refreshUser()
 
-navigate({ to: "/dashboard" });
+navigate({ href: afterAuth });
       // setIsLoading(false);
   
 };
@@ -125,7 +127,7 @@ const login = async () => {
 }
 await refreshUser()
 
-navigate({ to: "/dashboard" });
+navigate({ href: afterAuth });
       // setIsLoading(false);
   
 };
