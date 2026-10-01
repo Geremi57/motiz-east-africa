@@ -4,8 +4,10 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"ignition/internal/auth"
+	"ignition/internal/database"
 	"io"
 	"net/http"
 	"os"
@@ -254,11 +256,33 @@ func (h *Handler) CreatePostWithImages(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	var groupID *int
+	if raw := strings.TrimSpace(r.FormValue("group_id")); raw != "" {
+		id, convErr := strconv.Atoi(raw)
+		if convErr != nil {
+			for _, path := range savedFiles {
+				_ = os.Remove(path)
+			}
+			http.Error(w, "invalid group id", http.StatusBadRequest)
+			return
+		}
+		groupID = &id
+	}
+
 	post, err := h.service.CreatePostWithImages(
 		userID,
 		content,
 		images,
+		groupID,
 	)
+
+	if errors.Is(err, ErrNotGroupMember) {
+		for _, path := range savedFiles {
+			_ = os.Remove(path)
+		}
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
 
 	if err != nil {
 		for _, path := range savedFiles {
@@ -435,4 +459,37 @@ func (h *Handler) UnlikeComment(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{
 		"message": "comment unliked",
 	})
+}
+
+
+// GET /groups/{id}/posts
+func (h *Handler) GetGroupPosts(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	groupID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	// Signed-out visitors can still read public groups.
+	userID, _ := auth.GetUserID(r)
+
+	var visibility string
+	if err := database.DB.QueryRow(`SELECT visibility FROM groups WHERE id = ?`, groupID).Scan(&visibility); err != nil {
+		http.Error(w, "group not found", http.StatusNotFound)
+		return
+	}
+
+	posts, err := h.service.GetGroupPosts(userID, groupID, visibility == "private")
+	if errors.Is(err, ErrNotGroupMember) {
+		http.Error(w, err.Error(), http.StatusForbidden)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(posts)
 }

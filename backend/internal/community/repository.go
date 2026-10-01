@@ -19,9 +19,9 @@ func NewRepository(db *sql.DB) *Repository {
 
 func (r *Repository) CreatePost(post *Post) error {
 	result, err := r.db.Exec(`
-		INSERT INTO posts (user_id, content)
-		VALUES (?, ?)
-	`, post.UserID, post.Content)
+		INSERT INTO posts (user_id, content, group_id)
+		VALUES (?, ?, ?)
+	`, post.UserID, post.Content, post.GroupID)
 
 	if err != nil {
 		return err
@@ -36,81 +36,83 @@ func (r *Repository) CreatePost(post *Post) error {
 
 	return nil
 }
+// postSelect is shared by the main feed and group feeds. Posts that belong to a
+// private group are only visible to members of that group.
+const postSelect = `
+	SELECT
+		p.id,
+		p.user_id,
+		p.content,
+		p.created_at,
+		COUNT(DISTINCT pl.user_id) AS likes,
+		EXISTS (
+			SELECT 1 FROM post_likes my_like
+			WHERE my_like.post_id = p.id AND my_like.user_id = ?
+		) AS liked,
+		u.id,
+		u.firstname,
+		u.lastname,
+		u.role,
+		u.avatar,
+		u.shopname,
+		p.group_id,
+		g.name
+	FROM posts p
+	JOIN users u ON u.id = p.user_id
+	LEFT JOIN groups g ON g.id = p.group_id
+	LEFT JOIN post_likes pl ON p.id = pl.post_id
+	WHERE (
+		p.group_id IS NULL
+		OR g.visibility = 'public'
+		OR EXISTS (
+			SELECT 1 FROM group_members gm
+			WHERE gm.group_id = p.group_id AND gm.user_id = ?
+		)
+	)
+`
+
+const postGroupBy = `
+	GROUP BY p.id, p.user_id, p.content, p.created_at,
+		u.id, u.firstname, u.lastname, u.role, u.avatar, u.shopname,
+		p.group_id, g.name
+	ORDER BY p.created_at DESC
+`
+
 func (r *Repository) GetPosts(userID int) ([]Post, error) {
-	rows, err := r.db.Query(`
-		SELECT
-			p.id,
-			p.user_id,
-			p.content,
-			p.created_at,
+	return r.queryPosts(postSelect+postGroupBy, userID, userID)
+}
 
-			COUNT(DISTINCT pl.user_id) AS likes,
+func (r *Repository) GetGroupPosts(userID, groupID int) ([]Post, error) {
+	return r.queryPosts(postSelect+" AND p.group_id = ? "+postGroupBy, userID, userID, groupID)
+}
 
-			EXISTS (
-				SELECT 1
-				FROM post_likes my_like
-				WHERE my_like.post_id = p.id
-				AND my_like.user_id = ?
-			) AS liked,
+// IsGroupMember reports whether the user belongs to the group.
+func (r *Repository) IsGroupMember(groupID, userID int) (bool, error) {
+	var ok bool
+	err := r.db.QueryRow(`
+		SELECT EXISTS (SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?)
+	`, groupID, userID).Scan(&ok)
+	return ok, err
+}
 
-			u.id,
-			u.firstname,
-			u.lastname,
-			u.role,
-			u.avatar,
-			u.shopname
-
-		FROM posts p
-
-		JOIN users u
-			ON u.id = p.user_id
-
-		LEFT JOIN post_likes pl
-			ON p.id = pl.post_id
-
-		GROUP BY
-			p.id,
-			p.user_id,
-			p.content,
-			p.created_at,
-			u.id,
-			u.firstname,
-			u.lastname,
-			u.role,
-			u.avatar,
-			u.shopname
-
-		ORDER BY p.created_at DESC
-	`, userID)
-
+func (r *Repository) queryPosts(query string, args ...any) ([]Post, error) {
+	rows, err := r.db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
-
 	defer rows.Close()
 
-	var posts []Post
+	posts := []Post{}
 
 	for rows.Next() {
 		var p Post
-
-		err := rows.Scan(
-			&p.ID,
-			&p.UserID,
-			&p.Content,
-			&p.CreatedAt,
-			&p.Likes,
-			&p.Liked,
-
-			&p.User.ID,
-			&p.User.FirstName,
-			&p.User.LastName,
-			&p.User.Role,
-			&p.User.Avatar,
-			&p.User.ShopName,
-		)
-
-		if err != nil {
+		if err := rows.Scan(
+			&p.ID, &p.UserID, &p.Content, &p.CreatedAt,
+			&p.Likes, &p.Liked,
+			&p.User.ID, &p.User.FirstName, &p.User.LastName,
+			&p.User.Role, &p.User.Avatar, &p.User.ShopName,
+			&p.GroupID, &p.GroupName,
+		); err != nil {
 			return nil, err
 		}
 
@@ -118,17 +120,11 @@ func (r *Repository) GetPosts(userID int) ([]Post, error) {
 		if err != nil {
 			return nil, err
 		}
-
 		p.Images = images
-
 		posts = append(posts, p)
 	}
 
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return posts, nil
+	return posts, rows.Err()
 }
 
 

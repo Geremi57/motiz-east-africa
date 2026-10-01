@@ -16,6 +16,9 @@ type Post struct {
 	Liked bool `json:"liked"`
 	User   User    `json:"user"`
 	Images []Image `json:"images"`
+
+	GroupID   *int    `json:"group_id"`
+	GroupName *string `json:"group_name"`
 }
 
 type User struct {
