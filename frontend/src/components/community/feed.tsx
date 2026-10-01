@@ -78,6 +78,8 @@ export type Post = {
   liked: boolean;
   user: User;
   images: Image[];
+  group_id?: number | null;
+  group_name?: string | null;
 }
 
 
@@ -397,6 +399,19 @@ loadComments()
             >
             {post.user?.firstName} {post.user?.lastName}
             </Link>
+            {post.group_id && post.group_name && (
+              <>
+                <span className="text-muted-foreground" aria-hidden>▸</span>
+                <Link
+                  to="/groups/$groupId"
+                  params={{ groupId: String(post.group_id) }}
+                  className="truncate text-sm font-semibold text-primary hover:underline"
+                >
+                  {post.group_name}
+                </Link>
+              </>
+            )}
+
 
             {/* {post.verified && (
               <BadgeCheck className="h-4 w-4 text-primary shrink-0" />
