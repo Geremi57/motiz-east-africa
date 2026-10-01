@@ -173,13 +173,9 @@ function Hero() {
         <span className="absolute bottom-0 left-0 h-6 w-6 border-b border-l border-primary/50" />
         <span className="absolute bottom-0 right-0 h-6 w-6 border-b border-r border-primary/50" />
 
-        <div className="absolute left-8 top-1 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-          MTZ-EA / 01°17′S 36°49′E
-        </div>
 
-        <div className="absolute right-8 top-1 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-          Nairobi · Kampala · Dar · Kigali
-        </div>
+
+        
       </div>
 
       {/* Hero content */}
@@ -239,14 +235,7 @@ function Hero() {
         </div>
       </div>
 
-      <div
-        aria-hidden
-        className="hero-in absolute bottom-28 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground md:flex"
-        style={{ animationDelay: "1200ms" }}
-      >
-        Scroll
-        <ChevronDown className="h-4 w-4 animate-bounce text-primary" />
-      </div>
+      
     </section>
   );
 }
