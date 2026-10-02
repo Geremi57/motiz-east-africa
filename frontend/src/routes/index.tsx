@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "MotiZ East Africa — The Home of Car Culture",
+        title: "MotiZ East Africa  The Home of Car Culture",
       },
       {
         name: "description",
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "MotiZ East Africa — The Home of Car Culture",
+        content: "MotiZ East Africa The Home of Car Culture",
       },
       {
         property: "og:description",
@@ -220,7 +220,7 @@ function Hero() {
             >
               <Users className="h-5 w-5" />
               Join MotiZ
-              <ArrowRight className="cta-arrow h-5 w-5" />
+              {/* <ArrowRight className="cta-arrow h-5 w-5" /> */}
             </AuthLink>
 
             <AuthLink
@@ -384,7 +384,7 @@ function Journey() {
 
             <p className="mt-6 max-w-md text-muted-foreground md:text-lg">
               MotiZ is a place to discover what people are driving, building,
-              filming and talking about — and to add your own voice to it.
+              filming and talking about and to add your own voice to it.
             </p>
           </ScrollReveal>
 
@@ -511,7 +511,7 @@ opinions, photos, videos and everything in between.
             <AuthLink to="/community" className={primaryBtn}>
               <Users className="h-5 w-5" />
               Enter MotiZ
-              <ArrowRight className="cta-arrow h-5 w-5" />
+              {/* <ArrowRight className="cta-arrow h-5 w-5" /> */}
             </AuthLink>
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
