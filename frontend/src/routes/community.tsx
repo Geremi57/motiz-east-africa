@@ -31,9 +31,11 @@ import {
   Tag,
   SmileIcon,
   Send,
+  Users,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatTime";
+import { CATEGORIES, CreatePost, PostCard, SidebarBlock, type Post } from "@/components/community/feed";
 
 
 export const Route = createFileRoute("/community")({
@@ -210,6 +212,11 @@ async function submitPost(images: File[]) {
 
         {/* SIDEBAR */}
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+          <SidebarBlock icon={<Users className="h-4 w-4" />} title="Groups">
+            <p className="text-sm text-muted-foreground">Find your crew — city scenes, marques, 4x4 and builds.</p>
+            <Link to="/groups" className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline">Explore groups →</Link>
+          </SidebarBlock>
+
           <SidebarBlock icon={<TrendingUp className="h-4 w-4" />} title="Trending discussions">
             <ul className="space-y-3">
               {/* {TRENDING.map((t) => (

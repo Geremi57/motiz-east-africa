@@ -19,6 +19,7 @@ const nav = [
   { to: "/browse", label: "Tutorials" },
   { to: "/manuals", label: "Manuals" },
   { to: "/community", label: "Community" },
+  { to: "/groups", label: "Groups" },
   { to: "/pricing", label: "Pricing" },
 ];
 
