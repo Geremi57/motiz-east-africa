@@ -123,7 +123,7 @@ export function SectionLabel({ index, children, className }: { index: string; ch
   return (
     <div className={cn("flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-primary", className)}>
       <span className="text-muted-foreground">{index}</span>
-      <span className="h-px w-8 bg-primary/60" />
+      {/* <span className="h-px w-8 bg-primary/60" /> */}
       <span>{children}</span>
     </div>
   );
