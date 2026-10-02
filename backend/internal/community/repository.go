@@ -2,9 +2,9 @@ package community
 
 import (
 	"database/sql"
-	"fmt"
+	// "fmt"
 	"ignition/internal/database"
-	"strconv"
+	// "strconv"
 )
 
 type Repository struct {
@@ -329,14 +329,13 @@ ORDER BY c.created_at ASC
 		comments = append(comments, c)
 	}
 
-	for _, c := range comments {
-		parent := "nil"
-		if c.ParentCommentID != nil {
-			parent = strconv.Itoa(*c.ParentCommentID)
-		}
+	// for _, c := range comments {
+	// 	parent := "nil"
+	// 	if c.ParentCommentID != nil {
+	// 		parent = strconv.Itoa(*c.ParentCommentID)
+	// 	}
 
-		fmt.Printf("Comment %d -> Parent %s\n", c.ID, parent)
-	}
+	// }
 
 	return comments, nil
 }
