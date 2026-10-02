@@ -31,10 +31,38 @@ import {
   Tag,
   SmileIcon,
   Send,
+  Users,
 } from "lucide-react";
 import { API_URL } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatTime";
+// import { CATEGORIES, type Post } from "@/components/community/feed";
 
+
+type Post = {
+  id: string | number;
+  content?: string;
+  images?: string[];
+  createdAt?: string;
+  created_at?: string;
+  user?: {
+    id?: string | number;
+    username?: string;
+    displayName?: string;
+    avatar?: string;
+  };
+  [key: string]: any;
+};
+
+const CATEGORIES = [
+  "All",
+  "General",
+  "Cars",
+  "Builds",
+  "Repairs",
+  "Maintenance",
+  "Events",
+  "Marketplace",
+];
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -57,79 +85,6 @@ export const Route = createFileRoute("/community")({
   }),
   component: Community,
 });
-
-// ---------- Types ----------
-type Role =
-  | "Verified Mechanic"
-  | "Driver"
-  | "Dealership"
-  | "Auto Parts Seller"
-  | "Vehicle Owner";
-type User = {
-  id: number;
-  firstName: string;
-  lastName: string;
-  role: string;
-  avatar?: string;
-}
-
-type Image = {
-  id: number;
-  file_path: string;
-  mime_type: string;
-}
-
-type Comment = {
-  id: number;
-  post_id: number;
-  parent_comment_id?: number | null;
-  user_id: number;
-  content: string;
-  created_at: string;
-  likes: number;
-  user: User;
-  replies: Comment[];
-  images?: Image[];
-}
-
-type Post = {
-  id: number;
-  user_id: number;
-  content: string;
-  created_at: string;
-  likes: number;
-  comments: number;
-  liked: boolean;
-  user: User;
-  images: Image[];
-}
-
-
-
-// // ---------- Mock data ----------
-const CATEGORIES = [
-  "All",
-  "Repairs",
-  "Maintenance",
-  "Questions",
-  "Spare Parts",
-  "Projects",
-  "Showroom",
-  "Tips",
-  "Deals",
-  "Events",
-];
-
-// Handle used to link a community identity to their profile page.
-const userHandle = (u?: { firstName?: string; lastName?: string }) =>
-  `${u?.firstName ?? ""}${u?.lastName ?? ""}`.toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
-
-
-// const avatar = (seed: string) =>
-//   `https://i.pravatar.cc/120?u=${encodeURIComponent(seed)}`;
-// const img = (id: string, w = 900) =>
-//   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
-
 
 // ---------- Page ----------
 function Community() {
@@ -283,6 +238,11 @@ async function submitPost(images: File[]) {
 
         {/* SIDEBAR */}
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+          <SidebarBlock icon={<Users className="h-4 w-4" />} title="Groups">
+            <p className="text-sm text-muted-foreground">Find your crew — city scenes, marques, 4x4 and builds.</p>
+            <Link to="/groups" className="mt-3 inline-flex text-sm font-semibold text-primary hover:underline">Explore groups →</Link>
+          </SidebarBlock>
+
           <SidebarBlock icon={<TrendingUp className="h-4 w-4" />} title="Trending discussions">
             <ul className="space-y-3">
               {/* {TRENDING.map((t) => (
@@ -372,7 +332,13 @@ async function submitPost(images: File[]) {
       <SiteFooter />
     </div>
   );
+
 }
+// console.log(API_URL)
+
+
+// console.log(User.firstName)
+
 
 function CreatePost({
   value,
