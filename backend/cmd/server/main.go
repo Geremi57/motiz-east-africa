@@ -5,6 +5,7 @@ import (
 	"ignition/internal/auth"
 	"ignition/internal/community"
 	"ignition/internal/database"
+	"ignition/internal/groups"
 	"ignition/internal/likes"
 	"ignition/internal/reviews"
 	"ignition/internal/tutorials"
@@ -138,6 +139,23 @@ func main() {
 
 	mux.HandleFunc("POST /comments/{id}/like", communityHandler.LikeComment)
 	mux.HandleFunc("DELETE /comments/{id}/like", communityHandler.UnlikeComment)
+
+	mux.HandleFunc("GET /groups/{id}/posts", communityHandler.GetGroupPosts)
+
+	groupRepo := groups.NewRepository(database.DB)
+	groupService := groups.NewService(groupRepo)
+	groupHandler := groups.NewHandler(groupService)
+
+	mux.HandleFunc("GET /groups", groupHandler.List)
+	mux.HandleFunc("POST /groups", groupHandler.Create)
+	mux.HandleFunc("GET /groups/{id}", groupHandler.Get)
+	mux.HandleFunc("PATCH /groups/{id}", groupHandler.Update)
+	mux.HandleFunc("DELETE /groups/{id}", groupHandler.Delete)
+	mux.HandleFunc("POST /groups/{id}/join", groupHandler.Join)
+	mux.HandleFunc("DELETE /groups/{id}/join", groupHandler.Leave)
+	mux.HandleFunc("GET /groups/{id}/members", groupHandler.Members)
+	mux.HandleFunc("DELETE /groups/{id}/members/{userId}", groupHandler.RemoveMember)
+	mux.HandleFunc("PATCH /groups/{id}/members/{userId}", groupHandler.SetRole)
 
 	port := os.Getenv("PORT")
 	if port == "" {

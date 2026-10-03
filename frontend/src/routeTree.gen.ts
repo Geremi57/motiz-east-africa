@@ -9,54 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as ManualsRouteImport } from './routes/manuals'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as CommunityRouteImport } from './routes/community'
-import { Route as BrowseRouteImport } from './routes/browse'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BrowseRouteImport } from './routes/browse'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ManualsRouteImport } from './routes/manuals'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
-import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
-import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
-import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
-import { Route as DashboardUploadRouteImport } from './routes/dashboard.upload'
-import { Route as DashboardReviewsRouteImport } from './routes/dashboard.reviews'
-import { Route as DashboardLibraryRouteImport } from './routes/dashboard.library'
-import { Route as DashboardEarningsRouteImport } from './routes/dashboard.earnings'
-import { Route as DashboardContentRouteImport } from './routes/dashboard.content'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
+import { Route as DashboardContentRouteImport } from './routes/dashboard.content'
+import { Route as DashboardEarningsRouteImport } from './routes/dashboard.earnings'
+import { Route as DashboardLibraryRouteImport } from './routes/dashboard.library'
+import { Route as DashboardReviewsRouteImport } from './routes/dashboard.reviews'
+import { Route as DashboardUploadRouteImport } from './routes/dashboard.upload'
+import { Route as GroupsIndexRouteImport } from './routes/groups.index'
+import { Route as GroupsGroupIdRouteImport } from './routes/groups.$groupId'
+import { Route as GroupsNewRouteImport } from './routes/groups.new'
+import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
+import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
 import { Route as AdminTutorialsIdRouteImport } from './routes/admin/tutorials.$id'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManualsRoute = ManualsRouteImport.update({
-  id: '/manuals',
-  path: '/manuals',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunityRoute = CommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BrowseRoute = BrowseRouteImport.update({
-  id: '/browse',
-  path: '/browse',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -64,9 +42,34 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const BrowseRoute = BrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManualsRoute = ManualsRouteImport.update({
+  id: '/manuals',
+  path: '/manuals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -74,39 +77,9 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
-const TutorialsIdRoute = TutorialsIdRouteImport.update({
-  id: '/tutorials/$id',
-  path: '/tutorials/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
-  id: '/profile/$username',
-  path: '/profile/$username',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManualsIdRoute = ManualsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ManualsRoute,
-} as any)
-const DashboardUploadRoute = DashboardUploadRouteImport.update({
-  id: '/upload',
-  path: '/upload',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardReviewsRoute = DashboardReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardLibraryRoute = DashboardLibraryRouteImport.update({
-  id: '/library',
-  path: '/library',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardEarningsRoute = DashboardEarningsRouteImport.update({
-  id: '/earnings',
-  path: '/earnings',
+const DashboardAdminRoute = DashboardAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardContentRoute = DashboardContentRouteImport.update({
@@ -114,10 +87,55 @@ const DashboardContentRoute = DashboardContentRouteImport.update({
   path: '/content',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardAdminRoute = DashboardAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const DashboardEarningsRoute = DashboardEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
   getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardLibraryRoute = DashboardLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardReviewsRoute = DashboardReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardUploadRoute = DashboardUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsNewRoute = GroupsNewRouteImport.update({
+  id: '/groups/new',
+  path: '/groups/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManualsIdRoute = ManualsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ManualsRoute,
+} as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorialsIdRoute = TutorialsIdRouteImport.update({
+  id: '/tutorials/$id',
+  path: '/tutorials/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminTutorialsIdRoute = AdminTutorialsIdRouteImport.update({
   id: '/admin/tutorials/$id',
@@ -140,10 +158,13 @@ export interface FileRoutesByFullPath {
   '/dashboard/library': typeof DashboardLibraryRoute
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/groups/': typeof GroupsIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesByTo {
@@ -160,10 +181,13 @@ export interface FileRoutesByTo {
   '/dashboard/library': typeof DashboardLibraryRoute
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/groups': typeof GroupsIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesById {
@@ -182,10 +206,13 @@ export interface FileRoutesById {
   '/dashboard/library': typeof DashboardLibraryRoute
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/groups/': typeof GroupsIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRouteTypes {
@@ -205,10 +232,13 @@ export interface FileRouteTypes {
     | '/dashboard/library'
     | '/dashboard/reviews'
     | '/dashboard/upload'
+    | '/groups/$groupId'
+    | '/groups/new'
     | '/manuals/$id'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
+    | '/groups/'
     | '/admin/tutorials/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -225,10 +255,13 @@ export interface FileRouteTypes {
     | '/dashboard/library'
     | '/dashboard/reviews'
     | '/dashboard/upload'
+    | '/groups/$groupId'
+    | '/groups/new'
     | '/manuals/$id'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard'
+    | '/groups'
     | '/admin/tutorials/$id'
   id:
     | '__root__'
@@ -246,10 +279,13 @@ export interface FileRouteTypes {
     | '/dashboard/library'
     | '/dashboard/reviews'
     | '/dashboard/upload'
+    | '/groups/$groupId'
+    | '/groups/new'
     | '/manuals/$id'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
+    | '/groups/'
     | '/admin/tutorials/$id'
   fileRoutesById: FileRoutesById
 }
@@ -262,53 +298,21 @@ export interface RootRouteChildren {
   ManualsRoute: typeof ManualsRouteWithChildren
   PricingRoute: typeof PricingRoute
   SettingsRoute: typeof SettingsRoute
+  GroupsGroupIdRoute: typeof GroupsGroupIdRoute
+  GroupsNewRoute: typeof GroupsNewRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
   TutorialsIdRoute: typeof TutorialsIdRoute
+  GroupsIndexRoute: typeof GroupsIndexRoute
   AdminTutorialsIdRoute: typeof AdminTutorialsIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manuals': {
-      id: '/manuals'
-      path: '/manuals'
-      fullPath: '/manuals'
-      preLoaderRoute: typeof ManualsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/community': {
-      id: '/community'
-      path: '/community'
-      fullPath: '/community'
-      preLoaderRoute: typeof CommunityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/browse': {
-      id: '/browse'
-      path: '/browse'
-      fullPath: '/browse'
-      preLoaderRoute: typeof BrowseRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -318,11 +322,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/browse': {
+      id: '/browse'
+      path: '/browse'
+      fullPath: '/browse'
+      preLoaderRoute: typeof BrowseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuals': {
+      id: '/manuals'
+      path: '/manuals'
+      fullPath: '/manuals'
+      preLoaderRoute: typeof ManualsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -332,53 +371,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/tutorials/$id': {
-      id: '/tutorials/$id'
-      path: '/tutorials/$id'
-      fullPath: '/tutorials/$id'
-      preLoaderRoute: typeof TutorialsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile/$username': {
-      id: '/profile/$username'
-      path: '/profile/$username'
-      fullPath: '/profile/$username'
-      preLoaderRoute: typeof ProfileUsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manuals/$id': {
-      id: '/manuals/$id'
-      path: '/$id'
-      fullPath: '/manuals/$id'
-      preLoaderRoute: typeof ManualsIdRouteImport
-      parentRoute: typeof ManualsRoute
-    }
-    '/dashboard/upload': {
-      id: '/dashboard/upload'
-      path: '/upload'
-      fullPath: '/dashboard/upload'
-      preLoaderRoute: typeof DashboardUploadRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/reviews': {
-      id: '/dashboard/reviews'
-      path: '/reviews'
-      fullPath: '/dashboard/reviews'
-      preLoaderRoute: typeof DashboardReviewsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/library': {
-      id: '/dashboard/library'
-      path: '/library'
-      fullPath: '/dashboard/library'
-      preLoaderRoute: typeof DashboardLibraryRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/earnings': {
-      id: '/dashboard/earnings'
-      path: '/earnings'
-      fullPath: '/dashboard/earnings'
-      preLoaderRoute: typeof DashboardEarningsRouteImport
+    '/dashboard/admin': {
+      id: '/dashboard/admin'
+      path: '/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof DashboardAdminRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/content': {
@@ -388,12 +385,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardContentRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/admin': {
-      id: '/dashboard/admin'
-      path: '/admin'
-      fullPath: '/dashboard/admin'
-      preLoaderRoute: typeof DashboardAdminRouteImport
+    '/dashboard/earnings': {
+      id: '/dashboard/earnings'
+      path: '/earnings'
+      fullPath: '/dashboard/earnings'
+      preLoaderRoute: typeof DashboardEarningsRouteImport
       parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/library': {
+      id: '/dashboard/library'
+      path: '/library'
+      fullPath: '/dashboard/library'
+      preLoaderRoute: typeof DashboardLibraryRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/reviews': {
+      id: '/dashboard/reviews'
+      path: '/reviews'
+      fullPath: '/dashboard/reviews'
+      preLoaderRoute: typeof DashboardReviewsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/upload': {
+      id: '/dashboard/upload'
+      path: '/upload'
+      fullPath: '/dashboard/upload'
+      preLoaderRoute: typeof DashboardUploadRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/groups/': {
+      id: '/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/$groupId': {
+      id: '/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof GroupsGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/new': {
+      id: '/groups/new'
+      path: '/groups/new'
+      fullPath: '/groups/new'
+      preLoaderRoute: typeof GroupsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuals/$id': {
+      id: '/manuals/$id'
+      path: '/$id'
+      fullPath: '/manuals/$id'
+      preLoaderRoute: typeof ManualsIdRouteImport
+      parentRoute: typeof ManualsRoute
+    }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutorials/$id': {
+      id: '/tutorials/$id'
+      path: '/tutorials/$id'
+      fullPath: '/tutorials/$id'
+      preLoaderRoute: typeof TutorialsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/tutorials/$id': {
       id: '/admin/tutorials/$id'
@@ -449,8 +509,11 @@ const rootRouteChildren: RootRouteChildren = {
   ManualsRoute: ManualsRouteWithChildren,
   PricingRoute: PricingRoute,
   SettingsRoute: SettingsRoute,
+  GroupsGroupIdRoute: GroupsGroupIdRoute,
+  GroupsNewRoute: GroupsNewRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   TutorialsIdRoute: TutorialsIdRoute,
+  GroupsIndexRoute: GroupsIndexRoute,
   AdminTutorialsIdRoute: AdminTutorialsIdRoute,
 }
 export const routeTree = rootRouteImport

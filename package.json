@@ -1,0 +1,10 @@
+{
+  "name": "motiz",
+  "private": true,
+  "workspaces": ["frontend"],
+  "scripts": {
+    "dev": "bun run --cwd frontend dev",
+    "build": "bun run --cwd frontend build",
+    "build:dev": "bun run --cwd frontend build:dev"
+  }
+}
