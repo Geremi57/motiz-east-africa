@@ -43,7 +43,7 @@ export const GROUP_CATEGORIES: { value: string; label: string; blurb: string }[]
 
 export const categoryLabel = (v: string) => GROUP_CATEGORIES.find((c) => c.value === v)?.label ?? v;
 
-export const uploadUrl = (p?: string | null) => (p ? `${API_URL}/uploads/${p}` : undefined);
+export const uploadUrl = (p?: string | null) => (p ? (/^https?:\/\//.test(p) ? p : `${API_URL}/uploads/${p}`) : undefined);
 
 /** Fallback cover so a group without one still looks intentional. */
 export const fallbackCover = (seed: number | string) => `https://picsum.photos/seed/motiz-group-${seed}/1200/500`;
