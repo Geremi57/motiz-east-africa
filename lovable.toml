@@ -1,5 +1,5 @@
 [run]
-dev = "bun run --cwd frontend dev"
-build = "bun run --cwd frontend build"
-"build:dev" = "bun run --cwd frontend build:dev"
-install = "bun install --cwd frontend"
+dev = "cd frontend && bun install && bunx vite dev"
+build = "cd frontend && bun install && bunx vite build"
+"build:dev" = "cd frontend && bun install && bunx vite build --mode development"
+install = "cd frontend && bun install"
