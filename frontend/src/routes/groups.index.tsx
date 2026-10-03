@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GroupCard } from "@/components/community/group-card";
 import { useAuth } from "@/lib/auth";
-import { api, GROUP_CATEGORIES, type Group } from "@/lib/groups";
+import { api, GROUP_CATEGORIES, type Group } from "@/lib/group";
 
 export const Route = createFileRoute("/groups/")({
   head: () => ({
@@ -105,7 +105,9 @@ function GroupsPage() {
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {groups.map((g) => <GroupCard key={g.id} group={g} />)}
+            {groups.map((g) => (
+  <GroupCard key={g.id} group={g} />
+))}
           </div>
         )}
       </main>
