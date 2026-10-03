@@ -1,0 +1,5 @@
+{
+  "extends": "./frontend/tsconfig.json",
+  "compilerOptions": { "paths": { "@/*": ["./frontend/src/*"] } },
+  "include": ["frontend/src/**/*.ts", "frontend/src/**/*.tsx"]
+}
