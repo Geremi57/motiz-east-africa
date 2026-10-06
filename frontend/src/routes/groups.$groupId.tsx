@@ -11,6 +11,8 @@ import { CreatePost, PostCard, SidebarBlock, userHandle, type Post } from "@/com
 import { useAuth } from "@/lib/auth";
 import { api, categoryLabel, compact, fallbackCover, uploadUrl, type Group, type GroupMember } from "@/lib/groups";
 import { API_URL } from "@/lib/api";
+import { getMockGroup, isMockGroupId } from "@/lib/mock-groups";
+import { MockGroupView } from "@/components/community/mock-group-view";
 
 export const Route = createFileRoute("/groups/$groupId")({
   head: () => ({
@@ -27,6 +29,12 @@ export const Route = createFileRoute("/groups/$groupId")({
 });
 
 function GroupPage() {
+  const { groupId } = Route.useParams();
+  const mock = isMockGroupId(groupId) ? getMockGroup(groupId) : undefined;
+  return mock ? <MockGroupView group={mock} /> : <RealGroupPage />;
+}
+
+function RealGroupPage() {
   const { groupId } = Route.useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
