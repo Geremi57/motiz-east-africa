@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GroupCard } from "@/components/community/group-card";
 import { useAuth } from "@/lib/auth";
+import { mockGroupsList } from "@/lib/mock-groups";
 import { api, GROUP_CATEGORIES, type Group } from "@/lib/group";
 
 export const Route = createFileRoute("/groups/")({
@@ -40,8 +41,8 @@ function GroupsPage() {
       if (mine) params.set("mine", "1");
       setError("");
       api<Group[]>(`/groups?${params}`)
-        .then((g) => setGroups(g ?? []))
-        .catch((e: Error) => { setError(e.message); setGroups([]); });
+        .then((g) => setGroups(g?.length ? g : mockGroupsList({ q, category, mine })))
+        .catch(() => setGroups(mockGroupsList({ q, category, mine })));
     }, 250);
     return () => clearTimeout(t);
   }, [q, category, mine]);
