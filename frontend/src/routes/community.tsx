@@ -37,33 +37,6 @@ import { API_URL } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatTime";
 import { CATEGORIES, CreatePost, PostCard, SidebarBlock, type Post } from "@/components/community/feed";
 
-
-type Post = {
-  id: string | number;
-  content?: string;
-  images?: string[];
-  createdAt?: string;
-  created_at?: string;
-  user?: {
-    id?: string | number;
-    username?: string;
-    displayName?: string;
-    avatar?: string;
-  };
-  [key: string]: any;
-};
-
-const CATEGORIES = [
-  "All",
-  "General",
-  "Cars",
-  "Builds",
-  "Repairs",
-  "Maintenance",
-  "Events",
-  "Marketplace",
-];
-
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
