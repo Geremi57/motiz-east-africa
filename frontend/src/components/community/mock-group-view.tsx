@@ -145,7 +145,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
                   {group.visibility === "private" && <span className="inline-flex items-center gap-1 text-muted-foreground"><Lock className="h-3 w-3" />Private</span>}
                 </div>
                 <h1 className="mt-1 font-display text-4xl leading-none sm:text-6xl">{group.name}</h1>
-                <p className="mt-2 font-marker text-base text-primary/90 sm:text-lg">{group.tagline}</p>
+                <p className="mt-2 font-graffiti text-base text-primary/90 sm:text-lg">{group.tagline}</p>
               </div>
             </div>
 
@@ -194,7 +194,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
           {!canSee ? (
             <div className="panel rounded-xl p-10 text-center">
               <Lock className="mx-auto h-10 w-10 text-primary" />
-              <h2 className="mt-4 font-marker text-3xl">Members only</h2>
+              <h2 className="mt-4 font-graffiti text-3xl">Members only</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">This crew keeps its garage doors closed. Request to join and an admin will let you in.</p>
             </div>
           ) : tab === "posts" ? (
@@ -215,7 +215,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
               )}
               {posts.length === 0 ? (
                 <div className="panel rounded-xl p-10 text-center">
-                  <h2 className="font-marker text-3xl">Quiet garage</h2>
+                  <h2 className="font-graffiti text-3xl">Quiet garage</h2>
                   <p className="mt-2 text-sm text-muted-foreground">No posts yet. Start the first conversation.</p>
                 </div>
               ) : posts.map((p) => (
