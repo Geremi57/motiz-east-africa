@@ -64,7 +64,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
     role: user?.role ?? "Driver",
   }), [user]);
 
-  const role = group.my_role;
+  const role = user ? group.my_role : "";
   const isMember = !!role;
   const isMod = role === "owner" || role === "admin";
   const canSee = group.visibility === "public" || isMember;
