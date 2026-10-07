@@ -2,10 +2,11 @@
  * MOCK GROUPS DATA — frontend-only preview layer.
  *
  * Used while the real Groups API isn't available, so the Groups experience
- * can be previewed end to end. Nothing here is persisted. Remove this file
+ * can be previewed end to end. Demo activity is saved separately on-device. Remove this file
  * (and the `isMockGroupId` / `mockGroups*` call sites) once the API ships.
  */
 import type { Group, GroupMember } from "@/lib/groups";
+import { groupPhoto } from "@/lib/group-media";
 
 export type MockPerson = {
   id: number;
@@ -56,8 +57,7 @@ export const isMockGroupId = (id: number | string) => {
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const H = 60;
 const D = 24 * H;
-const photo = (tags: string, lock: number, w = 1200, h = 750) =>
-  `https://loremflickr.com/${w}/${h}/${tags}?lock=${lock}`;
+const photo = (tags: string, lock: number, _w = 1200, _h = 750) => groupPhoto(tags, lock);
 const face = (seed: string) => `https://i.pravatar.cc/160?u=motiz-${seed}`;
 
 // ---------- people ----------
@@ -327,7 +327,8 @@ export const MOCK_GROUP_POSTS: MockGroupPost[] = [
 
 // ---------- members ----------
 function membersFor(g: MockGroup): MockGroupMember[] {
-  const owner = everyone.find((p) => p.id === g.owner_id)!;
+  const owner = everyone.find((p) => p.id === g.owner_id);
+  if (!owner) return [];
   const rest = everyone.filter((p) => p.id !== owner.id);
   // rotate so each group has a different-looking member list
   const shift = g.id % rest.length;
