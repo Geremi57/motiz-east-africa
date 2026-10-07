@@ -6,5 +6,8 @@
     "dev": "bun run --cwd frontend dev",
     "build": "bun run --cwd frontend build",
     "build:dev": "bun run --cwd frontend build:dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.117.2"
   }
 }
