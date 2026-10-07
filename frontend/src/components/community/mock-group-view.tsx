@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -21,11 +21,14 @@ import {
   type MockGroup, type MockGroupComment, type MockGroupMember, type MockGroupPost, type MockPerson,
 } from "@/lib/mock-groups";
 
+import { GroupImage } from "./group-image";
+import { readGroupPreview, saveGroupPreview } from "@/lib/group-preview-storage";
+
 type Tab = "posts" | "members" | "about";
 const handle = (p: { firstName: string; lastName: string }) =>
   `${p.firstName}${p.lastName}`.toLowerCase().replace(/[^a-z0-9]/g, "") || "me";
 
-let localId = 1_000_000;
+const nextId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 
 function Person({ p, size = "h-9 w-9" }: { p: { firstName: string; lastName: string; avatar?: string | null }; size?: string }) {
   return (
@@ -54,11 +57,27 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
   const [posts, setPosts] = useState<MockGroupPost[]>(() => getMockGroupPosts(initial.id));
   const [members, setMembers] = useState<MockGroupMember[]>(() => getMockGroupMembers(initial.id));
   const [draft, setDraft] = useState("");
+  const [requested, setRequested] = useState(false);
+  const [readyAccount, setReadyAccount] = useState("");
+  const account = String(user?.id ?? "visitor");
+  useEffect(() => {
+    const saved = readGroupPreview(initial.id, account);
+    setGroup(saved?.group ?? initial);
+    setPosts(saved?.posts ?? getMockGroupPosts(initial.id));
+    setMembers(saved?.members ?? getMockGroupMembers(initial.id));
+    setRequested(saved?.requested ?? false);
+    setReadyAccount(account);
+  }, [initial, account]);
+  useEffect(() => {
+    if (readyAccount !== account) return;
+    try { saveGroupPreview(account, { group, posts, members, requested }); }
+    catch { toast.error("Device storage is full. These demo changes could not be saved."); }
+  }, [account, readyAccount, group, posts, members, requested]);
 
   const me: MockPerson = useMemo(() => ({
     id: Number(user?.id ?? 0) || 1,
-    firstName: user?.firstName ?? "You",
-    lastName: user?.lastName ?? "",
+    firstName: user?.firstname ?? "You",
+    lastName: "",
     avatar: (user as { avatar?: string } | null)?.avatar ?? "",
     location: "",
     role: user?.role ?? "Driver",
@@ -72,6 +91,11 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
   function toggleJoin() {
     if (!user) return navigate({ to: "/auth", search: { mode: "signin", redirect: `/groups/${group.id}` } as never });
     if (role === "owner") return toast.error("Owners can't leave their own group. Hand it over first.");
+    if (!isMember && group.visibility === "private") {
+      setRequested((r) => !r);
+      toast(requested ? "Join request cancelled" : "Join request saved for this demo");
+      return;
+    }
     if (isMember) {
       setGroup((g) => ({ ...g, my_role: "", member_count: g.member_count - 1 }));
       setMembers((m) => m.filter((x) => x.user_id !== me.id));
@@ -87,9 +111,9 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
   }
 
   function submitPost() {
-    if (!draft.trim()) return;
+    if (!draft.trim() || !isMember) return;
     setPosts((p) => [{
-      id: localId++, group_id: group.id, user: me, content: draft.trim(), images: [],
+      id: nextId(), group_id: group.id, user: me, content: draft.trim(), images: [],
       created_at: new Date().toISOString(), likes: 0, comments: [],
     }, ...p]);
     setGroup((g) => ({ ...g, post_count: g.post_count + 1 }));
@@ -98,6 +122,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
   }
 
   function memberAction(m: MockGroupMember, action: "remove" | "promote" | "demote") {
+    if (m.user_id === me.id || m.role === "owner" || !(role === "owner" || (role === "admin" && m.role === "member" && action === "remove"))) return;
     if (action === "remove") {
       setMembers((list) => list.filter((x) => x.user_id !== m.user_id));
       setGroup((g) => ({ ...g, member_count: g.member_count - 1 }));
@@ -123,20 +148,20 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
       {/* COVER */}
       <section className="relative">
         <div className="relative h-56 overflow-hidden sm:h-72 lg:h-[26rem]">
-          <img src={group.cover ?? ""} alt={`${group.name} cover`} className="h-full w-full object-cover" />
+          <GroupImage src={group.cover ?? ""} alt={`${group.name} cover`} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/10" />
           <Link to="/groups" className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/70 px-3 py-1.5 text-sm backdrop-blur hover:text-primary">
             <ArrowLeft className="h-4 w-4" /> All groups
           </Link>
           <div className="absolute right-4 top-4 rounded border border-primary/40 bg-background/70 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-primary backdrop-blur">
-            Preview data
+            Demo · saved on device
           </div>
         </div>
 
         <div className="relative mx-auto -mt-24 max-w-7xl px-4 sm:-mt-28">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="flex items-end gap-4">
-              <img src={group.avatar ?? ""} alt="" className="h-20 w-20 rounded-xl border-2 border-primary/60 object-cover shadow-lg sm:h-28 sm:w-28" />
+            <div className="flex min-w-0 items-end gap-4">
+              <GroupImage src={group.avatar ?? ""} alt="" className="h-20 w-20 shrink-0 rounded-xl border-2 border-primary/60 object-cover shadow-lg sm:h-28 sm:w-28" />
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-primary">
                   <span>{categoryLabel(group.category)}</span>
@@ -144,7 +169,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
                   <span className="inline-flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" />{group.location}</span>
                   {group.visibility === "private" && <span className="inline-flex items-center gap-1 text-muted-foreground"><Lock className="h-3 w-3" />Private</span>}
                 </div>
-                <h1 className="mt-1 font-display text-4xl leading-none sm:text-6xl">{group.name}</h1>
+                <h1 className="mt-1 break-words font-graffiti text-2xl leading-tight sm:text-4xl lg:text-5xl">{group.name}</h1>
                 <p className="mt-2 font-graffiti text-base text-primary/90 sm:text-lg">{group.tagline}</p>
               </div>
             </div>
@@ -154,7 +179,7 @@ export function MockGroupView({ group: initial }: { group: MockGroup }) {
               {role === "admin" && <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold text-primary"><Shield className="h-4 w-4" />Admin</span>}
               {role !== "owner" && (
                 <Button size="lg" variant={isMember ? "outline" : "default"} onClick={toggleJoin} className="min-w-36 transition-all">
-                  {isMember ? <><Check className="h-4 w-4" />Joined</> : group.visibility === "private" ? "Request to join" : "Join group"}
+                  {isMember ? <><Check className="h-4 w-4" />Leave group</> : group.visibility === "private" ? requested ? "Cancel request" : "Request to join" : "Join group"}
                 </Button>
               )}
             </div>
@@ -271,14 +296,15 @@ function GroupPost({ post, me, canComment, onChange, onDelete }: {
   const total = countAll(post.comments);
 
   function addComment(parentId: number | null, content: string) {
-    const c: MockGroupComment = { id: localId++, user: me, content, created_at: new Date().toISOString(), likes: 0, replies: [] };
+    if (!canComment) return;
+    const c: MockGroupComment = { id: nextId(), user: me, content, created_at: new Date().toISOString(), likes: 0, replies: [] };
     const insert = (list: MockGroupComment[]): MockGroupComment[] =>
       list.map((x) => (x.id === parentId ? { ...x, replies: [...x.replies, c] } : { ...x, replies: insert(x.replies) }));
     onChange({ ...post, comments: parentId === null ? [...post.comments, c] : insert(post.comments) });
   }
 
   return (
-    <article className="panel overflow-hidden rounded-xl">
+    <article id={`post-${post.id}`} className="panel scroll-mt-28 overflow-hidden rounded-xl">
       <header className="flex items-start gap-3 p-4">
         <Person p={post.user} size="h-10 w-10" />
         <div className="min-w-0 flex-1">
@@ -304,7 +330,7 @@ function GroupPost({ post, me, canComment, onChange, onDelete }: {
       {post.images.length > 0 && (
         <div className={`grid gap-0.5 ${post.images.length > 1 ? "grid-cols-2" : ""}`}>
           {post.images.map((src, i) => (
-            <img key={i} src={src} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
+            <GroupImage key={i} src={src} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
           ))}
         </div>
       )}
@@ -324,7 +350,7 @@ function GroupPost({ post, me, canComment, onChange, onDelete }: {
           {canComment ? (
             <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) { addComment(null, text.trim()); setText(""); } }} className="flex gap-2">
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a comment…" aria-label="Add a comment"
-                className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
               <Button type="submit" size="sm" disabled={!text.trim()}>Send</Button>
             </form>
           ) : <p className="text-xs text-muted-foreground">Join the group to comment.</p>}
@@ -358,12 +384,12 @@ function CommentNode({ c, depth, canReply, onReply }: {
         {replying && (
           <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onReply(c.id, text.trim()); setText(""); setReplying(false); } }}>
             <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={`Reply to ${c.user.firstName}…`} aria-label="Write a reply"
-              className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+              className="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             <Button type="submit" size="sm" disabled={!text.trim()}>Reply</Button>
           </form>
         )}
         {c.replies.length > 0 && (
-          <div className="mt-3 space-y-3 border-l border-border pl-3">
+          <div className={`mt-3 space-y-3 ${depth < 2 ? "border-l border-border pl-3" : ""}`}>
             {c.replies.map((r) => <CommentNode key={r.id} c={r} depth={depth + 1} canReply={canReply} onReply={onReply} />)}
           </div>
         )}
@@ -426,7 +452,7 @@ function AboutPanel({ group, admins }: { group: MockGroup; admins: MockGroupMemb
   return (
     <div className="space-y-5">
       <section className="panel rounded-xl p-6">
-        <h2 className="font-display text-3xl">The crew</h2>
+        <h2 className="font-graffiti text-2xl">The crew</h2>
         <p className="mt-3 leading-relaxed text-muted-foreground">{group.description}</p>
         <dl className="mt-5 grid gap-4 sm:grid-cols-2">
           {[
@@ -443,7 +469,7 @@ function AboutPanel({ group, admins }: { group: MockGroup; admins: MockGroupMemb
         </dl>
       </section>
       <section className="panel rounded-xl p-6">
-        <h2 className="font-display text-3xl">House rules</h2>
+        <h2 className="font-graffiti text-2xl">House rules</h2>
         <ol className="mt-4 space-y-4">
           {group.rules.map((r, i) => (
             <li key={r.title} className="flex gap-4">
