@@ -1,10 +1,11 @@
 # Roadmap
 
 ## In progress
-- Make the user profile easily accessible across MotiZ
-  - Add Profile entry to the authenticated account dropdown (distinct from Dashboard/Settings/Sign out)
-  - Add Profile to the mobile navigation menu
-  - Make Community post and comment avatars/names link to the author's profile
+- Increase balanced graffiti accents across Groups.
+- Replace blocked group media and handle failed images gracefully.
+- Save demo memberships, posts, comments, replies and member controls across reloads.
+- Add AI-powered problem matching to community posts and groups.
+- Verify group interactions, phone/tablet layouts and preview build output.
 
 ## Done
 - Site header visual redesign (taller header, centered nav container, stronger brand and CTAs)

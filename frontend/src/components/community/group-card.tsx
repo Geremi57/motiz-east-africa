@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Lock, MapPin, MessageCircle, Users } from "lucide-react";
 
+import { GroupImage } from "./group-image";
 import { Badge } from "@/components/ui/badge";
 import {
   categoryLabel,
@@ -19,22 +20,22 @@ export function GroupCard({ group }: { group: Group }) {
     <article className="group overflow-hidden rounded-xl border border-border bg-card transition hover:border-primary/40">
       <Link to="/groups/$groupId" params={{ groupId: String(group.id) }}>
         <div className="relative aspect-[2.4/1] overflow-hidden bg-muted">
-          <img
+          <GroupImage
             src={cover}
             alt=""
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-background/10 to-transparent" />
 
           <div className="absolute bottom-3 left-3">
-            <Badge className="bg-black/70 text-white backdrop-blur-sm">
+            <Badge className="bg-background/70 text-foreground backdrop-blur-sm">
               {categoryLabel(group.category)}
             </Badge>
           </div>
 
           {group.visibility === "private" && (
-            <div className="absolute right-3 top-3 rounded-full bg-black/70 p-2 text-white backdrop-blur-sm">
+            <div className="absolute right-3 top-3 rounded-full bg-background/70 p-2 text-foreground backdrop-blur-sm">
               <Lock className="h-4 w-4" />
             </div>
           )}
@@ -45,7 +46,7 @@ export function GroupCard({ group }: { group: Group }) {
         <div className="flex gap-3">
           <div className="-mt-10 relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border-4 border-card bg-muted">
             {avatar ? (
-              <img
+              <GroupImage
                 src={avatar}
                 alt={group.name}
                 className="h-full w-full object-cover"
@@ -61,7 +62,7 @@ export function GroupCard({ group }: { group: Group }) {
             <Link
               to="/groups/$groupId"
               params={{ groupId: String(group.id) }}
-              className="block truncate font-display text-xl transition hover:text-primary"
+              className="block font-graffiti text-lg leading-snug transition hover:text-primary"
             >
               {group.name}
             </Link>

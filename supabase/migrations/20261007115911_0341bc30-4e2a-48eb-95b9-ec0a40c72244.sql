@@ -1,0 +1,1 @@
+CREATE POLICY "Private server manages AI access" ON public.ai_access_state FOR ALL TO service_role USING (true) WITH CHECK (true);

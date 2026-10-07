@@ -4,7 +4,10 @@
   "workspaces": ["frontend"],
   "scripts": {
     "dev": "bun run --cwd frontend dev",
-    "build": "bun run --cwd frontend build",
-    "build:dev": "bun run --cwd frontend build:dev"
+    "build": "bun run --cwd frontend build && rm -rf dist && cp -R frontend/dist dist",
+    "build:dev": "bun run --cwd frontend build:dev && rm -rf dist && cp -R frontend/dist dist"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.117.2"
   }
 }

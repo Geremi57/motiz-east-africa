@@ -1,4 +1,5 @@
 import { API_URL } from "@/lib/api";
+import { groupMedia } from "@/lib/group-media";
 
 export type GroupOwner = { id: number; firstName: string; lastName: string; avatar: string | null; role: string };
 
@@ -43,10 +44,10 @@ export const GROUP_CATEGORIES: { value: string; label: string; blurb: string }[]
 
 export const categoryLabel = (v: string) => GROUP_CATEGORIES.find((c) => c.value === v)?.label ?? v;
 
-export const uploadUrl = (p?: string | null) => (p ? (/^https?:\/\//.test(p) ? p : `${API_URL}/uploads/${p}`) : undefined);
+export const uploadUrl = (p?: string | null) => (p ? (/^(https?:\/\/|\/)/.test(p) ? p : `${API_URL}/uploads/${p}`) : undefined);
 
 /** Fallback cover so a group without one still looks intentional. */
-export const fallbackCover = (seed: number | string) => `https://picsum.photos/seed/motiz-group-${seed}/1200/500`;
+export const fallbackCover = (seed: number | string) => groupMedia.meet;
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, { credentials: "include", ...init });
