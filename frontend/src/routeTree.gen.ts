@@ -17,10 +17,13 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GroupsIndexRouteImport } from './routes/groups.index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
+import { Route as GroupsNewRouteImport } from './routes/groups.new'
+import { Route as GroupsGroupIdRouteImport } from './routes/groups.$groupId'
 import { Route as DashboardUploadRouteImport } from './routes/dashboard.upload'
 import { Route as DashboardReviewsRouteImport } from './routes/dashboard.reviews'
 import { Route as DashboardLibraryRouteImport } from './routes/dashboard.library'
@@ -69,6 +72,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -88,6 +96,16 @@ const ManualsIdRoute = ManualsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ManualsRoute,
+} as any)
+const GroupsNewRoute = GroupsNewRouteImport.update({
+  id: '/groups/new',
+  path: '/groups/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardUploadRoute = DashboardUploadRouteImport.update({
   id: '/upload',
@@ -140,10 +158,13 @@ export interface FileRoutesByFullPath {
   '/dashboard/library': typeof DashboardLibraryRoute
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/groups/': typeof GroupsIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesByTo {
@@ -160,10 +181,13 @@ export interface FileRoutesByTo {
   '/dashboard/library': typeof DashboardLibraryRoute
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/groups': typeof GroupsIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesById {
@@ -182,10 +206,13 @@ export interface FileRoutesById {
   '/dashboard/library': typeof DashboardLibraryRoute
   '/dashboard/reviews': typeof DashboardReviewsRoute
   '/dashboard/upload': typeof DashboardUploadRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/groups/': typeof GroupsIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRouteTypes {
@@ -205,10 +232,13 @@ export interface FileRouteTypes {
     | '/dashboard/library'
     | '/dashboard/reviews'
     | '/dashboard/upload'
+    | '/groups/$groupId'
+    | '/groups/new'
     | '/manuals/$id'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
+    | '/groups/'
     | '/admin/tutorials/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -225,10 +255,13 @@ export interface FileRouteTypes {
     | '/dashboard/library'
     | '/dashboard/reviews'
     | '/dashboard/upload'
+    | '/groups/$groupId'
+    | '/groups/new'
     | '/manuals/$id'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard'
+    | '/groups'
     | '/admin/tutorials/$id'
   id:
     | '__root__'
@@ -246,10 +279,13 @@ export interface FileRouteTypes {
     | '/dashboard/library'
     | '/dashboard/reviews'
     | '/dashboard/upload'
+    | '/groups/$groupId'
+    | '/groups/new'
     | '/manuals/$id'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
+    | '/groups/'
     | '/admin/tutorials/$id'
   fileRoutesById: FileRoutesById
 }
@@ -262,8 +298,11 @@ export interface RootRouteChildren {
   ManualsRoute: typeof ManualsRouteWithChildren
   PricingRoute: typeof PricingRoute
   SettingsRoute: typeof SettingsRoute
+  GroupsGroupIdRoute: typeof GroupsGroupIdRoute
+  GroupsNewRoute: typeof GroupsNewRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
   TutorialsIdRoute: typeof TutorialsIdRoute
+  GroupsIndexRoute: typeof GroupsIndexRoute
   AdminTutorialsIdRoute: typeof AdminTutorialsIdRoute
 }
 
@@ -325,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/groups/': {
+      id: '/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
@@ -352,6 +398,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/manuals/$id'
       preLoaderRoute: typeof ManualsIdRouteImport
       parentRoute: typeof ManualsRoute
+    }
+    '/groups/new': {
+      id: '/groups/new'
+      path: '/groups/new'
+      fullPath: '/groups/new'
+      preLoaderRoute: typeof GroupsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/$groupId': {
+      id: '/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof GroupsGroupIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dashboard/upload': {
       id: '/dashboard/upload'
@@ -449,8 +509,11 @@ const rootRouteChildren: RootRouteChildren = {
   ManualsRoute: ManualsRouteWithChildren,
   PricingRoute: PricingRoute,
   SettingsRoute: SettingsRoute,
+  GroupsGroupIdRoute: GroupsGroupIdRoute,
+  GroupsNewRoute: GroupsNewRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
   TutorialsIdRoute: TutorialsIdRoute,
+  GroupsIndexRoute: GroupsIndexRoute,
   AdminTutorialsIdRoute: AdminTutorialsIdRoute,
 }
 export const routeTree = rootRouteImport
