@@ -1,5 +1,5 @@
 [run]
-dev = "bun run --cwd frontend dev"
-build = "bun run --cwd frontend build"
-"build:dev" = "bun run --cwd frontend build:dev"
-install = "bun install --cwd frontend"
+dev = "npm run --workspace=frontend dev"
+build = "npm run --workspace=frontend build"
+"build:dev" = "npm run --workspace=frontend build:dev"
+install = "npm install"
