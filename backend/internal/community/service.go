@@ -1,6 +1,9 @@
 package community
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 type Service struct {
 	repo *Repository
@@ -31,12 +34,24 @@ func (s *Service) CreatePostWithImages(
 	userID int,
 	content string,
 	images []Image,
+	groupID *int,
 ) (*Post, error) {
+
+	if groupID != nil {
+		member, err := s.repo.IsGroupMember(*groupID, userID)
+		if err != nil {
+			return nil, err
+		}
+		if !member {
+			return nil, ErrNotGroupMember
+		}
+	}
 
 	post := &Post{
 		UserID:  userID,
 		Content: content,
 		Images:  images,
+		GroupID: groupID,
 	}
 
 	if err := s.repo.CreatePost(post); err != nil {
@@ -61,6 +76,22 @@ func (s *Service) CreatePostWithImages(
 
 func (s *Service) GetPosts(userID int) ([]Post, error) {
 	return s.repo.GetPosts(userID)
+}
+
+var ErrNotGroupMember = errors.New("you must join this group to post or view it")
+
+// GetGroupPosts returns a group's posts; private groups require membership.
+func (s *Service) GetGroupPosts(userID, groupID int, private bool) ([]Post, error) {
+	if private {
+		member, err := s.repo.IsGroupMember(groupID, userID)
+		if err != nil {
+			return nil, err
+		}
+		if !member {
+			return nil, ErrNotGroupMember
+		}
+	}
+	return s.repo.GetGroupPosts(userID, groupID)
 }
 
 func (s *Service) GetPost(id int) (*Post, error) {
