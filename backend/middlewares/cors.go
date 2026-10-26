@@ -8,6 +8,7 @@ func EnableCORS(next http.Handler) http.Handler {
 
 		allowedOrigins := map[string]bool{
 			"http://localhost:8081": true,
+			"http://localhost:8082": true,
 			"https://diy-mechanic-vault-agr3j8nbg-wangageremi725-9860s-projects.vercel.app": true,
 			"https://diy-mechanic-vault.vercel.app": true,
 			"https://motiz-east-africa.vercel.app": true,
