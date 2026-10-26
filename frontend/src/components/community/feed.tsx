@@ -1,7 +1,7 @@
 import { useNavigate, Link } from "@tanstack/react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState, useEffect } from "react";
-
+import { UserAvatar } from "@/components/community/user-avatar";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -182,14 +182,18 @@ const removeImage = (index: number) => {
   );
 };
 
+// console.log(user.avatar)
   return (
+
     <div className="panel rounded-xl p-4 md:p-5">
       <div className="flex gap-3">
-        <Avatar className="h-11 w-11 shrink-0">
-        <AvatarImage src={user?.avatar} />
+        <UserAvatar
+          avatar={user?.avatar}
+          firstName={user?.firstname}
+          lastName={user?.lastname}
+          className="h-11 w-11"
+        />
 
-          <AvatarFallback>{user1?.firstname?.[0].toUpperCase()}</AvatarFallback>
-        </Avatar>
         <Textarea
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -322,6 +326,8 @@ export function PostCard({ post }: { post: Post }) {
   const [liked, setLiked] = useState(post.liked);
 const [likeCount, setLikeCount] = useState(post.likes);
   const { user } = useAuth();
+
+  console.log(user)
   
   const [comments, setComments] = useState<Comment[]>([]);
   const [showComments, setShowComments] = useState(false);
@@ -371,7 +377,7 @@ async function toggleLike() {
 
 loadComments()
 
-// console.log(comments)
+// console.log(post)
   return (
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
@@ -382,13 +388,12 @@ loadComments()
           className="shrink-0"
           aria-label={`View ${post?.user?.firstName ?? "user"}'s profile`}
         >
-          <Avatar className="h-11 w-11 shrink-0 transition-opacity hover:opacity-80">
-            <AvatarImage src={post?.user?.avatar} />
-            <AvatarFallback>
-            {post?.user?.firstName?.[0]}
-            {post?.user?.lastName?.[0]}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar
+          avatar={post?.user?.avatar?.String}
+          firstName={user?.firstname}
+          lastName={user?.lastname}
+          className="h-11 w-11"
+        />
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
