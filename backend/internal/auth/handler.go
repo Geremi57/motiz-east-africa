@@ -236,15 +236,28 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var userID int
-	var firstname, lastname, email, role, shopName string
 
 	var aboutme, location, website, createdat sql.NullString
+	var firstname, lastname, email, role, shopName string
+	var avatar sql.NullString
 	err = database.DB.QueryRow(`
-        SELECT u.id, u.firstname, u.lastname, u.email, u.aboutme, u.location, u.website, u.role, u.shopname, u.createdat
+        SELECT u.id, u.firstname, u.lastname, u.email, u.avatar, u.aboutme, u.location, u.website, u.role, u.shopname, u.createdat
         FROM users u 
         JOIN sessions s ON s.user_id = u.id 
         WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-    `, cookie.Value).Scan(&userID, &firstname, &lastname, &email, &aboutme, &location, &website ,&role, &shopName, &createdat)
+    `, cookie.Value).Scan(
+	&userID,
+	&firstname,
+	&lastname,
+	&email,
+	&avatar,
+	&aboutme,
+	&location,
+	&website,
+	&role,
+	&shopName,
+	&createdat,
+)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		fmt.Println(err)
@@ -258,6 +271,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		"firstname": firstname,
 		"lastname": lastname,
 		"email":     email,
+		"avatar":    nullStringValue(avatar),
 		"aboutme":  nullStringValue(aboutme),
 		"location": nullStringValue(location),
 		"website": nullStringValue(website),
@@ -293,35 +307,58 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func MakeAdminHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
 
-	secret := r.Header.Get("X-Admin-Secret")
-	if secret != os.Getenv("ADMIN_SECRET") {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
-		return
-	}
+fmt.Println("Method inferred");
 
-	email := r.URL.Query().Get("email")
-	if email == "" {
-		http.Error(w, "missing email", http.StatusBadRequest)
-		return
-	}
+fmt.Println("ADMIN_SECRET loaded:", os.Getenv("ADMIN_SECRET") != "")
+    if r.Method != http.MethodPost {
+        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
 
-	_, err := database.DB.Exec(
-		"UPDATE users SET role = 'admin' WHERE email = ?",
-		email,
-	)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
+    secret := r.Header.Get("X-Admin-Secret")
+    if secret != os.Getenv("ADMIN_SECRET") {
+        http.Error(w, "unauthorized", http.StatusUnauthorized)
+        return
+    }
 
-	json.NewEncoder(w).Encode(map[string]string{
-		"message": "user promoted to admin",
-	})
+    email := r.URL.Query().Get("email")
+
+fmt.Println(email)
+    if email == "" {
+        http.Error(w, "missing email", http.StatusBadRequest)
+        return
+    }
+
+    if email != os.Getenv("ADMIN_EMAIL") {
+	fmt.Println(os.Getenv("ADMIN_EMAIL"), email)
+        http.Error(w, "forbidden", http.StatusForbidden)
+        return
+    }
+
+    result, err := database.DB.Exec(
+        "UPDATE users SET role = 'admin' WHERE email = ?",
+        email,
+    )
+    if err != nil {
+        http.Error(w, err.Error(), http.StatusInternalServerError)
+        return
+    }
+
+    rows, err := result.RowsAffected()
+    if err != nil {
+        http.Error(w, err.Error(), http.StatusInternalServerError)
+        return
+    }
+
+    if rows == 0 {
+        http.Error(w, "user not found", http.StatusNotFound)
+        return
+    }
+
+    json.NewEncoder(w).Encode(map[string]string{
+        "message": "user promoted to admin",
+    })
 }
 
 func GetUserID(r *http.Request) (int, error) {

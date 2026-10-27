@@ -13,6 +13,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+
+    "github.com/joho/godotenv"
 )
 
 func ping(w http.ResponseWriter, r *http.Request) {
@@ -53,10 +55,18 @@ func main() {
 		log.Fatalf("failed to run migrations: %v", err)
 	}
 
+if err := godotenv.Load(); err != nil {
+    log.Println("warning: .env file not loaded")
+}
+
 	mux.HandleFunc("/{$}", ping)
 	mux.HandleFunc("/register", auth.Register)
 	mux.HandleFunc("/login", auth.Login)
 	mux.HandleFunc("/me", auth.Me)
+
+	// mux.HandleFunc("/me", auth.Me)
+	
+	mux.HandleFunc("/me/avatar", auth.UploadAvatar)
 	mux.HandleFunc("/logout", auth.Logout)
 
 	tutorialRepo := tutorials.NewRepository()
@@ -102,7 +112,7 @@ func main() {
 	mux.HandleFunc("POST /tutorials/{id}/like", likeHandler.ToggleLike)
 	mux.HandleFunc("GET /tutorials/{id}/likes", likeHandler.GetLikes)
 
-	// mux.HandleFunc("/debug/make-admin", auth.MakeAdminHandler)
+	mux.HandleFunc("/debug/make-admin", auth.MakeAdminHandler)
 
 	communityRepo := community.NewRepository(database.DB)
 	communityService := community.NewService(communityRepo)

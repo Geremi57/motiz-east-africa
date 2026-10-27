@@ -2,11 +2,11 @@
   "name": "motiz",
   "private": true,
   "workspaces": ["frontend"],
-  "scripts": {
-    "dev": "bun run --cwd frontend dev",
-    "build": "bun run --cwd frontend build",
-    "build:dev": "bun run --cwd frontend build:dev"
-  },
+ "scripts": {
+    "dev": "npm run --workspace=frontend dev",
+    "build": "npm run --workspace=frontend build",
+    "build:dev": "npm run --workspace=frontend build:dev"
+},
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2"
   }

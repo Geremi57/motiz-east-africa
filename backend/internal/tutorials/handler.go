@@ -61,6 +61,7 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 	}
 
 	file, header, err := r.FormFile("video")
+	fmt.Println(err)
 	if err != nil {
 		http.Error(w, "Video is required", http.StatusBadRequest)
 		return
@@ -91,6 +92,7 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 
 	err = os.MkdirAll(filepath.Join("uploads", "videos"), os.ModePerm)
 	if err != nil {
+		fmt.Println("failed to create directory")
 		http.Error(w, "Failed to create upload directory", http.StatusInternalServerError)
 		return
 	}
