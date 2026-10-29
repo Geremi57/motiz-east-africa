@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { API_URL } from "@/lib/api";
 import {
   User as UserIcon,
   ShieldCheck,
@@ -103,6 +104,62 @@ function SettingsPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [section, setSection] = useState<SectionId>("profile");
+
+
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+const [avatar, setAvatar] = useState<string | null>(user?.avatar ?? null);
+const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+useEffect(() => {
+  setAvatar(user?.avatar ?? null);
+}, [user?.avatar]);
+
+const handleAvatarChange = async (
+  event: React.ChangeEvent<HTMLInputElement>,
+) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    toast.error("Please select an image.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Avatar must be smaller than 2 MB.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  try {
+    setUploadingAvatar(true);
+
+    const response = await fetch(`${API_URL}/me/avatar`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Failed to upload avatar");
+    }
+
+    const data = await response.json();
+
+    setAvatar(data.avatar);
+
+    toast.success("Avatar updated");
+  } catch (error) {
+    console.error("Avatar upload failed:", error);
+    toast.error("Failed to update avatar");
+  } finally {
+    setUploadingAvatar(false);
+    event.target.value = "";
+  }
+};
 
   useEffect(() => {
     if (!loading && !user) {
@@ -337,6 +394,7 @@ function SaveBar({ dirty, onSave }: { dirty: boolean; onSave: () => void }) {
 /* ------------------------------------------------------------------ */
 
 function ProfileSection({ role, user }: { role: Role; user: any }) {
+  
   const initial = useMemo(
     () => ({
       displayName: user.firstname ?? "",
@@ -351,6 +409,62 @@ function ProfileSection({ role, user }: { role: Role; user: any }) {
     [user],
   );
   const form = useDirtyForm(initial);
+
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+const [avatar, setAvatar] = useState<string | null>(user?.avatar ?? null);
+const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+useEffect(() => {
+  setAvatar(user?.avatar ?? null);
+}, [user?.avatar]);
+
+const handleAvatarChange = async (
+  event: React.ChangeEvent<HTMLInputElement>,
+) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    toast.error("Please select an image.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    toast.error("Avatar must be smaller than 2 MB.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  try {
+    setUploadingAvatar(true);
+
+    const response = await fetch(`${API_URL}/me/avatar`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Failed to upload avatar");
+    }
+
+    const data = await response.json();
+
+    setAvatar(data.avatar);
+
+    toast.success("Avatar updated");
+  } catch (error) {
+    console.error("Avatar upload failed:", error);
+    toast.error("Failed to update avatar");
+  } finally {
+    setUploadingAvatar(false);
+    event.target.value = "";
+  }
+};
 
   const mechInitial = useMemo(
     () => ({
@@ -390,17 +504,50 @@ function ProfileSection({ role, user }: { role: Role; user: any }) {
         }
       >
         <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
-              {(user.firstname?.[0] ?? "M").toUpperCase()}
-            </div>
-            <div className="space-y-2">
-              <Button variant="outline" size="sm" onClick={() => toast("Avatar upload coming soon")}>
-                <ImageIcon className="h-4 w-4" /> Change avatar
-              </Button>
-              <p className="text-xs text-muted-foreground">JPG or PNG, max 2 MB.</p>
-            </div>
-          </div>
+
+
+         <div className="flex items-center gap-4">
+  <div className="h-20 w-20 overflow-hidden rounded-full bg-primary">
+    {avatar ? (
+      <img
+        src={`${API_URL}${avatar.startsWith("/") ? avatar : `/${avatar}`}`}
+        alt={`${user.firstname ?? ""} ${user.lastname ?? ""}`.trim() || "Avatar"}
+        className="h-full w-full object-cover"
+      />
+    ) : (
+      <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-primary-foreground">
+        {(user.firstname?.[0] ?? "M").toUpperCase()}
+      </div>
+    )}
+  </div>
+
+  <div className="space-y-2">
+    <input
+      ref={avatarInputRef}
+      type="file"
+      accept="image/png,image/jpeg"
+      className="hidden"
+      onChange={handleAvatarChange}
+    />
+
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={uploadingAvatar}
+      onClick={() => avatarInputRef.current?.click()}
+    >
+      <ImageIcon className="h-4 w-4" />
+      {uploadingAvatar ? "Uploading..." : "Change avatar"}
+    </Button>
+
+    <p className="text-xs text-muted-foreground">
+      JPG or PNG, max 2 MB.
+    </p>
+  </div>
+</div>
+
+
+
           <div className="rounded-lg border border-dashed border-border p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
