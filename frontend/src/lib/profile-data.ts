@@ -47,9 +47,13 @@ export interface ProfileVideo {
   thumbnail: string;
   duration: string;
   views: number;
+  rating?: number;
+  reviewCount?: number;
   likes: number;
   comments: number;
   kind: "Tutorial" | "Short" | "Community" | "Ad";
+  isSponsored?: boolean;
+  contentType?: string;
 }
 
 export interface ProfileReview {
@@ -59,6 +63,7 @@ export interface ProfileReview {
   rating: number;
   body: string;
   date: string;
+  tutorialTitle?: string;
   response?: string;
 }
 

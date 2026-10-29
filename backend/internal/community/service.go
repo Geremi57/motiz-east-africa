@@ -125,34 +125,34 @@ func (s *Service) CreateComment(
 }
 
 func BuildCommentTree(comments []Comment) []Comment {
-    lookup := make(map[int]*Comment)
+	lookup := make(map[int]*Comment)
 
-    // Create lookup
-    for i := range comments {
-        comments[i].Replies = []Comment{}
-        lookup[comments[i].ID] = &comments[i]
-    }
+	// Create lookup
+	for i := range comments {
+		comments[i].Replies = []Comment{}
+		lookup[comments[i].ID] = &comments[i]
+	}
 
-    // Attach children
-    for i := range comments {
-        c := &comments[i]
+	// Attach children
+	for i := range comments {
+		c := &comments[i]
 
-        if c.ParentCommentID != nil {
-            if parent, ok := lookup[*c.ParentCommentID]; ok {
-                parent.Replies = append(parent.Replies, *c)
-            }
-        }
-    }
+		if c.ParentCommentID != nil {
+			if parent, ok := lookup[*c.ParentCommentID]; ok {
+				parent.Replies = append(parent.Replies, *c)
+			}
+		}
+	}
 
-    // Build roots AFTER replies are attached
-    roots := []Comment{}
-    for i := range comments {
-        if comments[i].ParentCommentID == nil {
-            roots = append(roots, comments[i])
-        }
-    }
+	// Build roots AFTER replies are attached
+	roots := []Comment{}
+	for i := range comments {
+		if comments[i].ParentCommentID == nil {
+			roots = append(roots, comments[i])
+		}
+	}
 
-    return roots
+	return roots
 }
 
 func (s *Service) GetComments(postID int) ([]Comment, error) {
@@ -231,4 +231,8 @@ func (s *Service) AddCommentImage(
 	}
 
 	return s.repo.AddCommentImage(image)
+}
+
+func (s *Service) GetUserPosts(profileUserID int) ([]Post, error) {
+	return s.repo.GetUserPosts(profileUserID)
 }

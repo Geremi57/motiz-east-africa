@@ -18,19 +18,47 @@ export const Route = createFileRoute("/dashboard/upload")({
   component: UploadPage,
 });
 
+const contentTypes = [
+  { value: "tutorial", label: "Tutorial" },
+  { value: "installation_guide", label: "Installation Guide" },
+  { value: "repair_guide", label: "Repair Guide" },
+  { value: "maintenance_guide", label: "Maintenance Guide" },
+  { value: "product_review", label: "Product Review" },
+  { value: "product_comparison", label: "Product Comparison" },
+  { value: "product_showcase", label: "Product Showcase" },
+  { value: "diagnostic_guide", label: "Diagnostic Guide" },
+  { value: "diy_project", label: "DIY Project" },
+  { value: "automotive_tips", label: "Automotive Tips & Tricks" },
+  { value: "news_updates", label: "Automotive News & Updates" },
+  { value: "driving_safety", label: "Driving & Safety" },
+  { value: "vehicle_walkthrough", label: "Vehicle Walkthrough" },
+];
+
 const categories = [
   "Engine",
   "Brakes",
-  "Electrical",
-  "Transmission",
-  "Suspension",
+  "Transmission & Drivetrain",
+  "Suspension & Steering",
+  "Electrical Systems",
+  "Battery & Charging",
   "Cooling System",
+  "Air Conditioning & Heating",
   "Fuel System",
-  "Exhaust",
-  "Steering",
-  "Diagnostics",
-  "Maintenance",
-  "Air Conditioning",
+  "Exhaust & Emissions",
+  "Tires & Wheels",
+  "Bodywork & Exterior",
+  "Interior & Accessories",
+  "Lighting",
+  "Filters & Fluids",
+  "Diagnostics & Warning Lights",
+  "Preventive Maintenance",
+  "Performance & Modifications",
+  "Car Electronics & Technology",
+  "Detailing & Cleaning",
+  "Security & Anti-Theft",
+  "Motorcycles",
+  "Commercial Vehicles",
+  "General Automotive",
 ];
 
 function UploadPage() {
@@ -53,9 +81,70 @@ const [form, setForm] = useState({
   year: "",
   difficulty: "Easy",
   category: "Engine",
+  contentType: "tutorial",
+  isSponsored: false,
   estimatedTime: "",
 });
 
+
+const generateVideoThumbnail = (videoFile: File): Promise<File | null> =>
+  new Promise((resolve) => {
+    const video = document.createElement("video");
+    const objectUrl = URL.createObjectURL(videoFile);
+
+    const cleanup = () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(objectUrl);
+    };
+
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+
+    video.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+
+    video.onloadedmetadata = () => {
+      const seekTo = Math.min(1, Math.max(0, video.duration / 2));
+      video.currentTime = seekTo;
+    };
+
+    video.onseeked = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const context = canvas.getContext("2d");
+        if (!context || canvas.width === 0 || canvas.height === 0) {
+          cleanup();
+          resolve(null);
+          return;
+        }
+
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          cleanup();
+
+          if (!blob) {
+            resolve(null);
+            return;
+          }
+
+          resolve(new File([blob], "thumbnail.jpg", { type: "image/jpeg" }));
+        }, "image/jpeg", 0.85);
+      } catch {
+        cleanup();
+        resolve(null);
+      }
+    };
+
+    video.src = objectUrl;
+  });
 
 const uploadTutorial = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -72,6 +161,14 @@ const uploadTutorial = async (e: React.FormEvent) => {
   const formData = new FormData();
 
   formData.append("video", file);
+
+  const thumbnail = await generateVideoThumbnail(file);
+  if (thumbnail) {
+    formData.append("thumbnail", thumbnail);
+  } else {
+    console.warn("Could not generate a video thumbnail; continuing without one.");
+  }
+
   formData.append("title", form.title);
   formData.append("description", form.description);
   formData.append("make", form.make);
@@ -79,6 +176,8 @@ const uploadTutorial = async (e: React.FormEvent) => {
   formData.append("year", form.year);
   formData.append("difficulty", form.difficulty);
   formData.append("category", form.category);
+  formData.append("content_type", form.contentType);
+  formData.append("is_sponsored", form.isSponsored.toString());
   formData.append("estimated_time", duration.toString());
 
 try{
@@ -300,17 +399,33 @@ try{
         </div>
 
 
+{/* Content Type */}
 <div className="space-y-1.5">
-  <Label htmlFor="category">Category</Label>
+  <Label htmlFor="contentType">Content Type</Label>
+  <select
+    id="contentType"
+    value={form.contentType}
+    onChange={(e) =>
+      setForm({ ...form, contentType: e.target.value })
+    }
+    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+  >
+    {contentTypes.map((type) => (
+      <option key={type.value} value={type.value}>
+        {type.label}
+      </option>
+    ))}
+  </select>
+</div>
 
+{/* Automotive Category */}
+<div className="space-y-1.5">
+  <Label htmlFor="category">Automotive Category</Label>
   <select
     id="category"
     value={form.category}
     onChange={(e) =>
-      setForm({
-        ...form,
-        category: e.target.value,
-      })
+      setForm({ ...form, category: e.target.value })
     }
     className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
   >
@@ -320,6 +435,25 @@ try{
       </option>
     ))}
   </select>
+</div>
+
+{/* Sponsored Content Disclosure */}
+<div className="flex items-start gap-3 rounded-md border p-3 md:col-span-2">
+  <input
+    id="isSponsored"
+    type="checkbox"
+    checked={form.isSponsored}
+    onChange={(e) =>
+      setForm({ ...form, isSponsored: e.target.checked })
+    }
+    className="mt-1 h-4 w-4"
+  />
+  <div className="space-y-1">
+    <Label htmlFor="isSponsored">Sponsored Content</Label>
+    <p className="text-sm text-muted-foreground">
+      Mark this if a brand or business paid for or sponsored this video.
+    </p>
+  </div>
 </div>
 
         {/* Description */}

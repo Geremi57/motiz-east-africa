@@ -461,7 +461,6 @@ func (h *Handler) UnlikeComment(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-
 // GET /groups/{id}/posts
 func (h *Handler) GetGroupPosts(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
@@ -488,6 +487,24 @@ func (h *Handler) GetGroupPosts(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	json.NewEncoder(w).Encode(posts)
+}
+
+func (h *Handler) GetUserPosts(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	profileUserID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || profileUserID < 1 {
+		http.Error(w, "invalid user ID", http.StatusBadRequest)
+		return
+	}
+
+	posts, err := h.service.GetUserPosts(profileUserID)
+	if err != nil {
+		http.Error(w, "failed to retrieve user posts", http.StatusInternalServerError)
 		return
 	}
 

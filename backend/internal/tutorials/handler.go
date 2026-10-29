@@ -84,6 +84,12 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 	model := r.FormValue("model")
 	difficulty := r.FormValue("difficulty")
 	category := r.FormValue("category")
+	contentType := r.FormValue("content_type")
+	isSponsored := r.FormValue("is_sponsored") == "true"
+
+	if contentType == "" {
+		contentType = "tutorial"
+	}
 
 	year, _ := strconv.Atoi(r.FormValue("year"))
 	estimatedTime, _ := strconv.Atoi(r.FormValue("estimated_time"))
@@ -112,6 +118,47 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	thumbnailURL := ""
+
+	thumbnailFile, thumbnailHeader, thumbnailErr := r.FormFile("thumbnail")
+	if thumbnailErr == nil {
+		defer thumbnailFile.Close()
+
+		if thumbnailHeader.Size > 10<<20 {
+			os.Remove(savedPath)
+			http.Error(w, "Thumbnail must be 10 MB or smaller", http.StatusBadRequest)
+			return
+		}
+
+		thumbnailDir := filepath.Join("uploads", "thumbnails")
+		if err := os.MkdirAll(thumbnailDir, os.ModePerm); err != nil {
+			os.Remove(savedPath)
+			http.Error(w, "Failed to create thumbnail directory", http.StatusInternalServerError)
+			return
+		}
+
+		thumbnailFilename := id.String() + ".jpg"
+		thumbnailPath := filepath.Join(thumbnailDir, thumbnailFilename)
+
+		thumbnailDst, err := os.Create(thumbnailPath)
+		if err != nil {
+			os.Remove(savedPath)
+			http.Error(w, "Failed to save thumbnail", http.StatusInternalServerError)
+			return
+		}
+
+		_, copyErr := io.Copy(thumbnailDst, thumbnailFile)
+		closeErr := thumbnailDst.Close()
+		if copyErr != nil || closeErr != nil {
+			os.Remove(savedPath)
+			os.Remove(thumbnailPath)
+			http.Error(w, "Failed to write thumbnail", http.StatusInternalServerError)
+			return
+		}
+
+		thumbnailURL = "/uploads/thumbnails/" + thumbnailFilename
+	}
+
 	tutorial := &Tutorial{
 		ID:            id.String(),
 		MechanicID:    strconv.Itoa(userID),
@@ -122,9 +169,12 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 		Year:          year,
 		Difficulty:    difficulty,
 		Category:      category,
+		ContentType:   contentType,
+		IsSponsored:   isSponsored,
 		EstimatedTime: estimatedTime,
 		Status:        "pending",
 		VideoURL:      "/uploads/videos/" + filename,
+		Thumbnail:     thumbnailURL,
 		CreatedAt:     time.Now().Format(time.RFC3339),
 		UpdatedAt:     time.Now().Format(time.RFC3339),
 	}
@@ -132,6 +182,9 @@ func (h *Handler) CreateTutorial(w http.ResponseWriter, r *http.Request) {
 	err = h.service.CreateTutorial(tutorial)
 	if err != nil {
 		os.Remove(savedPath)
+		if thumbnailURL != "" {
+			os.Remove(filepath.Join("uploads", "thumbnails", id.String()+".jpg"))
+		}
 		fmt.Println(err)
 		http.Error(w, "Failed to create tutorial", http.StatusInternalServerError)
 		return

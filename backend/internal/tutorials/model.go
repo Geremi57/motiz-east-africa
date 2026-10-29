@@ -1,10 +1,9 @@
 package tutorials
 
-
 type Tutorial struct {
 	ID            string `json:"id"`
 	MechanicID    string `json:"mechanic_id"`
-	ShopName 	  string `json:"shopname"`
+	ShopName      string `json:"shopname"`
 	Title         string `json:"title"`
 	Firstname     string `json:"firstname"`
 	Description   string `json:"description"`
@@ -14,10 +13,12 @@ type Tutorial struct {
 	Model         string `json:"model"`
 	Year          int    `json:"year"`
 	Difficulty    string `json:"difficulty"`
-	Category 	  string `json:"category"`
+	Category      string `json:"category"`
+	ContentType   string `json:"content_type"`
+	IsSponsored   bool   `json:"is_sponsored"`
 	EstimatedTime int    `json:"estimated_time"`
 	Status        string `json:"status"`
-	Views		  int `json:"views"`
+	Views         int    `json:"views"`
 	CreatedAt     string `json:"created_at"`
 	UpdatedAt     string `json:"updated_at"`
 }
@@ -35,8 +36,8 @@ type CreateTutorialRequest struct {
 }
 
 type DashboardStats struct {
-    Mechanics int `json:"mechanics"`
-    Pending   int `json:"pending"`
-    Published int `json:"published"`
-    Rejected  int `json:"rejected"`
+	Mechanics int `json:"mechanics"`
+	Pending   int `json:"pending"`
+	Published int `json:"published"`
+	Rejected  int `json:"rejected"`
 }

@@ -37,6 +37,49 @@ import { API_URL } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatTime";
 import { CATEGORIES, CreatePost, PostCard, SidebarBlock, type Post } from "@/components/community/feed";
 
+export type User = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  role: string;
+  avatar?: string;
+}
+
+export type Image = {
+  id: number;
+  file_path: string;
+  mime_type: string;
+}
+
+export type Comment = {
+  id: number;
+  post_id: number;
+  parent_comment_id?: number | null;
+  user_id: number;
+  content: string;
+  created_at: string;
+  likes: number;
+  user: User;
+  replies: Comment[];
+  images?: Image[];
+}
+
+export type Post = {
+  id: number;
+  user_id: number;
+  content: string;
+  created_at: string;
+  likes: number;
+  comments: number;
+  liked: boolean;
+  user: User;
+  images: Image[];
+  group_id?: number | null;
+  group_name?: string | null;
+}
+
+
+
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
