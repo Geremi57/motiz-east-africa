@@ -14,7 +14,7 @@ import (
 	"net/http"
 	"os"
 
-    "github.com/joho/godotenv"
+	"github.com/joho/godotenv"
 )
 
 func ping(w http.ResponseWriter, r *http.Request) {
@@ -55,17 +55,18 @@ func main() {
 		log.Fatalf("failed to run migrations: %v", err)
 	}
 
-if err := godotenv.Load(); err != nil {
-    log.Println("warning: .env file not loaded")
-}
+	if err := godotenv.Load(); err != nil {
+		log.Println("warning: .env file not loaded")
+	}
 
 	mux.HandleFunc("/{$}", ping)
 	mux.HandleFunc("/register", auth.Register)
 	mux.HandleFunc("/login", auth.Login)
 	mux.HandleFunc("/me", auth.Me)
+	mux.HandleFunc("GET /users/{username}/profile", auth.PublicProfile)
 
 	// mux.HandleFunc("/me", auth.Me)
-	
+
 	mux.HandleFunc("/me/avatar", auth.UploadAvatar)
 	mux.HandleFunc("/logout", auth.Logout)
 
@@ -92,6 +93,13 @@ if err := godotenv.Load(); err != nil {
 		"/uploads/",
 		http.StripPrefix("/uploads/",
 			http.FileServer(http.Dir("uploads")),
+		),
+	)
+
+	mux.Handle(
+		"/community/",
+		http.StripPrefix("/community/",
+			http.FileServer(http.Dir("uploads/community")),
 		),
 	)
 
@@ -166,6 +174,8 @@ if err := godotenv.Load(); err != nil {
 	mux.HandleFunc("GET /groups/{id}/members", groupHandler.Members)
 	mux.HandleFunc("DELETE /groups/{id}/members/{userId}", groupHandler.RemoveMember)
 	mux.HandleFunc("PATCH /groups/{id}/members/{userId}", groupHandler.SetRole)
+
+	mux.HandleFunc("GET /users/{id}/posts", communityHandler.GetUserPosts)
 
 	port := os.Getenv("PORT")
 	if port == "" {
