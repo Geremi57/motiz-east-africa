@@ -36,6 +36,7 @@ func (r *Repository) CreatePost(post *Post) error {
 
 	return nil
 }
+
 // postSelect is shared by the main feed and group feeds. Posts that belong to a
 // private group are only visible to members of that group.
 const postSelect = `
@@ -126,7 +127,6 @@ func (r *Repository) queryPosts(query string, args ...any) ([]Post, error) {
 
 	return posts, rows.Err()
 }
-
 
 func (r *Repository) GetPost(id int) (*Post, error) {
 
@@ -442,4 +442,13 @@ func (r *Repository) AddCommentImage(image *Image) error {
 	)
 
 	return err
+}
+
+func (r *Repository) GetUserPosts(profileUserID int) ([]Post, error) {
+	return r.queryPosts(
+		postSelect+" AND p.user_id = ? "+postGroupBy,
+		0, // No viewer: do not expose private-group posts.
+		0, // No viewer-specific like state.
+		profileUserID,
+	)
 }
