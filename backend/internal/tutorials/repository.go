@@ -11,7 +11,7 @@ type Repository interface {
 	AddView(tutorialID string, userID int) error
 	GetViewCount(tutorialID string) (int, error)
 	GetAllTutorials() ([]Tutorial, error)
-	UpdateTutorialStatus(id string, status string) (error)
+	UpdateTutorialStatus(id string, status string) error
 	GetDashboardStats() (*DashboardStats, error)
 	GetAllPublishedTutorials() ([]Tutorial, error)
 	GetTutorialByIDAdmin(id string) (*Tutorial, error)
@@ -37,11 +37,11 @@ func (r *SQLiteRepository) CreateTutorial(t *Tutorial) error {
 		year,
 		difficulty,
 		category,
-		estimated_time,
+		content_type, is_sponsored, estimated_time,
 		created_at,
 		updated_at
 	)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	_, err := database.DB.Exec(
@@ -57,7 +57,7 @@ func (r *SQLiteRepository) CreateTutorial(t *Tutorial) error {
 		t.Year,
 		t.Difficulty,
 		t.Category,
-		t.EstimatedTime,
+		t.ContentType, t.IsSponsored, t.EstimatedTime,
 		t.CreatedAt,
 		t.UpdatedAt,
 	)
@@ -79,6 +79,8 @@ func (r *SQLiteRepository) GetTutorialsByMechanic(mechanicID string) ([]Tutorial
 		year,
 		difficulty,
 		category,
+                content_type,
+                is_sponsored,
 		estimated_time,
 		status,
 		created_at,
@@ -111,6 +113,8 @@ func (r *SQLiteRepository) GetTutorialsByMechanic(mechanicID string) ([]Tutorial
 			&t.Year,
 			&t.Difficulty,
 			&t.Category,
+			&t.ContentType,
+			&t.IsSponsored,
 			&t.EstimatedTime,
 			&t.Status,
 			&t.CreatedAt,
@@ -144,7 +148,9 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 			t.year,
 			t.difficulty,
 			t.category,
-			t.estimated_time,
+			t.content_type,
+                    t.is_sponsored,
+                    t.estimated_time,
 			t.status,
 			t.created_at,
 			t.updated_at
@@ -166,6 +172,8 @@ func (r *SQLiteRepository) GetTutorialByID(id string) (*Tutorial, error) {
 		&tutorial.Year,
 		&tutorial.Difficulty,
 		&tutorial.Category,
+		&tutorial.ContentType,
+		&tutorial.IsSponsored,
 		&tutorial.EstimatedTime,
 		&tutorial.Status,
 		&tutorial.CreatedAt,
@@ -215,7 +223,9 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			t.year,
 			t.difficulty,
 			t.category,
-			t.estimated_time,
+			t.content_type,
+                    t.is_sponsored,
+                    t.estimated_time,
 			t.status,
 			t.created_at,
 			t.updated_at
@@ -246,6 +256,8 @@ func (r *SQLiteRepository) GetAllTutorials() ([]Tutorial, error) {
 			&t.Year,
 			&t.Difficulty,
 			&t.Category,
+			&t.ContentType,
+			&t.IsSponsored,
 			&t.EstimatedTime,
 			&t.Status,
 			&t.CreatedAt,
@@ -275,35 +287,34 @@ func (r *SQLiteRepository) UpdateTutorialStatus(id, status string) error {
 }
 
 func (r *SQLiteRepository) GetDashboardStats() (*DashboardStats, error) {
-    stats := &DashboardStats{}
+	stats := &DashboardStats{}
 
-    database.DB.QueryRow(`
+	database.DB.QueryRow(`
         SELECT COUNT(*)
         FROM users
         WHERE role='mechanic'
     `).Scan(&stats.Mechanics)
 
-    database.DB.QueryRow(`
+	database.DB.QueryRow(`
         SELECT COUNT(*)
         FROM tutorials
         WHERE status='pending'
     `).Scan(&stats.Pending)
 
-    database.DB.QueryRow(`
+	database.DB.QueryRow(`
         SELECT COUNT(*)
         FROM tutorials
         WHERE status='published'
     `).Scan(&stats.Published)
 
-    database.DB.QueryRow(`
+	database.DB.QueryRow(`
         SELECT COUNT(*)
         FROM tutorials
         WHERE status='rejected'
     `).Scan(&stats.Rejected)
 
-    return stats, nil
+	return stats, nil
 }
-
 
 func (r *SQLiteRepository) GetAllPublishedTutorials() ([]Tutorial, error) {
 	rows, err := database.DB.Query(`
@@ -320,7 +331,9 @@ func (r *SQLiteRepository) GetAllPublishedTutorials() ([]Tutorial, error) {
 			t.year,
 			t.difficulty,
 			t.category,
-			t.estimated_time,
+			t.content_type,
+                    t.is_sponsored,
+                    t.estimated_time,
 			t.status,
 			t.created_at,
 			t.updated_at
@@ -352,6 +365,8 @@ func (r *SQLiteRepository) GetAllPublishedTutorials() ([]Tutorial, error) {
 			&t.Year,
 			&t.Difficulty,
 			&t.Category,
+			&t.ContentType,
+			&t.IsSponsored,
 			&t.EstimatedTime,
 			&t.Status,
 			&t.CreatedAt,
@@ -368,8 +383,6 @@ func (r *SQLiteRepository) GetAllPublishedTutorials() ([]Tutorial, error) {
 
 	return tutorials, nil
 }
-
-
 
 func (r *SQLiteRepository) GetTutorialByIDAdmin(id string) (*Tutorial, error) {
 	var tutorial Tutorial
@@ -389,7 +402,9 @@ func (r *SQLiteRepository) GetTutorialByIDAdmin(id string) (*Tutorial, error) {
 			t.year,
 			t.difficulty,
 			t.category,
-			t.estimated_time,
+			t.content_type,
+                    t.is_sponsored,
+                    t.estimated_time,
 			t.status,
 			t.created_at,
 			t.updated_at
@@ -410,6 +425,8 @@ func (r *SQLiteRepository) GetTutorialByIDAdmin(id string) (*Tutorial, error) {
 		&tutorial.Year,
 		&tutorial.Difficulty,
 		&tutorial.Category,
+		&tutorial.ContentType,
+		&tutorial.IsSponsored,
 		&tutorial.EstimatedTime,
 		&tutorial.Status,
 		&tutorial.CreatedAt,
