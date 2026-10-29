@@ -1,0 +1,2 @@
+ALTER TABLE tutorials ADD COLUMN content_type TEXT NOT NULL DEFAULT 'tutorial';
+ALTER TABLE tutorials ADD COLUMN is_sponsored INTEGER NOT NULL DEFAULT 0;

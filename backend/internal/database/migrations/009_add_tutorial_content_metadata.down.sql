@@ -1,0 +1,2 @@
+-- SQLite does not support DROP COLUMN reliably across the versions used by MotiZ.
+-- Reversing this migration requires recreating the tutorials table.
