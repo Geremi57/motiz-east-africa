@@ -339,6 +339,7 @@ fmt.Println(email)
         "UPDATE users SET role = 'admin' WHERE email = ?",
         email,
     )
+	
     if err != nil {
         http.Error(w, err.Error(), http.StatusInternalServerError)
         return
