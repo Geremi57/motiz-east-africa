@@ -616,7 +616,7 @@ function CommentThread({ comment, depth }: { comment: Comment; depth: number }) 
   console.log(user1)
 
 
-
+console.log(comment.user?.avatar)
 
   return (
     <div className={depth > 0 ? "relative pl-6 border-l border-border/70" : ""}>
@@ -627,10 +627,12 @@ function CommentThread({ comment, depth }: { comment: Comment; depth: number }) 
           className="shrink-0"
           aria-label={`View ${comment.user.firstName ?? "user"}'s profile`}
         >
-          <Avatar className="h-8 w-8 shrink-0 transition-opacity hover:opacity-80">
-            <AvatarImage src={user?.avatar} />
-            <AvatarFallback>{comment.user.firstName?.[0]}</AvatarFallback>
-          </Avatar>
+          <UserAvatar
+          avatar={comment?.user?.avatar?.String}
+          firstName={user?.firstname}
+          lastName={user?.lastname}
+          className="h-11 w-11"
+        />
         </Link>
 
  <div className="min-w-0 flex-1">
@@ -784,12 +786,12 @@ const [user1, setUser1] = useState<any>(null);
 
   return (
     <div className="flex items-center gap-2">
-      <Avatar className={compact ? "h-7 w-7" : "h-8 w-8"}>
-        {/* <AvatarImage src={avatar("me")} /> */}
-        {/* <AvatarImage src={user?.avatar} /> */}
-          <AvatarFallback>{user1?.firstname?.[0]}</AvatarFallback>
-        {/* <AvatarFallback>Me</AvatarFallback> */}
-      </Avatar>
+      <UserAvatar
+  avatar={user1?.avatar ?? user?.avatar ?? ""}
+  firstName={user1?.firstname ?? user?.firstname ?? ""}
+  lastName={user1?.lastname ?? user?.lastname ?? ""}
+  className={compact ? "h-7 w-7 shrink-0" : "h-8 w-8 shrink-0"}
+/>
       <div className="relative flex-1">
         <Input
           placeholder={placeholder}
