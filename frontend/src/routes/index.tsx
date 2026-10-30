@@ -194,7 +194,13 @@ function Hero() {
 
   <span
     className="hero-in mt-3 block  text-3xl text-transparent sm:text-4xl md:text-5xl text-muted-foreground lg:text-[5.5rem]              bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent"
-    style={{ animationDelay: "450ms" }}
+    // style={{ animationDelay: "450ms" }}
+     style={{
+    fontFamily: '"Rubik Wet Paint", cursive',
+    WebkitTextStroke: "1.5px #171717",
+    paintOrder: "stroke fill",
+    textShadow: "2px 3px 0 #171717",
+  }}
   >
     Born From Car Culture.
   </span>
