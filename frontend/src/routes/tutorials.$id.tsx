@@ -201,6 +201,7 @@ const submitReview = async () => {
     className="h-full w-full object-cover"
     src={`${API_URL}${t.video_url}`}
 />
+
             {/* <div className="absolute inset-0 flex items-center justify-center">
               <button className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow transition hover:scale-105">
                 <Play className="h-9 w-9 fill-current" />
@@ -213,9 +214,9 @@ const submitReview = async () => {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <Badge>{t.vehicle}</Badge>
+            {/* <Badge>{t.vehicle}</Badge> */}
             <Badge>
-              {t.make} {t.model} {t.year}
+              {t.year} {t.make} {t.model}
             </Badge>
             <Badge variant="outline">{t.difficulty}</Badge>
             {t.premium && <Badge className="bg-primary text-primary-foreground">PRO</Badge>}
@@ -342,14 +343,29 @@ const submitReview = async () => {
         <aside className="space-y-6">
           <div className="panel rounded-lg p-6">
             <div className="flex items-center gap-3">
+                <Link
+                          to="/profile/$username"
+                          params={{ username: t.firstname + t.lastname}}
+                          className="shrink-0"
+                          aria-label={`View ${t?.user?.firstName ?? "user"}'s profile`}
+                        >
+                
                 <UserAvatar
   avatar={t?.avatar ?? ""}
   firstName={t?.firstname ?? ""}
   lastName=""
   className="shrink-0 rounded-full border-4 border-background shadow-panel h-11 w-11"
 />
+</Link>
               <div>
-                <div className="font-semibold">{t?.firstname}</div>
+                <Link
+                          to="/profile/$username"
+                          params={{ username: t.firstname + t.lastname}}
+                          className="shrink-0"
+                          aria-label={`View ${t?.user?.firstName ?? "user"}'s profile`}
+                        >
+                <div className="font-semibold">{t?.firstname} {t.lastname}</div>
+                </Link>
                 <div className="text-xs text-muted-foreground">{t?.shopname}</div>
               </div>
             </div>
@@ -368,7 +384,7 @@ const submitReview = async () => {
 
           <div className="panel rounded-lg p-6">
             <div className="text-xs uppercase tracking-widest text-primary">// Related</div>
-            <h3 className="mt-1 font-display text-lg">More fixes like this</h3>
+            <h3 className="mt-1 font-display text-lg">More like this</h3>
             <div className="mt-4 space-y-3">
             
             </div>
