@@ -10,6 +10,14 @@ import { Navigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { API_URL } from "../lib/api";
 
+// import {UserAvatar} from  "@components/user-avatar"
+import { UserAvatar } from "@/components/community/user-avatar";
+
+
+
+
+
+
 export const Route = createFileRoute("/tutorials/$id")({
   
 
@@ -78,8 +86,7 @@ function TutorialPage() {
   comment: string;
   created_at: string;
 };
-
-  const [reviews, setReviews] = useState<Review[]>([]);
+const [reviews, setReviews] = useState<Review[]>([]);
   const [rating, setRating] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
 
@@ -335,9 +342,12 @@ const submitReview = async () => {
         <aside className="space-y-6">
           <div className="panel rounded-lg p-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
-                {t?.firstname[0]}
-              </div>
+                <UserAvatar
+  avatar={t?.avatar ?? ""}
+  firstName={t?.firstname ?? ""}
+  lastName=""
+  className="shrink-0 rounded-full border-4 border-background shadow-panel h-11 w-11"
+/>
               <div>
                 <div className="font-semibold">{t?.firstname}</div>
                 <div className="text-xs text-muted-foreground">{t?.shopname}</div>
