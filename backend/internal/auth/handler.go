@@ -136,7 +136,6 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	// http.Redirect(w, r, "/", http.StatusSeeOther)
 
-	// fmt.Println(hashedPassword)
 }
 
 func Login(w http.ResponseWriter, r *http.Request) {
