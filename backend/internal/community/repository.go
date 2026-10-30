@@ -275,6 +275,7 @@ c.created_at,
 u.firstname,
 u.lastname,
 u.role,
+u.avatar,
 
 COUNT(cl.user_id) as likes
 
@@ -316,6 +317,7 @@ ORDER BY c.created_at ASC
 			&c.User.FirstName,
 			&c.User.LastName,
 			&c.User.Role,
+			&c.User.Avatar,
 
 			&c.Likes,
 		); err != nil {

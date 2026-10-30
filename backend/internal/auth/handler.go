@@ -136,7 +136,6 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	// http.Redirect(w, r, "/", http.StatusSeeOther)
 
-	// fmt.Println(hashedPassword)
 }
 
 func Login(w http.ResponseWriter, r *http.Request) {
@@ -340,6 +339,7 @@ fmt.Println(email)
         "UPDATE users SET role = 'admin' WHERE email = ?",
         email,
     )
+	
     if err != nil {
         http.Error(w, err.Error(), http.StatusInternalServerError)
         return

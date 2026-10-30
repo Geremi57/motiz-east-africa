@@ -147,6 +147,8 @@ function RealGroupPage() {
     );
   }
 
+  console.log(members)
+
   return (
     <Shell>
       {/* Cover */}

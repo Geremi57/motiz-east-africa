@@ -6,6 +6,8 @@ type Tutorial struct {
 	ShopName      string `json:"shopname"`
 	Title         string `json:"title"`
 	Firstname     string `json:"firstname"`
+	Lastname	  string `json:"lastname"`
+	Avatar        string `json:"avatar"`
 	Description   string `json:"description"`
 	VideoURL      string `json:"video_url"`
 	Thumbnail     string `json:"thumbnail"`

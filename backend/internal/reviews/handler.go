@@ -70,7 +70,7 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 		Comment:    req.Comment,
 	}
 
-	fmt.Println(req.Comment)
+	// fmt.Println(req.Comment)
 	if err := h.service.CreateReview(review); err != nil {
 		fmt.Println(err)
 		http.Error(w, "Failed to save review", http.StatusInternalServerError)
