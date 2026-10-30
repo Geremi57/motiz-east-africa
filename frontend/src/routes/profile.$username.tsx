@@ -547,111 +547,50 @@ function ProfileHero({
           alt={`${profile.displayName} cover`}
           className="h-full w-full object-cover"
         />
+
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/10" />
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-primary/70" />
+        {/* <div className="absolute inset-x-0 bottom-0 h-1 bg-primary/70" /> */}
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <div className="-mt-12 sm:-mt-16">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div className="min-w-0">
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-4">
-                 <UserAvatar
-  avatar={profile.avatar}
-  firstName={profile.displayName.split(" ")[0]}
-  lastName={profile.displayName.split(" ").slice(1).join(" ")}
-  className="shrink-0 rounded-full border-4 border-background shadow-panel sm:h-32 sm:w-32"
-/>
-                <div className="min-w-0 pb-1">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <h1 className="truncate font-display text-2xl tracking-wide sm:text-4xl">
-                      {profile.displayName}
-                    </h1>
-                    {profile.verified && (
-                      <BadgeCheck className="h-5 w-5 shrink-0 text-primary" />
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      @{profile.username}
-                    </span>
-                    <Badge className="bg-primary/15 text-primary hover:bg-primary/15">
-                      {profile.roleLabel}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
+     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+  {/* <div className="-mt-12 sm:-mt-16"> */}
 
-              <p className="max-w-2xl pt-4 text-sm leading-relaxed text-muted-foreground">
-                {profile.bio}
-              </p>
+  
+    <div className="-mt-12 mb-8 sm:-mt-16 sm:mb-10">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <div className="min-w-0">
+        <div className="relative flex items-center gap-4">
+          <div className="absolute left-0 right-0 top-1/2 z-0 h-[4px] -translate-y-1/2 bg-primary" />
+  <UserAvatar
+    avatar={profile.avatar}
+    firstName={profile.displayName.split(" ")[0]}
+    lastName={profile.displayName.split(" ").slice(1).join(" ")}
+    className="relative z-10 h-24 w-24 shrink-0 rounded-full border-4 border-background shadow-panel ring-4 ring-primary ring-offset-2 ring-offset-background sm:h-32 sm:w-32"
+  />
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-primary" /> {profile.location}
-                </span>
-                {profile.shopName && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Wrench className="h-3.5 w-3.5 text-primary" /> {profile.shopName}
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5 text-primary" /> Member since{" "}
-                  {profile.memberSince}
-                </span>
-                {profile.website && (
-                  <a
-                    href={`https://${profile.website}`}
-                    className="inline-flex items-center gap-1.5 text-primary hover:underline"
-                  >
-                    <Globe className="h-3.5 w-3.5" /> {profile.website}
-                  </a>
-                )}
-                {profile.socials.map((s) => (
-                  <a key={s.label} href={s.url} className="hover:text-foreground">
-                    {s.label}
-                  </a>
-                ))}
-              </div>
-            </div>
+  {/* <div className="relative z-10 flex min-w-0 items-center gap-2"> */}
+    <div className="relative z-10 flex min-w-0 items-center gap-2 bg-background px-2">
+    <h1
+      className="whitespace-normal break-words text-3xl uppercase leading-tight text-primary sm:text-5xl"
+      style={{
+        fontFamily: '"Rubik Wet Paint", cursive',
+        WebkitTextStroke: "1.5px #171717",
+        paintOrder: "stroke fill",
+        textShadow: "2px 3px 0 #171717",
+      }}
+    >
+      {profile.displayName}
+    </h1>
 
-            <ProfileActions
-              isOwner={isOwner}
-              following={following}
-              onToggleFollow={onToggleFollow}
-              onToggleOwner={onToggleOwner}
-            />
-          </div>
-
-          {/* Stats */}
-          <div className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-6">
-            {stats.map((s) => (
-              <div key={s.label} className="bg-card px-3 py-3 text-center">
-                <div className="font-display text-xl tracking-wide sm:text-2xl">
-                  {nf(s.value)}
-                </div>
-                <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {s.label}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Reserved rail for future modules: stories, achievements, groups */}
-          <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto pb-1">
-            {["Stories", "Groups", "Events", "Clubs", "Saved", "Achievements", "Marketplace"].map(
-              (f) => (
-                <span
-                  key={f}
-                  className="shrink-0 rounded-full border border-dashed border-border px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
-                >
-                  {f} · soon
-                </span>
-              ),
-            )}
-          </div>
-        </div>
+    {profile.verified && (
+      <BadgeCheck className="h-5 w-5 shrink-0 text-primary" />
+    )}
+  </div>
+</div>
       </div>
+    </div>
+  </div>
+</div>
     </section>
   );
 }
