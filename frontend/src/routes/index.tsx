@@ -186,24 +186,23 @@ function Hero() {
         <div className="max-w-5xl text-center">
           <h1 className="mt-8 font-display leading-[0.94] tracking-tight">
  <span
-  className="hero-in block font-graffiti text-6xl uppercase leading-none tracking-wide bg-gradient-to-r from-foreground via-primary to-primary bg-clip-text text-transparent sm:text-7xl md:text-8xl lg:text-[9rem]"
-  style={{ animationDelay: "250ms" }}
+  className="hero-in block text-6xl uppercase leading-none tracking-wide bg-gradient-to-r from-foreground via-primary to-primary bg-clip-text text-transparent sm:text-7xl md:text-8xl lg:text-[9rem]"
+  style={{
+    animationDelay: "250ms",
+    fontFamily: '"Rubik Wet Paint", cursive',
+  }}
 >
   motiZ.
 </span>
 
-  <span
-    className="hero-in mt-3 block  text-3xl text-transparent sm:text-4xl md:text-5xl text-muted-foreground lg:text-[5.5rem]              bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent"
-    // style={{ animationDelay: "450ms" }}
-     style={{
+ <span
+  className="hero-in mt-3 block text-3xl sm:text-4xl md:text-5xl lg:text-[5.5rem] bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent"
+  style={{
     fontFamily: '"Rubik Wet Paint", cursive',
-    WebkitTextStroke: "1.5px #171717",
-    paintOrder: "stroke fill",
-    textShadow: "2px 3px 0 #171717",
   }}
-  >
-    Born From Car Culture.
-  </span>
+>
+  Born From Car Culture.
+</span>
 </h1>
 
           <p
