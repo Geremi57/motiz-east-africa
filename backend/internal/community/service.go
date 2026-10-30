@@ -2,7 +2,6 @@ package community
 
 import (
 	"errors"
-	"fmt"
 )
 
 type Service struct {
@@ -163,11 +162,7 @@ func (s *Service) GetComments(postID int) ([]Comment, error) {
 		return nil, err
 	}
 
-	tree := BuildCommentTree(comments)
-
-	for _, c := range tree {
-		fmt.Printf("Comment %d has %d replies\n", c.ID, len(c.Replies))
-	}
+	// tree := BuildCommentTree(comments)
 
 	return BuildCommentTree(comments), nil
 }
