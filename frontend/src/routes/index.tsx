@@ -29,6 +29,10 @@ import {
 } from "@/components/landing/motion";
 import { cn } from "@/lib/utils";
 
+import peopleImage from "@/assets/people-and-cars.jpeg?url";
+
+
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -247,80 +251,170 @@ function Hero() {
 /* ---------------- COMMUNITY SIGNALS ---------------- */
 
 function StatsBar() {
-  const items = [
+  const moments = [
     {
-      label: "People",
-      value: "EVERYONE",
-      icon: Users,
-      code: "01",
-    },
-    {
-      label: "Content",
-      value: "ANYTHING",
-      icon: Camera,
       code: "02",
+      title: "THE CRAFT",
+      description: "The hands and minds behind every machine.",
+      image:
+        "https://dlraauto.co.ke/storage/2024/08/dlra-mechanic-1.jpg",
+      alt: "Mechanic working in a Nairobi automotive workshop",
     },
     {
-      label: "Communities",
-      value: "YOUR PEOPLE",
-      icon: Globe2,
       code: "03",
+      title: "THE PEOPLE",
+      description: "The community that keeps the culture alive.",
+  image:
+  // "https://cars.motorsportskenya.org/wp-content/uploads/2023/03/Sunset-02315.jpg"
+  peopleImage,
+      alt: "Car enthusiasts at the Nairobi Sunset GT Motorshow",
     },
     {
-      label: "Conversations",
-      value: "ALL DAY",
-      icon: MessageSquare,
       code: "04",
+      title: "THE BUILDS",
+      description: "Machines built to stand apart.",
+      image:
+        "https://media.1815.io/topgear/i/width%3D1784%26height%3D1004/2026/04/TopGear-subaru-tuner-afrika-13.jpg",
+      alt: "Modified Subaru performance cars in Nairobi",
     },
   ];
 
   return (
-    <section className="relative z-10 -mt-24 px-4">
-      <div className="mx-auto max-w-[1400px]">
-        <ScrollReveal variant="scale">
-          <div className="relative overflow-hidden rounded-xl border border-border/80 bg-card/70 shadow-panel backdrop-blur-xl">
-            <div className="absolute inset-x-0 top-0 h-px overflow-hidden">
-              <div className="scan-line h-px w-1/4 bg-gradient-to-r from-transparent via-primary to-transparent" />
+    <section className="relative z-10 overflow-hidden px-3 pb-24 pt-12 sm:px-5 lg:px-8 md:pb-32">
+      <div className="mx-auto max-w-[1600px]">
+        {/* Section introduction */}
+        <ScrollReveal variant="up">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
+            <div>
+              <span className="font-mono text-xs tracking-[0.3em] text-primary">
+                01 / THE CULTURE
+              </span>
+
+              <h2 className="mt-5 max-w-3xl font-display text-4xl uppercase leading-[0.95] tracking-tight sm:text-5xl md:text-7xl">
+                More than machines.
+                <br />
+                <span className="text-primary">
+                  It's a way of life.
+                </span>
+              </h2>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4">
-              {items.map((item, index) => (
-                <ScrollReveal
-                  key={item.label}
-                  variant="up"
-                  delay={150 + index * 100}
-                  className={cn(
-                    "group relative p-6 md:p-8",
-                    index % 2 === 1 && "border-l border-border/60",
-                    index >= 2 &&
-                      "border-t border-border/60 md:border-t-0",
-                    index === 2 && "md:border-l",
-                  )}
-                >
-                  <div className="flex items-center justify-between">
-                    <item.icon className="h-5 w-5 text-primary transition-transform duration-500 group-hover:scale-110" />
-
-                    <span className="font-mono text-[10px] tracking-widest text-muted-foreground">
-                      {item.code}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 font-display text-3xl leading-none md:text-4xl">
-                    {item.value}
-                  </div>
-
-                  <div className="mt-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                    {item.label}
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground md:text-base">
+              From the dusty stages of Naivasha to the streets and
+              workshops of Nairobi. This is the culture we live for.
+            </p>
           </div>
         </ScrollReveal>
+
+        {/* Asymmetric editorial composition */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+          {/* Main Safari Rally feature */}
+          <ScrollReveal
+            variant="left"
+            className="lg:col-span-7"
+          >
+            <div className="group relative isolate h-[460px] overflow-hidden rounded-xl bg-card sm:h-[560px] lg:h-[760px]">
+              <img
+                src="https://toyotagazooracing.com/-/media/TMC/tgr/jpn/contents/wrc/images/report/2021/06/photo-day1-08.jpg"
+                alt="Toyota rally car during Safari Rally Kenya"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+              
+              <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
+
+              <div className="absolute left-6 top-6 flex items-center gap-3 md:left-9 md:top-9">
+                <span className="h-px w-8 bg-primary" />
+                <span className="font-mono text-[10px] tracking-[0.25em] text-white sm:text-xs">
+                  NAIVASHA, KENYA / 01
+                </span>
+              </div>
+
+              <span className="absolute right-7 top-7 hidden font-mono text-xs tracking-widest text-white/70 sm:block">
+                MOTIZ / EA
+              </span>
+
+              <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-9 md:p-12">
+                <span className="font-mono text-xs tracking-[0.3em] text-primary">
+                  THE MACHINES
+                </span>
+
+                <h3 className="mt-3 font-display text-5xl uppercase leading-none text-white sm:text-6xl md:text-8xl">
+                  Born to <span className="text-primary">Rally.</span>
+                </h3>
+
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 md:text-base">
+                  From the legendary Safari Rally to the machines
+                  enthusiasts build in their own garages.
+                </p>
+
+                <div className="mt-7 flex items-center gap-3">
+                  <span className="h-px w-12 bg-primary" />
+                  <span className="font-mono text-[10px] tracking-[0.25em] text-white/70">
+                    RIFT VALLEY / KENYA
+                  </span>
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Supporting editorial moments */}
+          <div className="flex flex-col gap-4 lg:col-span-5 lg:gap-5">
+            {moments.map((item, index) => (
+              <ScrollReveal
+                key={item.code}
+                variant="right"
+                delay={index * 100}
+                className="min-h-0 flex-1"
+              >
+                <div className="group relative isolate min-h-[260px] h-full overflow-hidden rounded-xl bg-card sm:min-h-[300px] lg:min-h-0">
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+
+                  {/* <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent" /> */}
+                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                  <span className="absolute left-6 top-6 font-mono text-xs tracking-[0.25em] text-primary">
+                    / {item.code}
+                  </span>
+
+                  <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+                    <h3 className="font-display text-3xl uppercase text-white sm:text-4xl md:text-5xl">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 max-w-sm text-sm text-white/70">
+                      {item.description}
+                    </p>
+
+                    <div className="mt-5 h-px w-10 bg-primary transition-all duration-500 group-hover:w-20" />
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+
+        {/* Editorial footer */}
+        <div className="mt-10 flex flex-col justify-between gap-4 border-t border-border/50 pt-6 sm:flex-row sm:items-center">
+          <span className="font-mono text-[10px] tracking-[0.3em] text-muted-foreground">
+            BUILT AROUND THE CULTURE
+          </span>
+
+          <span className="font-display text-xl uppercase tracking-wider text-primary">
+            EAST AFRICA. ONE CULTURE.
+          </span>
+        </div>
       </div>
     </section>
   );
 }
+
 /* ---------------- JOURNEY (sticky storytelling) ---------------- */
 /* ---------------- THE MOTIZ EXPERIENCE ---------------- */
 
@@ -369,9 +463,15 @@ function Journey() {
         aria-hidden
         className="pointer-events-none absolute -top-10 left-0 right-0 overflow-hidden"
       >
-        <div className="text-outline whitespace-nowrap font-display text-[22vw] leading-none">
-          Journey
-        </div>
+        <div
+  className="whitespace-nowrap text-[22vw] leading-none text-primary/[0.13]"
+  style={{
+    fontFamily: '"Rubik Wet Paint", cursive',
+    WebkitTextStroke: "1px rgba(249, 115, 22, 0.25)",
+  }}
+>
+  Journey
+</div>
       </div>
 
       <div className="relative mx-auto grid max-w-[1400px] gap-14 px-5 md:grid-cols-[5fr_7fr] md:gap-20 lg:px-8">
@@ -381,10 +481,15 @@ function Journey() {
               The MotiZ experience
             </SectionLabel>
 
-            <h2 className="mt-5 font-display text-4xl leading-[0.88] md:text-7xl lg:text-7xl font-graffiti">
+            {/* <h2 className="mt-5 font-display text-4xl leading-[0.88] md:text-7xl lg:text-7xl font-graffiti">
               Find your{" "}
               <span className="text-primary">place</span> in the culture.
-            </h2>
+            </h2> */}
+
+           <h2 className="mt-5 font-graffiti  text-4xl leading-[0.88] md:text-7xl lg:text-7xl">
+  Find your{" "}
+  <span className="text-primary">place</span> in the culture.
+</h2>
 
             <p className="mt-6 max-w-md text-muted-foreground md:text-lg">
               MotiZ is a place to discover what people are driving, building,
@@ -432,13 +537,14 @@ function Journey() {
 
                   <div
                     className={cn(
-                      "panel lift relative overflow-hidden rounded-lg p-6 transition-all duration-500 md:p-9",
+                      "panel lift relative overflow-hidden rounded-xl border border-primary/20 bg-card/80 p-6 shadow-panel transition-all duration-500 md:p-9",
                       on ? "opacity-100" : "opacity-60",
                     )}
                   >
                     <span
                       aria-hidden
-                      className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] leading-none text-outline"
+                      // className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] leading-none text-outline"
+                      className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] leading-none text-primary/[0.12]"
                     >
                       {item.number}
                     </span>
@@ -448,9 +554,13 @@ function Journey() {
                         {item.label}
                       </div>
 
-                      <h3 className="mt-3 font-display text-4xl md:text-6xl">
+                      {/* <h3 className="mt-3 font-display text-4xl md:text-6xl">
                         {item.title}
-                      </h3>
+                      </h3> */}
+
+                     <h3 className="mt-3 font-display text-4xl md:text-6xl">
+  {item.title}
+</h3>
 
                       <p className="mt-4 max-w-lg text-muted-foreground md:text-base">
                         {item.body}
@@ -497,81 +607,250 @@ const threads = [
   },
 ];
 
+
+
+const posts = [
+  {
+    type: "photo",
+    who: "Brian K.",
+    place: "Nairobi",
+    text: "Finally got the project looking the way I imagined it. The late nights were worth it. 🥹",
+    image: "/images/people-and-cars.jpeg",
+    likes: "128",
+    comments: "24",
+    ago: "12m",
+  },
+  {
+    type: "text",
+    who: "Amani T.",
+    place: "Kampala",
+    text: "Unpopular opinion: A clean stock car beats a badly modified one. Fight me. 😂",
+    likes: "86",
+    comments: "31",
+    ago: "25m",
+  },
+  {
+    type: "photo",
+    who: "Grace M.",
+    place: "Dar es Salaam",
+    text: "Weekend therapy. Nothing beats being around machines like these. ❤️",
+    image: "/images/car-meet.jpeg",
+    likes: "214",
+    comments: "42",
+    ago: "38m",
+  },
+];
+
+const reactions = [
+  { text: "BROOO 😭", className: "-left-2 top-[17%] -rotate-6" },
+  { text: "CLEAN BUILD 🔥", className: "-right-2 top-[48%] rotate-3" },
+  { text: "NEED THIS.", className: "bottom-[5%] left-[12%] -rotate-3" },
+];
+
 function CommunityBlock() {
   return (
-    <section className="relative mt-24 border-y border-border bg-card/30 py-24 md:mt-32 md:py-32">
-      <div className="grid-bg pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]" />
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-4 md:grid-cols-2 md:items-center">
-        <ScrollReveal variant="blur">
-          <SectionLabel index="03">Community</SectionLabel>
-          <h2 className="mt-4 font-display text-5xl leading-[0.9] md:text-6xl">
-            Where East Africa's car community comes together.
-          </h2>
-          <p className="mt-6 max-w-lg text-muted-foreground">
-  From weekend builds and project cars to road trips, car meets, wild stories,
-opinions, photos, videos and everything in between.
-</p>
-          <div className="mt-8 flex flex-wrap items-center gap-6">
+    <section className="relative mt-24 overflow-hidden border-y border-border bg-card/30 py-24 md:mt-32 md:py-32">
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-20 [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)]" />
+
+      <div className="pointer-events-none absolute -left-40 top-1/3 h-96 w-96 rounded-full bg-primary/5 blur-[120px]" />
+
+      <div className="relative mx-auto grid max-w-[1600px] gap-16 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-20 lg:px-10">
+
+        {/* Community introduction */}
+        <ScrollReveal variant="blur" className="lg:col-span-5">
+          <SectionLabel index="03">THE COMMUNITY</SectionLabel>
+
+          <div className="mt-8">
+            <span className="font-mono text-xs tracking-[0.3em] text-primary">
+              MORE THAN JUST CARS.
+            </span>
+
+            <h2 className="mt-5 font-graffiti text-5xl uppercase leading-[0.88] tracking-tight sm:text-6xl md:text-7xl lg:text-[4.5rem]">
+              Your people.
+              <br />
+              Your <span className="text-primary">culture.</span>
+              <br />
+              Your MotiZ.
+            </h2>
+          </div>
+
+          <p className="mt-8 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">
+            From weekend builds and project cars to road trips, car meets,
+            wild stories, opinions, photos, videos and everything in between.
+            There's a place for you here.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-6">
             <AuthLink to="/community" className={primaryBtn}>
               <Users className="h-5 w-5" />
               Enter MotiZ
-              {/* <ArrowRight className="cta-arrow h-5 w-5" /> */}
             </AuthLink>
+
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
-                {["B", "A", "G", "J"].map((l) => (
+                {["B", "A", "G", "J"].map((letter) => (
                   <span
-                    key={l}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-secondary text-xs font-semibold"
+                    key={letter}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-background bg-secondary text-xs font-semibold"
                   >
-                    {l}
+                    {letter}
                   </span>
                 ))}
               </div>
-              <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="relative flex h-2 w-2">
-                  <span className="live-ping absolute inline-flex h-full w-full rounded-full bg-primary" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                Active now
+
+              <span className="text-xs leading-relaxed text-muted-foreground">
+                Built by enthusiasts.
+                <br />
+                Open to everyone.
               </span>
             </div>
           </div>
+
+          <div className="mt-14 hidden items-center justify-between border-t border-border/60 pt-5 sm:flex">
+            <span className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
+              EAST AFRICA / EST. MOTIZ
+            </span>
+            <span className="font-display text-lg uppercase text-primary">
+              Find your people.
+            </span>
+          </div>
         </ScrollReveal>
 
-        <div className="relative space-y-4">
-          <div aria-hidden className="absolute bottom-8 left-5 top-8 w-px bg-gradient-to-b from-primary/0 via-primary/40 to-primary/0" />
-          {threads.map((t, i) => (
-            <ScrollReveal key={t.q} variant={i % 2 === 0 ? "right" : "left"} delay={i * 150}>
-              <div
-                className={cn(
-                  "lift relative flex items-start gap-4 rounded-lg border border-border bg-background/90 p-5 backdrop-blur",
-                  i === 1 && "md:ml-10",
-                  i === 2 && "md:ml-4",
-                )}
-              >
-                <div className="relative flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary/15 font-semibold text-primary">
-                  {t.who[0]}
-                  {i === 0 && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">{t.who}</span>
-                    <span>· {t.role}</span>
-                    <span>· {t.place}</span>
-                  </div>
-                  <div className="mt-1 font-medium">{t.q}</div>
-                  <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <MessageSquare className="h-3.5 w-3.5 text-primary" /> {t.replies} replies
-                    </span>
-                    <span>{t.ago} ago</span>
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
-          ))}
+
+{/* Social feed composition */}
+<div className="relative lg:col-span-7">
+  <div className="mb-6">
+    <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
+      INSIDE MOTIZ
+    </span>
+    <h3 className="mt-2 font-display text-2xl uppercase sm:text-3xl">
+      Life in the fast lane.
+    </h3>
+    <p className="mt-2 text-sm text-muted-foreground">
+      There's always something happening in the community.
+    </p>
+  </div>
+
+  <div className="relative mx-auto max-w-xl px-2 pb-2 pt-3 sm:px-8">
+    {/* Featured community post */}
+    <ScrollReveal variant="right">
+      <article className="group relative z-10 overflow-hidden rounded-xl border border-border/80 bg-background shadow-xl transition-colors duration-300 hover:border-primary/40">
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-display text-lg text-primary">
+              B
+            </div>
+            <div>
+              <p className="text-sm font-semibold">Brian K.</p>
+              <p className="text-xs text-muted-foreground">
+                Nairobi, Kenya · Community member
+              </p>
+            </div>
+          </div>
+          <span className="text-xs tracking-widest text-muted-foreground">
+            MOTIZ / 001
+          </span>
         </div>
+
+        <div className="relative overflow-hidden bg-secondary">
+          <img
+            src={peopleImage}
+            alt="Car enthusiasts and automotive culture"
+            loading="lazy"
+            className="h-[230px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-[290px]"
+          />
+        </div>
+
+        <div className="p-4 sm:p-5">
+          <p className="text-sm leading-relaxed sm:text-base">
+            Finally got the project looking the way I imagined it.
+            The late nights were worth it. 🥹
+          </p>
+
+          <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-4">
+            <div className="flex items-center gap-5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Heart className="h-4 w-4 text-primary" />
+                128
+              </span>
+              <span className="flex items-center gap-1.5">
+                <MessageSquare className="h-4 w-4" />
+                24
+              </span>
+            </div>
+            <span className="text-[10px] font-mono tracking-wider text-primary">
+              COMMUNITY POST
+            </span>
+          </div>
+        </div>
+      </article>
+    </ScrollReveal>
+
+    {/* Small community reactions */}
+    <div className="pointer-events-none absolute inset-0 z-20">
+      <div className="absolute -left-1 top-[12%] rounded-lg border border-primary/30 bg-background/95 px-3 py-2 shadow-lg sm:-left-7">
+        <span className="text-xs font-semibold">
+          🔥 Clean build!
+        </span>
+      </div>
+
+      <div className="absolute -right-1 top-[38%] rounded-lg border border-border bg-background/95 px-3 py-2 shadow-lg sm:-right-7">
+        <span className="text-xs font-semibold">
+          👀 Need more pics
+        </span>
+      </div>
+
+      <div className="absolute -left-1 bottom-[12%] rounded-lg border border-border bg-background/95 px-3 py-2 shadow-lg sm:-left-7">
+        <span className="text-xs font-semibold">
+          ❤️ That's beautiful
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {/* What you can do on MotiZ */}
+  <div className="mt-8 border-y border-border/60 py-5">
+    <p className="mb-4 font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
+      MORE THAN JUST A COMMUNITY
+    </p>
+
+    <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
+      {[
+        { icon: "▶", title: "WATCH", detail: "Automotive videos" },
+        { icon: "⌕", title: "DISCOVER", detail: "Cars & builds" },
+        { icon: "＋", title: "SHARE", detail: "Your moments" },
+        { icon: "↗", title: "CONNECT", detail: "Your people" },
+      ].map((item) => (
+        <div key={item.title} className="flex flex-col gap-1">
+          <span className="text-xl font-display text-primary">
+            {item.icon}
+          </span>
+          <span className="text-xs font-bold tracking-wider">
+            {item.title}
+          </span>
+          <span className="text-[11px] text-muted-foreground">
+            {item.detail}
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div className="mt-5 flex items-center justify-between gap-4">
+    <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
+      BUILT AROUND THE CULTURE
+    </span>
+
+    <AuthLink
+      to="/community"
+      className="flex shrink-0 items-center gap-2 text-xs font-semibold text-primary transition-colors hover:text-foreground"
+    >
+      JOIN THE CULTURE
+      <ArrowRight className="h-4 w-4" />
+    </AuthLink>
+  </div>
+</div>
+
       </div>
     </section>
   );
