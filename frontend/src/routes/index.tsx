@@ -183,8 +183,10 @@ function Hero() {
         ref={contentRef}
         className="relative mx-auto flex min-h-[88vh] max-w-7xl items-center justify-center px-4 pb-32 pt-20 will-change-transform md:min-h-[95vh]"
       >
-        <div className="max-w-5xl text-center">
+        {/* <div className="max-w-5xl text-center"> */}
+          <div className="w-full max-w-7xl text-center">
           <h1 className="mt-8 font-display leading-[0.94] tracking-tight">
+
  <span
   className="hero-in block text-6xl uppercase leading-none tracking-wide bg-gradient-to-r from-foreground via-primary to-primary bg-clip-text text-transparent sm:text-7xl md:text-8xl lg:text-[9rem]"
   style={{
@@ -195,8 +197,8 @@ function Hero() {
   motiZ.
 </span>
 
- <span
-  className="hero-in mt-3 block text-3xl sm:text-4xl md:text-5xl lg:text-[5.5rem] bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent"
+<span
+  className="hero-in mt-4 block whitespace-nowrap text-3xl sm:text-5xl md:text-6xl lg:text-[6.5rem] bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent"
   style={{
     fontFamily: '"Rubik Wet Paint", cursive',
   }}
@@ -205,38 +207,35 @@ function Hero() {
 </span>
 </h1>
 
-          <p
+          {/* <p
             className="font-graffiti hero-in mx-auto mt-9 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
             style={{ animationDelay: "650ms" }}
           >
             For everyone who loves cars. Share what you drive,
             discover what others build, join groups, start conversations and
             be part of the culture.
-          </p>
+          </p> */}
 
-          <div
-            className="hero-in mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center"
-            style={{ animationDelay: "800ms" }}
-          >
-            <AuthLink
-              to="/community"
-              mode="signup"
-              className={primaryBtn}
-            >
-              <Users className="h-5 w-5" />
-              Join MotiZ
-              {/* <ArrowRight className="cta-arrow h-5 w-5" /> */}
-            </AuthLink>
+        <div
+  className="hero-in mt-12 flex justify-center"
+  style={{ animationDelay: "800ms" }}
+>
+  <AuthLink
+    to="/community"
+    mode="signup"
+    // className="group relative inline-flex -rotate-2 items-center gap-3 border-2 border-foreground bg-primary px-9 py-5 text-foreground shadow-[6px_6px_0_var(--foreground)] transition-all duration-300 hover:rotate-0 hover:translate-x-1 hover:translate-y-1 hover:shadow-[3px_3px_0_var(--foreground)]"
+            className="group relative inline-flex -rotate-2 items-center gap-3 border-2 border-primary bg-[#171717] px-9 py-5 text-primary shadow-[6px_6px_0_var(--primary)] transition-all duration-300 hover:rotate-0 hover:translate-x-1 hover:translate-y-1 hover:shadow-[3px_3px_0_var(--primary)]"
+  >
+    <span
+  className="text-xl uppercase tracking-wider text-primary sm:text-2xl"
+  style={{ fontFamily: '"Rubik Wet Paint", cursive' }}
+>
+  Join the Culture
+</span>
 
-            <AuthLink
-              to="/community"
-              mode="login"
-              className={secondaryBtn}
-            >
-              <Play className="h-4 w-4" />
-              Explore the Community
-            </AuthLink>
-          </div>
+    <ArrowRight className="h-6 w-6 transition-transform duration-300 group-hover:translate-x-2" />
+  </AuthLink>
+</div>
         </div>
       </div>
 
