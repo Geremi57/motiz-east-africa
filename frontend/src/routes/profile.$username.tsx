@@ -530,15 +530,6 @@ function ProfileHero({
   onToggleFollow: () => void;
   onToggleOwner: () => void;
 }) {
-  const stats = [
-    { label: "Followers", value: profile.stats.followers },
-    { label: "Following", value: profile.stats.following },
-    { label: "Posts", value: profile.stats.posts },
-    { label: "Videos", value: profile.stats.videos },
-    { label: "Reputation", value: profile.stats.reputation },
-    { label: "Reviews", value: profile.stats.reviews },
-  ];
-
   return (
     <section>
       <div className="relative h-40 w-full overflow-hidden sm:h-56 lg:h-72">
@@ -549,48 +540,53 @@ function ProfileHero({
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/10" />
-        {/* <div className="absolute inset-x-0 bottom-0 h-1 bg-primary/70" /> */}
       </div>
 
-     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-  {/* <div className="-mt-12 sm:-mt-16"> */}
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <div className="-mt-12 mb-10 sm:-mt-16">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <div className="min-w-0">
+              <div className="relative flex items-center gap-4">
+                <div className="absolute left-0 right-0 top-1/2 z-0 h-[4px] -translate-y-1/2 bg-primary" />
 
-  
-    <div className="-mt-12 mb-8 sm:-mt-16 sm:mb-10">
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-      <div className="min-w-0">
-        <div className="relative flex items-center gap-4">
-          <div className="absolute left-0 right-0 top-1/2 z-0 h-[4px] -translate-y-1/2 bg-primary" />
-  <UserAvatar
-    avatar={profile.avatar}
-    firstName={profile.displayName.split(" ")[0]}
-    lastName={profile.displayName.split(" ").slice(1).join(" ")}
-    className="relative z-10 h-24 w-24 shrink-0 rounded-full border-4 border-background shadow-panel ring-4 ring-primary ring-offset-2 ring-offset-background sm:h-32 sm:w-32"
-  />
+                <UserAvatar
+                  avatar={profile.avatar}
+                  firstName={profile.displayName.split(" ")[0]}
+                  lastName={profile.displayName.split(" ").slice(1).join(" ")}
+                  className="relative z-10 h-24 w-24 shrink-0 rounded-full border-4 border-background shadow-panel ring-4 ring-primary ring-offset-2 ring-offset-background sm:h-32 sm:w-32"
+                />
 
-  {/* <div className="relative z-10 flex min-w-0 items-center gap-2"> */}
-    <div className="relative z-10 flex min-w-0 items-center gap-2 bg-background px-2">
-    <h1
-      className="whitespace-normal break-words text-3xl uppercase leading-tight text-primary sm:text-5xl"
-      style={{
-        fontFamily: '"Rubik Wet Paint", cursive',
-        WebkitTextStroke: "1.5px #171717",
-        paintOrder: "stroke fill",
-        textShadow: "2px 3px 0 #171717",
-      }}
-    >
-      {profile.displayName}
-    </h1>
+                <div className="relative z-10 flex min-w-0 items-center gap-2 bg-background px-2">
+                  <h1
+                    className="whitespace-normal break-words text-3xl uppercase leading-tight text-primary sm:text-5xl"
+                    style={{
+                      fontFamily: '"Rubik Wet Paint", cursive',
+                      WebkitTextStroke: "1.5px #171717",
+                      paintOrder: "stroke fill",
+                      textShadow: "2px 3px 0 #171717",
+                    }}
+                  >
+                    {profile.displayName}
+                  </h1>
 
-    {profile.verified && (
-      <BadgeCheck className="h-5 w-5 shrink-0 text-primary" />
-    )}
-  </div>
-</div>
+                  {profile.verified && (
+                    <BadgeCheck className="h-5 w-5 shrink-0 text-primary" />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="relative z-20">
+              <ProfileActions
+                isOwner={isOwner}
+                following={following}
+                onToggleFollow={onToggleFollow}
+                onToggleOwner={onToggleOwner}
+              />
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</div>
     </section>
   );
 }
