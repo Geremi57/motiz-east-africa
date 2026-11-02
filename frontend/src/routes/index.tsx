@@ -190,8 +190,8 @@ function Hero() {
           <div className="w-full max-w-7xl text-center">
           <h1 className="mt-8 font-display leading-[0.94] tracking-tight">
 
- <span
-  className="hero-in block text-6xl uppercase leading-none tracking-wide bg-gradient-to-r from-foreground via-primary to-primary bg-clip-text text-transparent sm:text-7xl md:text-8xl lg:text-[9rem]"
+<span
+  className="hero-in block text-5xl uppercase leading-none tracking-wide bg-gradient-to-r from-foreground via-primary to-primary bg-clip-text text-transparent sm:text-7xl md:text-8xl lg:text-[9rem]"
   style={{
     animationDelay: "250ms",
     fontFamily: '"Rubik Wet Paint", cursive',
@@ -201,7 +201,7 @@ function Hero() {
 </span>
 
 <span
-  className="hero-in mt-4 block whitespace-nowrap text-3xl sm:text-5xl md:text-6xl lg:text-[6.5rem] bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent"
+  className="hero-in mt-4 block text-3xl leading-[0.95] uppercase tracking-wide bg-gradient-to-r from-foreground via-foreground/80 to-primary bg-clip-text text-transparent sm:text-4xl md:text-6xl lg:text-[6.5rem]"
   style={{
     fontFamily: '"Rubik Wet Paint", cursive',
   }}
