@@ -3,6 +3,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
+import { Wrench} from "lucide-react";
 import {
   Compass,
   Play,
@@ -74,9 +75,9 @@ function Home() {
       <Journey />
       <CommunityBlock />
       {/* <Testimonials /> */}
-      <CommunityStories />
+      {/* <CommunityStories /> */}
+      <VideosReviews />
       {/* <ForMechanicsCTA /> */}
-      <FinalBrandCTA />
       <SiteFooter />
     </div>
   );
@@ -176,8 +177,6 @@ function Hero() {
         <span className="absolute right-0 top-0 h-6 w-6 border-r border-t border-primary/50" />
         <span className="absolute bottom-0 left-0 h-6 w-6 border-b border-l border-primary/50" />
         <span className="absolute bottom-0 right-0 h-6 w-6 border-b border-r border-primary/50" />
-
-
 
         
       </div>
@@ -873,117 +872,181 @@ function Stars({ n, delay = 0 }: { n: number; delay?: number }) {
   );
 }
 /* ---------------- COMMUNITY STORIES ---------------- */
-
 const communityStories = [
   {
-    icon: Heart,
-    text: "There's something different about finding people who get why you can spend an entire Saturday working on one car.",
-    author: "A car person",
-    detail: "Somewhere in East Africa",
+    icon: Wrench,
+    number: "01",
+    label: "BUILD",
+    title: "Made in the garage.",
+    text: "Late nights, busted knuckles, small wins and that moment when everything finally comes together.",
   },
   {
     icon: Camera,
-    text: "Every build has a story. Every road trip has a memory. Every car has something worth showing.",
-    author: "The MotiZ community",
-    detail: "Cars · People · Stories",
+    number: "02",
+    label: "STORY",
+    title: "Every car has one.",
+    text: "The first drive. The road trip. The meet. The project that took way longer than planned.",
   },
   {
-    icon: Globe2,
-    text: "Different cars. Different cities. Different stories. One place to share them.",
-    author: "MotiZ",
-    detail: "East Africa",
+    icon: Users,
+    number: "03",
+    label: "CONNECT",
+    title: "Find your people.",
+    text: "Different cities. Different builds. Same obsession. MotiZ brings the culture together.",
   },
 ];
 
-function CommunityStories() {
+
+function VideosReviews() {
   return (
     <section className="relative overflow-hidden border-y border-border bg-card/20 py-24 md:py-32">
       <div
         aria-hidden
-        className="grid-bg pointer-events-none absolute inset-0 opacity-20"
+        className="grid-bg pointer-events-none absolute inset-0 opacity-15"
       />
 
-      <div className="relative mx-auto max-w-[1400px] px-5 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-          <ScrollReveal variant="left">
-            <SectionLabel index="04">
-              People & stories
-            </SectionLabel>
+      <div className="relative mx-auto max-w-[1600px] px-5 lg:px-10">
+        {/* Header */}
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <ScrollReveal variant="left" className="lg:col-span-7">
+            <SectionLabel index="04">WATCH & DISCOVER</SectionLabel>
 
-            <h2 className="mt-5 font-display font-graffiti text-5xl leading-[0.88] md:text-7xl">
-              Cars bring{" "}
-              <span className="text-primary">people</span> together.
+            <h2 className="mt-6 max-w-4xl font-display text-5xl leading-[0.9] md:text-7xl lg:text-8xl">
+              See it.{" "}
+              <span className="text-primary">Hear it.</span>{" "}
+              Know it.
             </h2>
           </ScrollReveal>
 
-          <ScrollReveal variant="up" delay={150}>
-            <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-              MotiZ isn't just about what's under the hood. It's about the
-              people, memories, conversations, friendships and stories that
-              happen because of cars.
+          <ScrollReveal variant="up" delay={150} className="lg:col-span-5">
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+              Watch builds come to life, hear what other enthusiasts think,
+              and discover the cars worth knowing about before you get behind
+              the wheel.
             </p>
           </ScrollReveal>
         </div>
 
-        <div className="mt-16 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-3">
-          {communityStories.map((story, index) => (
-            <ScrollReveal
-              key={story.author}
-              variant="up"
-              delay={index * 120}
-            >
-              <article className="group relative flex min-h-[320px] flex-col justify-between bg-background p-7 transition-colors duration-500 hover:bg-card md:p-9">
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-card transition-all duration-500 group-hover:border-primary/50 group-hover:bg-primary/10">
-                    <story.icon className="h-5 w-5 text-primary" />
+        {/* Featured content */}
+        <div className="mt-16 grid gap-5 lg:grid-cols-12">
+          {/* Video */}
+          <ScrollReveal variant="left" className="lg:col-span-7">
+            <article className="group relative h-[420px] overflow-hidden border border-border bg-background md:h-[500px]">
+              <img
+                src={peopleImage}
+                alt="MotiZ automotive community"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+
+              <div className="absolute left-6 top-6 flex items-center gap-2 border border-white/20 bg-black/60 px-3 py-2 backdrop-blur-sm">
+                <Play className="h-4 w-4 fill-primary text-primary" />
+                <span className="font-mono text-[10px] tracking-[0.2em] text-white">
+                  WATCH
+                </span>
+              </div>
+
+              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+                <span className="font-mono text-[10px] tracking-[0.25em] text-primary">
+                  MOTIZ VIDEO / 001
+                </span>
+
+                <h3 className="mt-3 max-w-xl font-display text-3xl leading-none text-white md:text-5xl">
+                  Behind the build.
+                </h3>
+
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/70">
+                  Builds, meets, road trips, reviews and the stories behind
+                  the machines.
+                </p>
+
+                <div className="mt-6 flex items-center gap-2 text-xs font-semibold text-white">
+                  WATCH VIDEOS
+                  <ArrowRight className="h-4 w-4 text-primary" />
+                </div>
+              </div>
+            </article>
+          </ScrollReveal>
+
+          {/* Reviews */}
+          <ScrollReveal variant="right" delay={120} className="lg:col-span-5">
+            <article className="flex h-full min-h-[420px] flex-col justify-between border border-border bg-background p-7 md:p-9">
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center border border-primary/30 bg-primary/5">
+                    <Star className="h-5 w-5 text-primary" />
                   </div>
 
-                  <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
-                    0{index + 1}
+                  <span className="font-mono text-[10px] tracking-[0.25em] text-primary">
+                    REVIEWS
                   </span>
                 </div>
 
-                <div>
-                  <blockquote className="font-display text-2xl leading-tight md:text-3xl">
-                    "{story.text}"
-                  </blockquote>
+                <div className="mt-16">
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
+                    COMMUNITY REVIEW
+                  </span>
 
-                  <div className="mt-6 text-xs text-muted-foreground">
-                    <div className="font-medium text-foreground">
-                      {story.author}
-                    </div>
+                  <h3 className="mt-4 font-display text-4xl leading-[0.95] md:text-5xl">
+                    Real cars.
+                    <br />
+                    Real opinions.
+                  </h3>
 
-                    <div className="mt-1">{story.detail}</div>
+                  <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground md:text-base">
+                    See what fellow enthusiasts think about cars, builds,
+                    modifications, garages and everything in between.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-10 border-t border-border pt-6">
+                <div className="flex items-end justify-between">
+                  <div>
+                    <p className="font-display text-4xl text-primary">
+                      4.8
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Community rating
+                    </p>
+                  </div>
+
+                  <div className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className="h-4 w-4 fill-primary text-primary"
+                      />
+                    ))}
                   </div>
                 </div>
-              </article>
-            </ScrollReveal>
-          ))}
+              </div>
+            </article>
+          </ScrollReveal>
         </div>
+
+        {/* Bottom navigation */}
+        <ScrollReveal variant="up" delay={200}>
+          <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
+              <span>BUILDS</span>
+              <span>REVIEWS</span>
+              <span>ROAD TRIPS</span>
+              <span>CAR MEETS</span>
+            </div>
+
+            <AuthLink
+              to="/community"
+              className="flex items-center gap-2 text-xs font-semibold text-primary transition-colors hover:text-foreground"
+            >
+              EXPLORE MOTIZ
+              <ArrowRight className="h-4 w-4" />
+            </AuthLink>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );
 }
-/* ---------------- FOR MECHANICS ---------------- */
-function FinalBrandCTA() { 
-  const worlds = 
-  [ { number: "01", icon: Play, title: "Watch", text: "Builds, road trips, car meets, repairs, sounds, stories and everything worth sharing.", tag: "VIDEOS", }, { number: "02", icon: Users, title: "Find your people", text: "Create or join groups around the cars, brands, builds and interests you can't stop talking about.", tag: "GROUPS", }, { number: "03", icon: MessageSquare, title: "Talk", text: "Start conversations, ask questions, drop opinions, share experiences and meet people who get it.", tag: "COMMUNITY", }, { number: "04", icon: Upload, title: "Show off", text: "Your first car. Your latest build. Your cleanest shot. Your weekend project. Put it out there.", tag: "SHARE", }, ];
-   return ( 
-   <section className="relative mt-24 overflow-hidden border-y border-border md:mt-32"> 
-   {/* Background atmosphere */} 
-   <div aria-hidden className="grid-bg pointer-events-none absolute inset-0 opacity-20" /> 
-   <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[45rem] w-[45rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[160px]" /> 
-   {/* Large background typography */} 
-   <div aria-hidden className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[22vw] leading-none text-outline opacity-30" > MOTIZ </div> 
-   <div className="relative mx-auto max-w-[1600px] px-5 py-24 sm:px-8 md:py-32 lg:px-12 lg:py-40">
-     {/* Header */} 
-     <div className="grid gap-10 lg:grid-cols-[0.8fr_1.5fr] lg:items-end"> <ScrollReveal variant="left"> <SectionLabel index="05"> More than a car platform </SectionLabel> <div className="mt-5 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground"> MTZ / THE WORLD </div> </ScrollReveal> <ScrollReveal variant="mask" delay={100}> <h2 className="font-display text-5xl leading-[0.88] tracking-tight sm:text-6xl md:text-7xl lg:text-7xl font-graffiti"> There is always{" "} <span className="text-primary">something</span> happening. </h2> </ScrollReveal> </div> <ScrollReveal variant="up" delay={150}> <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl"> MotiZ is built around the people who make car culture what it is. Post something. Find your people. Start a conversation. Discover something new. Come back tomorrow and see what's happening. </p> </ScrollReveal> {/* Main world grid */} <div className="mt-16 grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4"> {worlds.map((world, index) => ( <ScrollReveal key={world.number} variant="up" delay={150 + index * 100} > <div className={cn( "group relative flex min-h-[360px] flex-col justify-between overflow-hidden bg-background p-7 transition-all duration-500 hover:bg-card md:p-9", index === 0 && "lg:min-h-[430px]", index === 3 && "lg:min-h-[430px]", )} > {/* Hover glow */} <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-primary/0 blur-3xl transition-all duration-700 group-hover:bg-primary/10" /> {/* Number */} <div className="relative flex items-start justify-between"> <span className="font-mono text-[10px] tracking-[0.3em] text-muted-foreground"> {world.tag} </span> <span className="font-display text-5xl leading-none text-primary/30 transition-colors duration-500 group-hover:text-primary/70"> {world.number} </span> </div> {/* Icon */} <div className="relative"> <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card transition-all duration-500 group-hover:border-primary/60 group-hover:bg-primary/10 group-hover:shadow-glow"> <world.icon className="h-6 w-6 text-primary transition-transform duration-500 group-hover:scale-110" /> </div> <h3 className="font-display text-4xl leading-none md:text-5xl"> {world.title} </h3> <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground"> {world.text} </p> </div> {/* Bottom marker */} <div className="relative mt-8 flex items-center gap-3"> <span className="h-px w-8 bg-primary transition-all duration-500 group-hover:w-16" /> <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground"> Explore </span> </div> </div> </ScrollReveal> ))} </div> {/* Bottom community statement */} <div className="mt-20 grid gap-10 border-t border-border pt-10 md:grid-cols-[1fr_auto] md:items-end"> <ScrollReveal variant="left"> <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary"> Built for everyone </div> 
-     <p className="mt-4 max-w-3xl font-display text-3xl leading-tight md:text-4xl font-graffiti">
-  Whatever you {" "} <span className="text-primary">Drive</span>. Whatever you're {" "} <span className="text-primary">Drive</span>.
-  <span className="text-muted-foreground">
-    {" "}
-    There's a place for you here.
-  </span>
-</p>
-     
-     </ScrollReveal> <ScrollReveal variant="right" delay={200}> <AuthLink to="/community" mode="signup" className={primaryBtn} > <Users className="h-5 w-5" /> Enter the community <ArrowRight className="cta-arrow h-5 w-5" /> </AuthLink> </ScrollReveal> </div> {/* Technical footer marker */} <div aria-hidden className="mt-16 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground/60" > <span>MOTIZ EAST AFRICA</span> <div className="hidden items-center gap-3 sm:flex"> <span className="h-px w-12 bg-border" /> <span>COMMUNITY / MEDIA / CULTURE</span> <span className="h-px w-12 bg-border" /> </div> <span>MTZ—05</span> </div> </div> </section> ); }
+
