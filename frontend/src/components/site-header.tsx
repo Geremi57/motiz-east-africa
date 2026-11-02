@@ -208,7 +208,7 @@ export function SiteHeader() {
                 className="h-12 rounded-xl px-6 text-[15px] font-bold tracking-wide shadow-[0_10px_30px_-12px_color-mix(in_oklab,var(--primary)_80%,transparent)] transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <Link to="/auth" search={{ mode: "signup" }}>
-                  <User className="h-4 w-4" /> Join free
+                  <User className="h-4 w-4" /> Join
                 </Link>
               </Button>
             </>
