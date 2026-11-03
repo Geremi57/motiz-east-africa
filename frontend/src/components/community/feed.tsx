@@ -113,11 +113,12 @@ export function CreatePost({
   value,
   onChange,
   onSubmit,
+  posting,
 }: {
   value: string;
   onChange: (v: string) => void;
-   onSubmit: (images: File[]) => Promise<boolean>;
-   
+  onSubmit: (images: File[]) => Promise<boolean>;
+  posting: boolean;
 }) {
 
   const { user } = useAuth();
@@ -293,19 +294,20 @@ const removeImage = (index: number) => {
   ))} */}
    <div className="ml-auto">
 
-        <Button
-    size="lg"
-    className="px-6"
-    onClick={async () => {
-        const success = await onSubmit(selectedImages);
+     <Button
+  size="lg"
+  className="px-6"
+  disabled={posting}
+  onClick={async () => {
+    const success = await onSubmit(selectedImages);
 
-        if (success) {
-            setSelectedImages([]);
-            setExpanded(false);
-        }
-    }}
+    if (success) {
+      setSelectedImages([]);
+      setExpanded(false);
+    }
+  }}
 >
-    Post
+  {posting ? "Posting..." : "Post"}
 </Button>
         
         </div>
@@ -377,7 +379,7 @@ async function toggleLike() {
 
 loadComments()
 
-// console.log(post)
+console.log(post)
   return (
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
@@ -390,8 +392,8 @@ loadComments()
         >
           <UserAvatar
           avatar={post?.user?.avatar?.String}
-          firstName={user?.firstname}
-          lastName={user?.lastname}
+          firstName={post.user?.firstName}
+          lastName={post.user?.lastNName}
           className="h-11 w-11"
         />
         </Link>
