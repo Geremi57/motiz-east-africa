@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState, useEffect } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -111,6 +112,8 @@ const [posts, setPosts] = useState<Post[]>([]);
 
 const [loading, setLoading] = useState(true);
 
+const [posting, setPosting] = useState(false);
+
 
 // console.log(user)
 useEffect(() => {
@@ -142,21 +145,14 @@ async function loadPosts() {
 }
 
 if (loading) {
-    return (
-        <div className="min-h-screen">
-            <SiteHeader />
-            <div className="py-32 text-center">
-                Loading...
-            </div>
-            <SiteFooter />
-        </div>
-    );
+    return <LoadingScreen />;
 }
 // console.log(API_URL)
 
-
 async function submitPost(images: File[]) {
     if (!draft.trim() && images.length === 0) return false;
+
+    setPosting(true);
 
     try {
         const formData = new FormData();
@@ -185,9 +181,10 @@ async function submitPost(images: File[]) {
     } catch (err) {
         console.error(err);
         return false;
+    } finally {
+        setPosting(false);
     }
 }
-
 // console.log(User.firstName)
 
   return (
@@ -243,10 +240,11 @@ async function submitPost(images: File[]) {
         {/* FEED */}
         <div className="min-w-0 space-y-5">
           <CreatePost
-           value={draft}
-            onChange={setDraft}
-            onSubmit={submitPost}
-            />
+  value={draft}
+  onChange={setDraft}
+  onSubmit={submitPost}
+  posting={posting}
+/>
           {posts?.map((p) => (
             <PostCard key={p.id} post={p} />
           ))}
