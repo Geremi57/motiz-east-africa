@@ -206,6 +206,7 @@ function Hero() {
     fontFamily: '"Rubik Wet Paint", cursive',
   }}
 >
+
   Born From Car Culture.
 </span>
 </h1>
@@ -1045,6 +1046,35 @@ function VideosReviews() {
             </AuthLink>
           </div>
         </ScrollReveal>
+
+        <ScrollReveal variant="up" delay={300}>
+  <div className="relative mt-24 border-t border-border pt-16 pb-8 text-center md:mt-32 md:pt-20">
+    {/* Oversized quote mark */}
+    <div
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 font-serif text-[10rem] leading-none text-primary/10 md:text-[14rem]"
+    >
+      “
+    </div>
+
+    <div className="relative mx-auto max-w-4xl">
+      <p className="font-serif text-3xl italic leading-tight text-foreground md:text-5xl lg:text-6xl">
+        “The car is the closest thing we will ever create to a living
+        organism.”
+      </p>
+
+      <div className="mt-8 flex items-center justify-center gap-3">
+        <span className="h-px w-8 bg-primary" />
+
+        <span className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
+          — SIR WILLIAM LYONS
+        </span>
+
+        <span className="h-px w-8 bg-primary" />
+      </div>
+    </div>
+  </div>
+</ScrollReveal>
       </div>
     </section>
   );
