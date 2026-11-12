@@ -10,6 +10,8 @@ import { GroupCard } from "@/components/community/group-card";
 import { useAuth } from "@/lib/auth";
 import { mockGroupsList } from "@/lib/mock-groups";
 import { api, GROUP_CATEGORIES, type Group } from "@/lib/group";
+import { PlatformLayout } from "../components/platform-layout";
+
 
 export const Route = createFileRoute("/groups/")({
   head: () => ({
@@ -53,8 +55,7 @@ function GroupsPage() {
     }`;
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
+    <PlatformLayout>
       <section className="border-b border-border bg-card/40">
         <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
           <div className="text-xs uppercase tracking-[0.25em] text-primary">// Groups</div>
@@ -112,7 +113,7 @@ function GroupsPage() {
           </div>
         )}
       </main>
-      <SiteFooter />
-    </div>
+      
+      </PlatformLayout>
   );
 }
