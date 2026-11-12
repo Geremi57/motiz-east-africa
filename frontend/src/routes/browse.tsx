@@ -8,6 +8,7 @@ import { Search, Filter, Play, Star, SlidersHorizontal } from "lucide-react";
 // import { tutorials } from "@/lib/mock-data";
 import { useState, useEffect } from "react";
 import { API_URL } from "../lib/api";
+import { PlatformLayout } from "../components/platform-layout";
 
 export const Route = createFileRoute("/browse")({
   head: () => ({
@@ -105,8 +106,7 @@ const matchC =
 
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
+  <PlatformLayout>
       <section className="border-b border-border bg-card/40">
         <div className="mx-auto max-w-7xl px-4 py-12">
           <div className="text-xs uppercase tracking-[0.25em] text-primary">// Tutorial library</div>
@@ -232,7 +232,6 @@ const matchC =
           )}
         </div>
       </div>
-      <SiteFooter />
-    </div>
+      </PlatformLayout>
   );
 }

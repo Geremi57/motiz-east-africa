@@ -1,9 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState, useEffect } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { LoadingScreen } from "@/components/ui/loading-screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +34,8 @@ import {
 import { API_URL } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatTime";
 import { CATEGORIES, CreatePost, PostCard, SidebarBlock, type Post } from "@/components/community/feed";
+import { PlatformLayout } from "@/components/platform-layout";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 export type User = {
   id: number;
@@ -187,9 +186,8 @@ async function submitPost(images: File[]) {
 }
 // console.log(User.firstName)
 
-  return (
-    <div className="min-h-screen">
-      <SiteHeader />
+ return (
+  <PlatformLayout>
 
       {/* HERO */}
       <section className="border-b border-border bg-card/40">
@@ -341,10 +339,9 @@ async function submitPost(images: File[]) {
         aria-label="Create post"
       >
         <Plus className="h-6 w-6" />
-      </button>
 
-      <SiteFooter />
-    </div>
+      </button>
+        </PlatformLayout>
   );
 
 }

@@ -13,6 +13,7 @@ import { api, categoryLabel, compact, fallbackCover, uploadUrl, type Group, type
 import { API_URL } from "@/lib/api";
 import { getMockGroup, isMockGroupId } from "@/lib/mock-groups";
 import { MockGroupView } from "@/components/community/mock-group-view";
+import { PlatformLayout } from "../components/platform-layout";
 
 export const Route = createFileRoute("/groups/$groupId")({
   head: () => ({
@@ -146,8 +147,6 @@ function RealGroupPage() {
       </Shell>
     );
   }
-
-  console.log(members)
 
   return (
     <Shell>

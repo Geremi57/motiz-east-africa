@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { Navigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { API_URL } from "../lib/api";
+import { PlatformLayout } from "@/components/platform-layout";
 
 // import {UserAvatar} from  "@components/user-avatar"
 import { UserAvatar } from "@/components/community/user-avatar";
@@ -191,8 +192,7 @@ const submitReview = async () => {
 };
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
+    <PlatformLayout>
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[1fr_360px]">
         <div>
           <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black">
@@ -391,7 +391,7 @@ const submitReview = async () => {
           </div>
         </aside>
       </div>
-      <SiteFooter />
-    </div>
+      </PlatformLayout>
+      
   );
 }

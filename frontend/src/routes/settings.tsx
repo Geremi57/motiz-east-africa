@@ -59,6 +59,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/lib/auth";
+import { PlatformLayout } from "../components/platform-layout";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -189,8 +190,7 @@ const handleAvatarChange = async (
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+    <PlatformLayout>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:py-12">
         <header className="mb-6">
@@ -241,9 +241,7 @@ const handleAvatarChange = async (
           </div>
         </div>
       </main>
-
-      <SiteFooter />
-    </div>
+      </PlatformLayout>
   );
 }
 
