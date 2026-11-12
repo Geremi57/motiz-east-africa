@@ -323,7 +323,6 @@ fmt.Println("ADMIN_SECRET loaded:", os.Getenv("ADMIN_SECRET") != "")
 
     email := r.URL.Query().Get("email")
 
-fmt.Println(email)
     if email == "" {
         http.Error(w, "missing email", http.StatusBadRequest)
         return
