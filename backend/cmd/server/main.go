@@ -14,6 +14,8 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/gin-gonic/gin"
+
 	"github.com/joho/godotenv"
 )
 
@@ -43,139 +45,99 @@ func ping(w http.ResponseWriter, r *http.Request) {
 
 }
 
+func adapt(h http.HandlerFunc) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		for _, p := range c.Params {
+			c.Request.SetPathValue(p.Key, p.Value)
+		}
+		h(c.Writer, c.Request)
+	}
+}
+
+func alias(h http.HandlerFunc, newName, from string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		r.SetPathValue(newName, r.PathValue(from))
+		h(w, r)
+	}
+}
+
 func main() {
-	// database.Connect()
-	mux := http.NewServeMux()
-
-	if err := database.Open(); err != nil {
-		log.Fatalf("failed to open db: %v", err)
-	}
-
-	if err := database.RunMigrations(); err != nil {
-		log.Fatalf("failed to run migrations: %v", err)
-	}
-
 	if err := godotenv.Load(); err != nil {
 		log.Println("warning: .env file not loaded")
 	}
 
-	mux.HandleFunc("/{$}", ping)
-	mux.HandleFunc("/register", auth.Register)
-	mux.HandleFunc("/login", auth.Login)
-	mux.HandleFunc("/me", auth.Me)
-	mux.HandleFunc("GET /users/{username}/profile", auth.PublicProfile)
+	if err := database.Open(); err != nil {
+		log.Fatalf("failed to open db: %v", err)
+	}
+	if err := database.RunMigrations(); err != nil {
+		log.Fatalf("failed to run migrations: %v", err)
+	}
 
-	// mux.HandleFunc("/me", auth.Me)
+	r := gin.Default()
+	r.HandleMethodNotAllowed = true 
 
-	mux.HandleFunc("/me/avatar", auth.UploadAvatar)
-	mux.HandleFunc("/logout", auth.Logout)
+	tutorialHandler := tutorials.NewHandler(tutorials.NewService(tutorials.NewRepository()))
+	reviewHandler := reviews.NewHandler(reviews.NewService(reviews.NewRepository()))
+	likeHandler := likes.NewHandler(likes.NewService(likes.NewRepository()))
+	communityHandler := community.NewHandler(community.NewService(community.NewRepository(database.DB)))
+	groupHandler := groups.NewHandler(groups.NewService(groups.NewRepository(database.DB)))
 
-	tutorialRepo := tutorials.NewRepository()
+	r.Any("/", adapt(ping))
+	r.Any("/register", adapt(auth.Register))
+	r.Any("/login", adapt(auth.Login))
+	r.Any("/me", adapt(auth.Me))
+	r.Any("/me/avatar", adapt(auth.UploadAvatar))
+	r.Any("/logout", adapt(auth.Logout))
+	r.Any("/debug/make-admin", adapt(auth.MakeAdminHandler))
 
-	tutorialService := tutorials.NewService(tutorialRepo)
+	
+	r.GET("/users/:id/profile", adapt(alias(auth.PublicProfile, "username", "id")))
+	r.GET("/users/:id/posts", adapt(communityHandler.GetUserPosts))
 
-	tutorialHandler := tutorials.NewHandler(tutorialService)
+	r.StaticFS("/uploads", http.Dir("uploads"))
+	r.StaticFS("/community", http.Dir("uploads/community"))
 
-	reviewRepo := reviews.NewRepository()
+	// --- tutorials ---
+	r.Any("/upload", adapt(tutorialHandler.CreateTutorial))
+	r.Any("/tutorials", adapt(tutorialHandler.GetAllPublishedTutorials))
+	r.Any("/tutorials/me", adapt(tutorialHandler.GetMechanicTutorials))
+	r.Any("/tutorials/:id", adapt(tutorialHandler.GetTutorial))
 
-	reviewService := reviews.NewService(reviewRepo)
+	r.POST("/tutorials/:id/reviews", adapt(reviewHandler.CreateReview))
+	r.GET("/tutorials/:id/reviews", adapt(reviewHandler.GetTutorialReviews))
+	r.GET("/tutorials/:id/rating", adapt(reviewHandler.GetTutorialRating))
+	r.POST("/tutorials/:id/like", adapt(likeHandler.ToggleLike))
+	r.GET("/tutorials/:id/likes", adapt(likeHandler.GetLikes))
 
-	reviewHandler := reviews.NewHandler(reviewService)
+	// --- admin ---
+	r.Any("/admin/tutorials", adapt(tutorialHandler.GetAllTutorials))
+	r.GET("/admin/tutorials/:id", adapt(tutorialHandler.GetTutorialByIDAdmin))
+	r.Any("/admin/tutorials/:id/status", adapt(tutorialHandler.UpdateTutorialStatus))
+	r.Any("/admin/dashboard/stats", adapt(tutorialHandler.GetDashboardStats))
 
-	likeRepo := likes.NewRepository()
+	// --- community ---
+	r.GET("/posts", adapt(communityHandler.GetPosts))
+	r.POST("/posts", adapt(communityHandler.CreatePostWithImages))
+	r.GET("/comments", adapt(communityHandler.GetComments))
+	r.POST("/comments", adapt(communityHandler.CreateComment))
 
-	likeService := likes.NewService(likeRepo)
+	r.POST("/posts/:id/like", adapt(communityHandler.LikePost))
+	r.DELETE("/posts/:id/like", adapt(communityHandler.UnlikePost))
+	r.POST("/comments/:id/like", adapt(communityHandler.LikeComment))
+	r.DELETE("/comments/:id/like", adapt(communityHandler.UnlikeComment))
 
-	likeHandler := likes.NewHandler(likeService)
-
-	mux.HandleFunc("/upload", tutorialHandler.CreateTutorial)
-	mux.Handle(
-		"/uploads/",
-		http.StripPrefix("/uploads/",
-			http.FileServer(http.Dir("uploads")),
-		),
-	)
-
-	mux.Handle(
-		"/community/",
-		http.StripPrefix("/community/",
-			http.FileServer(http.Dir("uploads/community")),
-		),
-	)
-
-	mux.HandleFunc("/tutorials/me", tutorialHandler.GetMechanicTutorials)
-	mux.HandleFunc("/tutorials/", tutorialHandler.GetTutorial)
-	mux.HandleFunc("/tutorials", tutorialHandler.GetAllPublishedTutorials)
-
-	mux.HandleFunc("/admin/tutorials", tutorialHandler.GetAllTutorials)
-	mux.HandleFunc("/admin/tutorials/{id}/status", tutorialHandler.UpdateTutorialStatus)
-	mux.HandleFunc("GET /admin/tutorials/{id}", tutorialHandler.GetTutorialByIDAdmin)
-
-	mux.HandleFunc("POST /tutorials/{id}/reviews", reviewHandler.CreateReview)
-	mux.HandleFunc("GET /tutorials/{id}/reviews", reviewHandler.GetTutorialReviews)
-	mux.HandleFunc("GET /tutorials/{id}/rating", reviewHandler.GetTutorialRating)
-
-	mux.HandleFunc("/admin/dashboard/stats", tutorialHandler.GetDashboardStats)
-
-	mux.HandleFunc("POST /tutorials/{id}/like", likeHandler.ToggleLike)
-	mux.HandleFunc("GET /tutorials/{id}/likes", likeHandler.GetLikes)
-
-	mux.HandleFunc("/debug/make-admin", auth.MakeAdminHandler)
-
-	communityRepo := community.NewRepository(database.DB)
-	communityService := community.NewService(communityRepo)
-	communityHandler := community.NewHandler(communityService)
-
-	mux.HandleFunc("/posts", func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
-			communityHandler.GetPosts(w, r)
-
-		case http.MethodPost:
-			communityHandler.CreatePostWithImages(w, r)
-
-		default:
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		}
-	})
-
-	// mux.HandleFunc("GET /posts/{id}", communityHandler.GetPost)
-
-	mux.HandleFunc("/comments", func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
-			communityHandler.GetComments(w, r)
-		case http.MethodPost:
-			communityHandler.CreateComment(w, r)
-		default:
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		}
-	})
-
-	mux.HandleFunc("POST /posts/{id}/like", communityHandler.LikePost)
-	mux.HandleFunc("DELETE /posts/{id}/like", communityHandler.UnlikePost)
-
-	mux.HandleFunc("POST /comments/{id}/like", communityHandler.LikeComment)
-	mux.HandleFunc("DELETE /comments/{id}/like", communityHandler.UnlikeComment)
-
-	mux.HandleFunc("GET /groups/{id}/posts", communityHandler.GetGroupPosts)
-
-	groupRepo := groups.NewRepository(database.DB)
-	groupService := groups.NewService(groupRepo)
-	groupHandler := groups.NewHandler(groupService)
-
-	mux.HandleFunc("GET /groups", groupHandler.List)
-	mux.HandleFunc("POST /groups", groupHandler.Create)
-	mux.HandleFunc("GET /groups/{id}", groupHandler.Get)
-	mux.HandleFunc("PATCH /groups/{id}", groupHandler.Update)
-	mux.HandleFunc("DELETE /groups/{id}", groupHandler.Delete)
-	mux.HandleFunc("POST /groups/{id}/join", groupHandler.Join)
-	mux.HandleFunc("DELETE /groups/{id}/join", groupHandler.Leave)
-	mux.HandleFunc("GET /groups/{id}/members", groupHandler.Members)
-	mux.HandleFunc("DELETE /groups/{id}/members/{userId}", groupHandler.RemoveMember)
-	mux.HandleFunc("PATCH /groups/{id}/members/{userId}", groupHandler.SetRole)
-
-	mux.HandleFunc("GET /users/{id}/posts", communityHandler.GetUserPosts)
+	// --- groups ---
+	r.GET("/groups", adapt(groupHandler.List))
+	r.POST("/groups", adapt(groupHandler.Create))
+	r.GET("/groups/:id", adapt(groupHandler.Get))
+	r.PATCH("/groups/:id", adapt(groupHandler.Update))
+	r.DELETE("/groups/:id", adapt(groupHandler.Delete))
+	r.GET("/groups/:id/posts", adapt(communityHandler.GetGroupPosts))
+	r.POST("/groups/:id/join", adapt(groupHandler.Join))
+	r.DELETE("/groups/:id/join", adapt(groupHandler.Leave))
+	r.GET("/groups/:id/members", adapt(groupHandler.Members))
+	r.DELETE("/groups/:id/members/:userId", adapt(groupHandler.RemoveMember))
+	r.PATCH("/groups/:id/members/:userId", adapt(groupHandler.SetRole))
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -183,6 +145,6 @@ func main() {
 	}
 
 	log.Printf("Server running on port %s\n", port)
-	log.Fatal(http.ListenAndServe(":"+port, middlewares.EnableCORS(mux)))
-	// log.Fatal(http.ListenAndServe(":8080", middlewares.EnableCORS(mux)))
+	
+	log.Fatal(http.ListenAndServe(":"+port, middlewares.EnableCORS(r)))
 }
