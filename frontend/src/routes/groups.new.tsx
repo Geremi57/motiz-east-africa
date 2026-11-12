@@ -4,6 +4,7 @@ import { ArrowLeft, ImagePlus, Lock, Globe } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PlatformLayout } from "../components/platform-layout";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -67,8 +68,7 @@ function NewGroup() {
   const coverPreview = cover ? URL.createObjectURL(cover) : null;
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
+   <PlatformLayout>
       <main className="mx-auto max-w-3xl px-4 py-10">
         <Link to="/groups" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> All groups
@@ -137,7 +137,6 @@ function NewGroup() {
           </div>
         </form>
       </main>
-      <SiteFooter />
-    </div>
+      </PlatformLayout>
   );
 }
