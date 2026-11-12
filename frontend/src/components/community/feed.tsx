@@ -329,7 +329,6 @@ export function PostCard({ post }: { post: Post }) {
 const [likeCount, setLikeCount] = useState(post.likes);
   const { user } = useAuth();
 
-  console.log(user)
   
   const [comments, setComments] = useState<Comment[]>([]);
   const [showComments, setShowComments] = useState(false);
@@ -377,9 +376,6 @@ async function toggleLike() {
   }
 }
 
-loadComments()
-
-console.log(post)
   return (
     <article className="panel rounded-xl overflow-hidden">
       {/* header */}
@@ -393,7 +389,7 @@ console.log(post)
           <UserAvatar
           avatar={post?.user?.avatar?.String}
           firstName={post.user?.firstName}
-          lastName={post.user?.lastNName}
+          lastName={post.user?.lastName}
           className="h-11 w-11"
         />
         </Link>
