@@ -125,7 +125,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
       {/* FLOATING MOBILE NAVIGATION */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-around rounded-2xl border border-border bg-card/95 px-2 py-3 shadow-xl backdrop-blur-xl lg:hidden"
+        className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-around rounded-2xl border border-primary/70 bg-card/95 px-2 py-3 shadow-xl shadow-primary/10 backdrop-blur-xl lg:hidden"
       >
         {navigation.map((item) => {
           const Icon = item.icon;
