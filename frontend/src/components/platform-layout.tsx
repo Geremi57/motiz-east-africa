@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  UserRound,
   Compass,
   Users,
   BookOpen,
@@ -12,6 +13,15 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { UserAvatar } from "@/components/community/user-avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface PlatformLayoutProps {
   children: ReactNode;
@@ -98,24 +108,76 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
       </aside>
 
       {/* MOBILE TOP BAR */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur lg:hidden">
-        <Link
-          to="/community"
-          className="flex items-center gap-2 font-bold"
-        >
-          <CarFront className="h-6 w-6 text-primary" />
-          <span className="text-lg">MotiZ</span>
-        </Link>
+      {/* MOBILE TOP BAR */}
+<header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur lg:hidden">
+  <Link
+    to="/community"
+    className="flex items-center gap-2 font-bold"
+  >
+    <CarFront className="h-6 w-6 text-primary" />
+    <span className="text-lg">MotiZ</span>
+  </Link>
 
-        <button
-          onClick={handleSignOut}
-          aria-label="Sign out"
-          title="Sign out"
-          className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-        >
-          <LogOut className="h-5 w-5" />
-        </button>
-      </header>
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <button
+        type="button"
+        aria-label="Open profile menu"
+        className="rounded-full ring-offset-background transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <UserAvatar
+          avatar={user?.avatar}
+          firstName={user?.firstname}
+          lastName={user?.lastname}
+          className="h-9 w-9"
+        />
+      </button>
+    </DropdownMenuTrigger>
+
+    <DropdownMenuContent align="end" sideOffset={8} className="w-56">
+      <DropdownMenuLabel className="font-normal">
+        <div className="flex flex-col space-y-1">
+          <p className="text-sm font-medium">
+            {user?.firstname} {user?.lastname}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {user?.email}
+          </p>
+        </div>
+      </DropdownMenuLabel>
+
+      <DropdownMenuSeparator />
+
+      {user?.username && (
+        <DropdownMenuItem asChild>
+          <Link to="/profile/$username" params={{ username: user.username }}>
+            <UserRound className="mr-2 h-4 w-4" />
+            Profile
+          </Link>
+        </DropdownMenuItem>
+      )}
+
+      <DropdownMenuItem asChild>
+        <Link to="/settings">
+          <Settings className="mr-2 h-4 w-4" />
+          Settings
+        </Link>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
+
+      <DropdownMenuItem
+        onSelect={() => {
+          void handleSignOut();
+        }}
+        className="text-destructive focus:text-destructive"
+      >
+        <LogOut className="mr-2 h-4 w-4" />
+        Sign out
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</header>
 
       {/* PAGE CONTENT */}
       <div className="lg:pl-64">
@@ -129,7 +191,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
         aria-label="Mobile navigation"
         className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 flex items-center justify-around rounded-2xl border border-primary/70 bg-card/95 px-1.5 py-3 shadow-xl lg:hidden"
       >
-        {navigation.map((item) => {
+        {navigation.filter((item) => item.to !== "/settings").map((item) => {
           const Icon = item.icon;
           const active = isActive(item.to);
 
