@@ -4,10 +4,12 @@ import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, Play, Star, SlidersHorizontal } from "lucide-react";
+import { Search, Filter, Play, Star, SlidersHorizontal, Upload } from "lucide-react";
 // import { tutorials } from "@/lib/mock-data";
 import { useState, useEffect } from "react";
 import { API_URL } from "../lib/api";
+import { useAuth } from "../lib/auth";
+
 import { PlatformLayout } from "../components/platform-layout";
 
 export const Route = createFileRoute("/browse")({
@@ -65,6 +67,8 @@ function formatDuration(seconds: number) {
 }
 
 function Browse() {
+const { user } = useAuth();
+
  useEffect(() => {
   fetch(`${API_URL}/tutorials`)
     .then((res) => res.json())
@@ -109,11 +113,27 @@ const matchC =
   <PlatformLayout>
       <section className="border-b border-border bg-card/40">
         <div className="mx-auto max-w-7xl px-4 py-12">
-          <div className="text-xs uppercase tracking-[0.25em] text-primary">// Tutorial library</div>
-          <h1 className="mt-2 font-display text-5xl">Find a fix.</h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">
-            Filter by symptom, vehicle or error code. Every tutorial is from a verified mechanic.
-          </p>
+         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+  <div>
+    <div className="text-xs uppercase tracking-[0.25em] text-primary">
+      // Tutorial library
+    </div>
+    <h1 className="mt-2 font-display text-5xl">Find a fix.</h1>
+    <p className="mt-2 max-w-xl text-muted-foreground">
+      Filter by symptom, vehicle or error code. Every tutorial is from a verified mechanic.
+    </p>
+  </div>
+
+  {user?.role === "mechanic" && (
+    <Link
+      to="/dashboard/upload"
+      className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+    >
+      <Upload className="h-4 w-4" />
+      Upload Tutorial
+    </Link>
+  )}
+</div>
           <div className="mt-6 flex flex-col gap-3 md:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
