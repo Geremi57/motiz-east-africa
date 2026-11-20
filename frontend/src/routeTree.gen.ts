@@ -15,6 +15,7 @@ import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ManualsRouteImport } from './routes/manuals'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
@@ -28,6 +29,8 @@ import { Route as GroupsIndexRouteImport } from './routes/groups.index'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups.$groupId'
 import { Route as GroupsNewRouteImport } from './routes/groups.new'
 import { Route as ManualsIdRouteImport } from './routes/manuals.$id'
+import { Route as MessagesIndexRouteImport } from './routes/messages.index'
+import { Route as MessagesConversationIdRouteImport } from './routes/messages.$conversationId'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 import { Route as TutorialsIdRouteImport } from './routes/tutorials.$id'
 import { Route as AdminTutorialsIdRouteImport } from './routes/admin/tutorials.$id'
@@ -60,6 +63,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const ManualsRoute = ManualsRouteImport.update({
   id: '/manuals',
   path: '/manuals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -127,6 +135,16 @@ const ManualsIdRoute = ManualsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ManualsRoute,
 } as any)
+const MessagesIndexRoute = MessagesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MessagesRoute,
+} as any)
+const MessagesConversationIdRoute = MessagesConversationIdRouteImport.update({
+  id: '/$conversationId',
+  path: '/$conversationId',
+  getParentRoute: () => MessagesRoute,
+} as any)
 const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
   id: '/profile/$username',
   path: '/profile/$username',
@@ -150,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/manuals': typeof ManualsRouteWithChildren
+  '/messages': typeof MessagesRouteWithChildren
   '/pricing': typeof PricingRoute
   '/settings': typeof SettingsRoute
   '/dashboard/admin': typeof DashboardAdminRoute
@@ -161,10 +180,12 @@ export interface FileRoutesByFullPath {
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
+  '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/groups/': typeof GroupsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesByTo {
@@ -184,10 +205,12 @@ export interface FileRoutesByTo {
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
+  '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard': typeof DashboardIndexRoute
   '/groups': typeof GroupsIndexRoute
+  '/messages': typeof MessagesIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRoutesById {
@@ -198,6 +221,7 @@ export interface FileRoutesById {
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/manuals': typeof ManualsRouteWithChildren
+  '/messages': typeof MessagesRouteWithChildren
   '/pricing': typeof PricingRoute
   '/settings': typeof SettingsRoute
   '/dashboard/admin': typeof DashboardAdminRoute
@@ -209,10 +233,12 @@ export interface FileRoutesById {
   '/groups/$groupId': typeof GroupsGroupIdRoute
   '/groups/new': typeof GroupsNewRoute
   '/manuals/$id': typeof ManualsIdRoute
+  '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
   '/tutorials/$id': typeof TutorialsIdRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/groups/': typeof GroupsIndexRoute
+  '/messages/': typeof MessagesIndexRoute
   '/admin/tutorials/$id': typeof AdminTutorialsIdRoute
 }
 export interface FileRouteTypes {
@@ -224,6 +250,7 @@ export interface FileRouteTypes {
     | '/community'
     | '/dashboard'
     | '/manuals'
+    | '/messages'
     | '/pricing'
     | '/settings'
     | '/dashboard/admin'
@@ -235,10 +262,12 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/groups/new'
     | '/manuals/$id'
+    | '/messages/$conversationId'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
     | '/groups/'
+    | '/messages/'
     | '/admin/tutorials/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -258,10 +287,12 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/groups/new'
     | '/manuals/$id'
+    | '/messages/$conversationId'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard'
     | '/groups'
+    | '/messages'
     | '/admin/tutorials/$id'
   id:
     | '__root__'
@@ -271,6 +302,7 @@ export interface FileRouteTypes {
     | '/community'
     | '/dashboard'
     | '/manuals'
+    | '/messages'
     | '/pricing'
     | '/settings'
     | '/dashboard/admin'
@@ -282,10 +314,12 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/groups/new'
     | '/manuals/$id'
+    | '/messages/$conversationId'
     | '/profile/$username'
     | '/tutorials/$id'
     | '/dashboard/'
     | '/groups/'
+    | '/messages/'
     | '/admin/tutorials/$id'
   fileRoutesById: FileRoutesById
 }
@@ -296,6 +330,7 @@ export interface RootRouteChildren {
   CommunityRoute: typeof CommunityRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   ManualsRoute: typeof ManualsRouteWithChildren
+  MessagesRoute: typeof MessagesRouteWithChildren
   PricingRoute: typeof PricingRoute
   SettingsRoute: typeof SettingsRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
@@ -348,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/manuals'
       fullPath: '/manuals'
       preLoaderRoute: typeof ManualsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -441,6 +483,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManualsIdRouteImport
       parentRoute: typeof ManualsRoute
     }
+    '/messages/': {
+      id: '/messages/'
+      path: '/'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof MessagesIndexRouteImport
+      parentRoute: typeof MessagesRoute
+    }
+    '/messages/$conversationId': {
+      id: '/messages/$conversationId'
+      path: '/$conversationId'
+      fullPath: '/messages/$conversationId'
+      preLoaderRoute: typeof MessagesConversationIdRouteImport
+      parentRoute: typeof MessagesRoute
+    }
     '/profile/$username': {
       id: '/profile/$username'
       path: '/profile/$username'
@@ -500,6 +556,20 @@ const ManualsRouteChildren: ManualsRouteChildren = {
 const ManualsRouteWithChildren =
   ManualsRoute._addFileChildren(ManualsRouteChildren)
 
+interface MessagesRouteChildren {
+  MessagesConversationIdRoute: typeof MessagesConversationIdRoute
+  MessagesIndexRoute: typeof MessagesIndexRoute
+}
+
+const MessagesRouteChildren: MessagesRouteChildren = {
+  MessagesConversationIdRoute: MessagesConversationIdRoute,
+  MessagesIndexRoute: MessagesIndexRoute,
+}
+
+const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
+  MessagesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
@@ -507,6 +577,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityRoute: CommunityRoute,
   DashboardRoute: DashboardRouteWithChildren,
   ManualsRoute: ManualsRouteWithChildren,
+  MessagesRoute: MessagesRouteWithChildren,
   PricingRoute: PricingRoute,
   SettingsRoute: SettingsRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,

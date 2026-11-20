@@ -9,6 +9,7 @@ import {
   LogOut,
   CarFront,
   Home,
+  MessageCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
@@ -20,6 +21,7 @@ const navigation = [
   { label: "Community", to: "/community", icon: Home },
   { label: "Discover", to: "/browse", icon: Compass },
   { label: "Groups", to: "/groups", icon: Users },
+  { label: "Messages", to: "/messages", icon: MessageCircle },
   { label: "Manuals", to: "/manuals", icon: BookOpen },
   { label: "Settings", to: "/settings", icon: Settings },
 ] as const;
@@ -125,7 +127,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
       {/* FLOATING MOBILE NAVIGATION */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-around rounded-2xl border border-primary/70 bg-card/95 px-2 py-3 shadow-xl  lg:hidden"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 flex items-center justify-around rounded-2xl border border-primary/70 bg-card/95 px-1.5 py-3 shadow-xl lg:hidden"
       >
         {navigation.map((item) => {
           const Icon = item.icon;
@@ -138,7 +140,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
               aria-label={item.label}
               aria-current={active ? "page" : undefined}
               title={item.label}
-              className={`flex h-11 w-12 items-center justify-center rounded-xl transition-colors ${
+              className={`flex h-11 min-w-11 max-w-14 flex-1 items-center justify-center rounded-xl transition-colors ${
                 active
                   ? "bg-primary/15 text-primary"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground"
