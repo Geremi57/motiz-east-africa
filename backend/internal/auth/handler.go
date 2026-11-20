@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"ignition/internal/database"
@@ -17,7 +18,7 @@ import (
 
 type RegisterRequest struct {
 	FirstName string         `json:"firstName"`
-	LastName  string		 `json:"lastName"`
+	LastName  string         `json:"lastName"`
 	Avatar    sql.NullString `json:"avatar"`
 	ShopName  string         `json:"shopName"`
 	Email     string         `json:"email"`
@@ -217,11 +218,11 @@ func Login(w http.ResponseWriter, r *http.Request) {
 }
 
 func nullStringValue(value sql.NullString) interface{} {
-    if !value.Valid {
-        return nil
-    }
+	if !value.Valid {
+		return nil
+	}
 
-    return value.String
+	return value.String
 }
 
 func Me(w http.ResponseWriter, r *http.Request) {
@@ -245,18 +246,18 @@ func Me(w http.ResponseWriter, r *http.Request) {
         JOIN sessions s ON s.user_id = u.id 
         WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
     `, cookie.Value).Scan(
-	&userID,
-	&firstname,
-	&lastname,
-	&email,
-	&avatar,
-	&aboutme,
-	&location,
-	&website,
-	&role,
-	&shopName,
-	&createdat,
-)
+		&userID,
+		&firstname,
+		&lastname,
+		&email,
+		&avatar,
+		&aboutme,
+		&location,
+		&website,
+		&role,
+		&shopName,
+		&createdat,
+	)
 	if err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		fmt.Println(err)
@@ -268,12 +269,13 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"id":        userID,
 		"firstname": firstname,
-		"lastname": lastname,
+		"lastname":  lastname,
+		"username":  strings.ToLower(strings.ReplaceAll(firstname+lastname, " ", "")),
 		"email":     email,
 		"avatar":    nullStringValue(avatar),
-		"aboutme":  nullStringValue(aboutme),
-		"location": nullStringValue(location),
-		"website": nullStringValue(website),
+		"aboutme":   nullStringValue(aboutme),
+		"location":  nullStringValue(location),
+		"website":   nullStringValue(website),
 		"role":      role,
 		"shopname":  shopName,
 		"createdat": createdat,
@@ -307,57 +309,57 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 
 func MakeAdminHandler(w http.ResponseWriter, r *http.Request) {
 
-fmt.Println("Method inferred");
+	fmt.Println("Method inferred")
 
-fmt.Println("ADMIN_SECRET loaded:", os.Getenv("ADMIN_SECRET") != "")
-    if r.Method != http.MethodPost {
-        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
+	fmt.Println("ADMIN_SECRET loaded:", os.Getenv("ADMIN_SECRET") != "")
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-    secret := r.Header.Get("X-Admin-Secret")
-    if secret != os.Getenv("ADMIN_SECRET") {
-        http.Error(w, "unauthorized", http.StatusUnauthorized)
-        return
-    }
+	secret := r.Header.Get("X-Admin-Secret")
+	if secret != os.Getenv("ADMIN_SECRET") {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
 
-    email := r.URL.Query().Get("email")
+	email := r.URL.Query().Get("email")
 
-    if email == "" {
-        http.Error(w, "missing email", http.StatusBadRequest)
-        return
-    }
+	if email == "" {
+		http.Error(w, "missing email", http.StatusBadRequest)
+		return
+	}
 
-    if email != os.Getenv("ADMIN_EMAIL") {
-	fmt.Println(os.Getenv("ADMIN_EMAIL"), email)
-        http.Error(w, "forbidden", http.StatusForbidden)
-        return
-    }
+	if email != os.Getenv("ADMIN_EMAIL") {
+		fmt.Println(os.Getenv("ADMIN_EMAIL"), email)
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
 
-    result, err := database.DB.Exec(
-        "UPDATE users SET role = 'admin' WHERE email = ?",
-        email,
-    )
-	
-    if err != nil {
-        http.Error(w, err.Error(), http.StatusInternalServerError)
-        return
-    }
+	result, err := database.DB.Exec(
+		"UPDATE users SET role = 'admin' WHERE email = ?",
+		email,
+	)
 
-    rows, err := result.RowsAffected()
-    if err != nil {
-        http.Error(w, err.Error(), http.StatusInternalServerError)
-        return
-    }
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
-    if rows == 0 {
-        http.Error(w, "user not found", http.StatusNotFound)
-        return
-    }
+	rows, err := result.RowsAffected()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
-    json.NewEncoder(w).Encode(map[string]string{
-        "message": "user promoted to admin",
-    })
+	if rows == 0 {
+		http.Error(w, "user not found", http.StatusNotFound)
+		return
+	}
+
+	json.NewEncoder(w).Encode(map[string]string{
+		"message": "user promoted to admin",
+	})
 }
 
 func GetUserID(r *http.Request) (int, error) {
