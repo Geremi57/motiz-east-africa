@@ -11,7 +11,10 @@ import { API_URL } from "./api";
 interface User {
   id: number;
   firstname: string;
+  lastname: string;
+  username: string
   email: string;
+  avatar: string | null;
   role: "customer" | "mechanic" | "admin";
 }
 

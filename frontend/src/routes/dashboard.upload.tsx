@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { PlatformLayout } from "../components/platform-layout";
 // import { Toaster } from "../components/ui/sonner";
 import { Upload, Video, FileText, X } from "lucide-react";
 // import { useState } from "react";
@@ -217,7 +218,7 @@ try{
   const [mode, setMode] = useState<"video" | "manual">("video");
   console.log(API_URL)
   return (
-  <div className="max-w-3xl space-y-8">
+    <PlatformLayout>
     <div>
       <div className="text-xs uppercase tracking-[0.25em] text-primary">
         // New upload
@@ -499,6 +500,6 @@ try{
 </Button>
       </div>
     </form>
-  </div>
+  </PlatformLayout>
 );
 }

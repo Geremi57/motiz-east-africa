@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserAvatar } from "@/components/community/user-avatar";
+import { PlatformLayout } from "@/components/platform-layout";
 
 import {
   DropdownMenu,
@@ -443,8 +444,7 @@ try {
   }, [username]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+     <PlatformLayout>
 
       <main className="flex-1">
         {loading ? (
@@ -509,9 +509,7 @@ try {
           </>
         )}
       </main>
-
-      <SiteFooter />
-    </div>
+      </PlatformLayout>
   );
 }
 
