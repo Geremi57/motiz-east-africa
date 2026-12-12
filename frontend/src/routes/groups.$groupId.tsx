@@ -150,6 +150,7 @@ function RealGroupPage() {
 
   return (
     <Shell>
+      <PlatformLayout>
       {/* Cover */}
       <section className="relative">
         <div className="relative h-48 overflow-hidden md:h-72">
@@ -253,6 +254,7 @@ function RealGroupPage() {
           )}
         </aside>
       </div>
+      </PlatformLayout>
     </Shell>
   );
 }
