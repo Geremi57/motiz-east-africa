@@ -32,6 +32,21 @@ type LoginRequest struct {
 	Password string `json:"password"`
 }
 
+func isAdminEmail(email string) bool {
+	email = strings.TrimSpace(email)
+	if email == "" {
+		return false
+	}
+
+	for _, adminEmail := range strings.Split(os.Getenv("ADMIN_EMAIL"), ",") {
+		if strings.EqualFold(email, strings.TrimSpace(adminEmail)) {
+			return true
+		}
+	}
+
+	return false
+}
+
 func Register(w http.ResponseWriter, r *http.Request) {
 	// username := r.FormValue("username")
 
@@ -62,7 +77,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Email == os.Getenv("ADMIN_EMAIL") {
+	if isAdminEmail(req.Email) {
 		req.Role = "admin"
 	}
 
@@ -330,14 +345,13 @@ func MakeAdminHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if email != os.Getenv("ADMIN_EMAIL") {
-		fmt.Println(os.Getenv("ADMIN_EMAIL"), email)
+	if !isAdminEmail(email) {
 		http.Error(w, "forbidden", http.StatusForbidden)
 		return
 	}
 
 	result, err := database.DB.Exec(
-		"UPDATE users SET role = 'admin' WHERE email = ?",
+		"UPDATE users SET role = 'admin' WHERE LOWER(email) = LOWER(?)",
 		email,
 	)
 

@@ -10,7 +10,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/gofrs/uuid/v5"
@@ -228,13 +227,14 @@ func (h *Handler) GetMechanicTutorials(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
-	id := strings.TrimPrefix(r.URL.Path, "/tutorials/")
+	id := r.PathValue("id")
 
 	tutorial, err := h.service.GetTutorialByID(id)
 	if err != nil {
-		http.Error(w, "Tutorial not found", http.StatusNotFound)
-		return
-	}
+    log.Printf("GetTutorial failed: id=%q path=%q error=%v", id, r.URL.Path, err)
+    http.Error(w, "Tutorial not found", http.StatusNotFound)
+    return
+}
 	// Try to identify the user, but don't fail if they aren't logged in.
 	if cookie, err := r.Cookie("session_id"); err == nil {
 
