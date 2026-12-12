@@ -158,7 +158,7 @@ const matchC =
           className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center opacity-30"
           style={{
             backgroundImage:
-              "linear-gradient(to bottom, rgba(10,10,10,0.55), rgba(10,10,10,0.94)), url('/images/motiz-motion-bg.png')",
+              "linear-gradient(to bottom, rgba(10,10,10,0.55), rgba(10,10,10,0.94)), url('/images/motiz-motion-bg.jpg')",
           }}
         />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-background/20 via-transparent to-background" />
