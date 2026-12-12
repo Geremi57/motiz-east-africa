@@ -15,8 +15,8 @@ import { PlatformLayout } from "../components/platform-layout";
 export const Route = createFileRoute("/browse")({
   head: () => ({
     meta: [
-      { title: "Browse Tutorials — MotiZ" },
-      { name: "description", content: "Search thousands of video tutorials from verified mechanics by problem, vehicle, or error code." },
+      { title: "MotiZ Motion — Automotive Culture" },
+      { name: "description", content: "Discover automotive culture through DIY builds, drifting, rally, car shows, reviews and more on MotiZ Motion." },
     ],
   }),
   component: Browse,
@@ -116,11 +116,13 @@ const matchC =
          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
   <div>
     <div className="text-xs uppercase tracking-[0.25em] text-primary">
-      // Tutorial library
+      MOTIZ / AUTOMOTIVE CULTURE
     </div>
-    <h1 className="mt-2 font-display text-5xl">Find a fix.</h1>
+    <h1 className="mt-2 font-display text-5xl font-black uppercase tracking-tight sm:text-7xl">
+          MotiZ <span className="text-primary">Motion.</span>
+        </h1>
     <p className="mt-2 max-w-xl text-muted-foreground">
-      Filter by symptom, vehicle or error code. Every tutorial is from a verified mechanic.
+      From garage builds and DIY fixes to drifting, rally and car culture. This is where automotive passion moves.
     </p>
   </div>
 
@@ -130,7 +132,7 @@ const matchC =
       className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
     >
       <Upload className="h-4 w-4" />
-      Upload Tutorial
+      Upload Content
     </Link>
   )}
 </div>
@@ -140,7 +142,7 @@ const matchC =
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="P0420, brake squeal, BMW N54 HPFP…"
+                placeholder="Search builds, BMW, drifting, brake fixes…"
                 className="h-12 pl-11"
               />
             </div>
@@ -151,7 +153,16 @@ const matchC =
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-[240px_1fr]">
+      <div className="relative isolate overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center opacity-30"
+          style={{
+            backgroundImage:
+              "linear-gradient(to bottom, rgba(10,10,10,0.55), rgba(10,10,10,0.94)), url('/images/motiz-motion-bg.png')",
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-background/20 via-transparent to-background" />
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-[240px_1fr]">
         <aside className="space-y-6">
           <div>
             <div className="mb-3 flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
@@ -196,7 +207,15 @@ const matchC =
         </aside>
 
         <div>
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
+                The automotive feed
+              </div>
+              <h2 className="mt-1 font-display text-2xl font-bold uppercase">
+                Explore the motion
+              </h2>
+            </div>
             <div className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">{filtered.length}</span> results
             </div>
@@ -247,10 +266,11 @@ const matchC =
           </div>
           {filtered.length === 0 && (
             <div className="panel mt-4 rounded-lg p-12 text-center text-muted-foreground">
-              No tutorials match those filters. Try clearing them.
+              Nothing found in the motion feed. Try different search terms or filters.
             </div>
           )}
         </div>
+      </div>
       </div>
       </PlatformLayout>
   );
