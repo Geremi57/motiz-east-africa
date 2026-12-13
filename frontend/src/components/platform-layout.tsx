@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  UserRound,
   Compass,
   Users,
   BookOpen,
@@ -11,6 +10,7 @@ import {
   CarFront,
   Home,
   MessageCircle,
+  LayoutDashboard,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { UserAvatar } from "@/components/community/user-avatar";
@@ -70,6 +70,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
         </Link>
 
         <nav aria-label="Primary navigation" className="flex-1 space-y-2 p-4">
+          
           {navigation.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
@@ -93,9 +94,22 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
         </nav>
 
         <div className="border-t border-border p-4">
-          <div className="mb-4 truncate px-2 text-sm font-medium">
-            {user?.firstname ?? "MotiZ member"}
+        <Link
+          to="/dashboard"
+          className={`mb-3 flex items-center gap-3 rounded-lg px-3 py-3 transition-colors ${
+            isActive("/dashboard")
+              ? "bg-primary/15 text-primary"
+              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          }`}
+        >
+          <LayoutDashboard className="h-5 w-5" />
+          <div className="min-w-0">
+            <div className="text-sm font-medium">Dashboard</div>
+            <div className="truncate text-xs opacity-70">
+              {user?.firstname ?? "MotiZ member"}
+            </div>
           </div>
+        </Link>
 
           <button
             onClick={handleSignOut}
@@ -148,14 +162,12 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
 
       <DropdownMenuSeparator />
 
-      {user?.username && (
-        <DropdownMenuItem asChild>
-          <Link to="/profile/$username" params={{ username: user.username }}>
-            <UserRound className="mr-2 h-4 w-4" />
-            Profile
-          </Link>
-        </DropdownMenuItem>
-      )}
+      <DropdownMenuItem asChild>
+        <Link to="/dashboard">
+          <LayoutDashboard className="mr-2 h-4 w-4" />
+          Dashboard
+        </Link>
+      </DropdownMenuItem>
 
       <DropdownMenuItem asChild>
         <Link to="/settings">
