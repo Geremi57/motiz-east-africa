@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { PlatformLayout } from "../components/platform-layout";
 // import { Toaster } from "../components/ui/sonner";
 import { Upload, Video, FileText, X } from "lucide-react";
 // import { useState } from "react";
@@ -72,6 +71,24 @@ function UploadPage() {
 const [duration, setDuration] = useState(0);
 const fileInputRef = useRef<HTMLInputElement>(null);
 const [file, setFile] = useState<File | null>(null);
+
+
+const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+const [generatingThumbnail, setGeneratingThumbnail] = useState(false);
+
+useEffect(() => {
+  if (!thumbnailFile) {
+    setThumbnailPreview(null);
+    return;
+  }
+
+  const previewUrl = URL.createObjectURL(thumbnailFile);
+  setThumbnailPreview(previewUrl);
+
+  return () => URL.revokeObjectURL(previewUrl);
+}, [thumbnailFile]);
+
 const [form, setForm] = useState({
   title: "",
   description: "",
@@ -164,11 +181,11 @@ const uploadTutorial = async (e: React.FormEvent) => {
   formData.append("video", file);
 
   const thumbnail = await generateVideoThumbnail(file);
-  if (thumbnail) {
-    formData.append("thumbnail", thumbnail);
-  } else {
-    console.warn("Could not generate a video thumbnail; continuing without one.");
-  }
+ if (thumbnailFile) {
+  formData.append("thumbnail", thumbnailFile);
+} else {
+  console.warn("No video thumbnail available.");
+}
 
   formData.append("title", form.title);
   formData.append("description", form.description);
@@ -218,7 +235,7 @@ try{
   const [mode, setMode] = useState<"video" | "manual">("video");
   console.log(API_URL)
   return (
-    <PlatformLayout>
+    <>
     <div>
       <div className="text-xs uppercase tracking-[0.25em] text-primary">
         // New upload
@@ -242,11 +259,36 @@ try{
             <Upload className="h-6 w-6" />
           </div>
 
-          <div className="mt-4 text-sm font-medium">
-            {file
-              ? file.name
-              : `Drop your ${mode === "video" ? "MP4/MOV" : "PDF"} here`}
-          </div>
+          {thumbnailPreview ? (
+  <div className="mt-4 w-full max-w-md overflow-hidden rounded-lg border border-border">
+    <img
+      src={thumbnailPreview}
+      alt="Selected video thumbnail preview"
+      className="aspect-video w-full object-cover"
+    />
+
+    <div className="flex items-center gap-2 p-3">
+      <Video className="h-4 w-4 shrink-0 text-primary" />
+
+      <span className="truncate text-sm font-medium">
+        {file?.name}
+      </span>
+
+      <Badge className="ml-auto shrink-0">Preview ready</Badge>
+    </div>
+  </div>
+) : generatingThumbnail ? (
+  <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+    <Loader2 className="h-4 w-4 animate-spin" />
+    Generating thumbnail...
+  </div>
+) : (
+  <div className="mt-4 text-sm font-medium">
+    {file
+      ? file.name
+      : `Drop your ${mode === "video" ? "MP4/MOV" : "PDF"} here`}
+  </div>
+)}
 
           <div className="mt-1 text-xs text-muted-foreground">
             {mode === "video"
@@ -259,36 +301,41 @@ try{
   type="file"
   accept="video/*"
   className="hidden"
-  onChange={(e) => {
-    const selectedFile = e.target.files?.[0];
 
-    console.log("FILE INPUT CHANGED:", selectedFile);
 
-    if (!selectedFile) {
-      console.log("NO FILE SELECTED");
-      return;
-    }
+  onChange={async (e) => {
+  const selectedFile = e.target.files?.[0];
 
-    setFile(selectedFile);
+  if (!selectedFile) return;
 
-    console.log("FILE STATE SET:", selectedFile);
+  setFile(selectedFile);
+  setThumbnailFile(null);
+  setGeneratingThumbnail(true);
 
-    const video = document.createElement("video");
-    video.preload = "metadata";
+  const video = document.createElement("video");
+  const videoUrl = URL.createObjectURL(selectedFile);
 
-    video.onloadedmetadata = () => {
-      console.log("Duration:", video.duration);
-      URL.revokeObjectURL(video.src);
-      setDuration(Math.round(video.duration));
-    };
+  video.preload = "metadata";
 
-    video.onerror = () => {
-      console.error("Could not read video metadata");
-      URL.revokeObjectURL(video.src);
-    };
+  video.onloadedmetadata = () => {
+    setDuration(Math.round(video.duration));
+    URL.revokeObjectURL(videoUrl);
+  };
 
-    video.src = URL.createObjectURL(selectedFile);
-  }}
+  video.onerror = () => {
+    URL.revokeObjectURL(videoUrl);
+    console.error("Could not read video metadata");
+  };
+
+  video.src = videoUrl;
+
+  try {
+    const thumbnail = await generateVideoThumbnail(selectedFile);
+    setThumbnailFile(thumbnail);
+  } finally {
+    setGeneratingThumbnail(false);
+  }
+}}
 />
 
           <Button
@@ -500,6 +547,6 @@ try{
 </Button>
       </div>
     </form>
-  </PlatformLayout>
+    </>
 );
 }
