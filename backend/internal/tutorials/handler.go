@@ -3,6 +3,7 @@ package tutorials
 import (
 	"encoding/json"
 	"fmt"
+	"ignition/internal/auth"
 	"ignition/internal/database"
 	"io"
 	"log"
@@ -231,10 +232,10 @@ func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
 
 	tutorial, err := h.service.GetTutorialByID(id)
 	if err != nil {
-    log.Printf("GetTutorial failed: id=%q path=%q error=%v", id, r.URL.Path, err)
-    http.Error(w, "Tutorial not found", http.StatusNotFound)
-    return
-}
+		log.Printf("GetTutorial failed: id=%q path=%q error=%v", id, r.URL.Path, err)
+		http.Error(w, "Tutorial not found", http.StatusNotFound)
+		return
+	}
 	// Try to identify the user, but don't fail if they aren't logged in.
 	if cookie, err := r.Cookie("session_id"); err == nil {
 
@@ -264,7 +265,35 @@ func (h *Handler) GetTutorial(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(tutorial)
 }
 
+func (h *Handler) requireAdmin(w http.ResponseWriter, r *http.Request) bool {
+	userID, err := auth.GetUserID(r)
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return false
+	}
+
+	var role string
+	err = database.DB.QueryRow(
+		"SELECT role FROM users WHERE id = ?",
+		userID,
+	).Scan(&role)
+	if err != nil {
+		http.Error(w, "Failed to verify permissions", http.StatusInternalServerError)
+		return false
+	}
+
+	if role != "admin" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return false
+	}
+
+	return true
+}
+
 func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
+	if !h.requireAdmin(w, r) {
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 
 	tutorials, err := h.service.GetAllTutorials()
@@ -277,6 +306,9 @@ func (h *Handler) GetAllTutorials(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateTutorialStatus(w http.ResponseWriter, r *http.Request) {
+	if !h.requireAdmin(w, r) {
+		return
+	}
 	if r.Method != http.MethodPatch {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -310,6 +342,9 @@ func (h *Handler) UpdateTutorialStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetDashboardStats(w http.ResponseWriter, r *http.Request) {
+	if !h.requireAdmin(w, r) {
+		return
+	}
 	stats, err := h.service.GetDashboardStats()
 	if err != nil {
 		http.Error(w, "Failed to load stats", http.StatusInternalServerError)
@@ -330,6 +365,9 @@ func (h *Handler) GetAllPublishedTutorials(w http.ResponseWriter, r *http.Reques
 }
 
 func (h *Handler) GetTutorialByIDAdmin(w http.ResponseWriter, r *http.Request) {
+	if !h.requireAdmin(w, r) {
+		return
+	}
 	id := r.PathValue("id")
 
 	tutorial, err := h.service.GetTutorialByIDAdmin(id)
