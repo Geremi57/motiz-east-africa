@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Compass,
+  Video,
   Users,
   BookOpen,
   Settings,
@@ -28,8 +29,9 @@ interface PlatformLayoutProps {
 }
 
 const navigation = [
+  { label: "AutoFeed", to: "/autofeed", icon: Video },
   { label: "Community", to: "/community", icon: Home },
-  { label: "Discover", to: "/browse", icon: Compass },
+  { label: "Tutorials", to: "/browse", icon: Compass },
   { label: "Groups", to: "/groups", icon: Users },
   { label: "Messages", to: "/messages", icon: MessageCircle },
   { label: "Manuals", to: "/manuals", icon: BookOpen },
@@ -62,7 +64,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
       {/* DESKTOP SIDEBAR */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-card lg:flex">
         <Link
-          to="/community"
+          to="/autofeed"
           className="flex h-20 items-center gap-3 border-b border-border px-6"
         >
           <CarFront className="h-8 w-8 text-primary" />
@@ -125,7 +127,7 @@ export function PlatformLayout({ children }: PlatformLayoutProps) {
       {/* MOBILE TOP BAR */}
 <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur lg:hidden">
   <Link
-    to="/community"
+    to="/autofeed"
     className="flex items-center gap-2 font-bold"
   >
     <CarFront className="h-6 w-6 text-primary" />
