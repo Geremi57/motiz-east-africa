@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AutofeedRouteImport } from './routes/autofeed'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -43,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutofeedRoute = AutofeedRouteImport.update({
+  id: '/autofeed',
+  path: '/autofeed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrowseRoute = BrowseRouteImport.update({
@@ -164,6 +170,7 @@ const AdminTutorialsIdRoute = AdminTutorialsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/autofeed': typeof AutofeedRoute
   '/browse': typeof BrowseRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRouteWithChildren
@@ -191,6 +198,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/autofeed': typeof AutofeedRoute
   '/browse': typeof BrowseRoute
   '/community': typeof CommunityRoute
   '/manuals': typeof ManualsRouteWithChildren
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/autofeed': typeof AutofeedRoute
   '/browse': typeof BrowseRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRouteWithChildren
@@ -246,6 +255,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/autofeed'
     | '/browse'
     | '/community'
     | '/dashboard'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/autofeed'
     | '/browse'
     | '/community'
     | '/manuals'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/autofeed'
     | '/browse'
     | '/community'
     | '/dashboard'
@@ -326,6 +338,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  AutofeedRoute: typeof AutofeedRoute
   BrowseRoute: typeof BrowseRoute
   CommunityRoute: typeof CommunityRoute
   DashboardRoute: typeof DashboardRouteWithChildren
@@ -355,6 +368,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/autofeed': {
+      id: '/autofeed'
+      path: '/autofeed'
+      fullPath: '/autofeed'
+      preLoaderRoute: typeof AutofeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/browse': {
@@ -573,6 +593,7 @@ const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  AutofeedRoute: AutofeedRoute,
   BrowseRoute: BrowseRoute,
   CommunityRoute: CommunityRoute,
   DashboardRoute: DashboardRouteWithChildren,
