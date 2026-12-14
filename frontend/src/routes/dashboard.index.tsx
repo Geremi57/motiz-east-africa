@@ -391,7 +391,7 @@ const updateTutorialStatus = async (
       <div>
         <h3 className="font-medium">{t.title}</h3>
         <video
-          src={`${API_URL}/${t.video_url}`}
+          src={`${API_URL}${t.video_url}`}
           className="h-14 w-24 rounded object-cover"
           muted
         />
