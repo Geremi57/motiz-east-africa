@@ -398,7 +398,7 @@ func (r *SQLiteRepository) GetTutorialByIDAdmin(id string) (*Tutorial, error) {
 			u.firstname,
 			u.lastname,
 			u.shopname,
-                        u.avatar,
+			COALESCE(u.avatar, ''),
 			t.title,
 			t.description,
 			t.video_url,
